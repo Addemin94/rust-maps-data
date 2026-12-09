@@ -1,0 +1,330 @@
+# Map data build: Geofabrik extract -> `rust-maps convert` (HXB, routing graph, admin areas,
+# search index, verify) -> smoke route + search -> GitHub Release `data-…` in this repo +
+# latest.json on main. The converter is not compiled here: it comes from a prebuilt `bin-*`
+# release of this repo (published by the source repo's release workflow), sha256-verified.
+#
+#   binaries (resolve bin-*) -> check -> prepare (draft) -> build <region> (uploads into the draft) -> publish
+#
+# `check` reads only Geofabrik's state.txt files and latest.json. A region is rebuilt when its
+# data is newer, the pipeline_version derived from the binaries' format versions changed, or a
+# manual run forces it. A `binaries-released` repository_dispatch (new binaries) rebuilds only the
+# regions whose pipeline_version changed. With nothing selected every later job is skipped and
+# the run ends green. See pipeline/README.md.
+#
+# Security: no secrets. GITHUB_TOKEN is read-only except in the jobs that write releases or
+# latest.json (prepare, build's upload, publish), and only the steps that need it get it.
+
+name: Build maps
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if the map data is unchanged"
+        type: boolean
+        default: false
+      regions:
+        description: "Comma-separated region ids (empty = all enabled regions; disabled regions may be named)"
+        type: string
+        default: ""
+      publish:
+        description: "Publish the release (off = dry run: build, verify and preview the release only)"
+        type: boolean
+        default: true
+      binaries:
+        description: "Binary release: empty = pipeline/regions.json (\"latest\"), 'latest', or a bin-* tag (a draft works too)"
+        type: string
+        default: ""
+  repository_dispatch:
+    types: [binaries-released]
+
+concurrency:
+  group: build-maps
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  DATA_REPO: ${{ github.repository }}
+  # Dry run (manual run with publish off): build and verify everything, write nothing.
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish && 'true' || 'false' }}
+  DRY_FLAG: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish && '--dry-run' || '' }}
+
+jobs:
+  binaries:
+    name: Resolve binaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      commit: ${{ steps.resolve.outputs.commit }}
+      pipeline_version: ${{ steps.resolve.outputs.pipeline_version }}
+      resolved: ${{ steps.resolve.outputs.resolved }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: Validate inputs
+        env:
+          EVENT: ${{ github.event_name }}
+          SPEC: ${{ inputs.binaries }}
+          REGIONS: ${{ inputs.regions }}
+          PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          tag_re='^bin-[0-9A-Za-z.+-]{1,100}$'
+          regions_re='^[a-z0-9_, -]*$'
+          if [ -n "$SPEC" ] && [ "$SPEC" != "latest" ] && ! [[ "$SPEC" =~ $tag_re ]]; then
+            echo "::error::input binaries must be empty, 'latest' or a bin-* tag"; exit 1
+          fi
+          if ! [[ "$REGIONS" =~ $regions_re ]]; then
+            echo "::error::input regions: lowercase region ids separated by commas"; exit 1
+          fi
+          if [ "$EVENT" = "repository_dispatch" ]; then
+            if ! [[ "$PAYLOAD_TAG" =~ $tag_re ]]; then
+              echo "::error::repository_dispatch payload tag is not a bin-* tag"; exit 1
+            fi
+            echo "::notice::new binaries announced: $PAYLOAD_TAG"
+          fi
+
+      - name: Resolve the binary release, derive pipeline_version
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPEC: ${{ inputs.binaries }}
+          EVENT: ${{ github.event_name }}
+          PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          python3 -I scripts/binaries.py resolve --spec "$SPEC" --out "$RUNNER_TEMP/binaries.json"
+          tag=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$RUNNER_TEMP/binaries.json")
+          if [ "$EVENT" = "repository_dispatch" ] && [ "$tag" != "$PAYLOAD_TAG" ]; then
+            echo "::warning::announced $PAYLOAD_TAG, but pipeline/regions.json selects $tag"
+          fi
+
+  check:
+    name: Check for new map data
+    needs: binaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.check.outputs.matrix }}
+      any: ${{ steps.check.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: Compare Geofabrik state and pipeline_version with latest.json
+        id: check
+        env:
+          FORCE: ${{ inputs.force || false }}
+          REGIONS: ${{ inputs.regions || '' }}
+          MODE: ${{ github.event_name == 'repository_dispatch' && 'pipeline' || 'all' }}
+          PV: ${{ needs.binaries.outputs.pipeline_version }}
+          BIN_TAG: ${{ needs.binaries.outputs.tag }}
+        run: |
+          python3 -I scripts/check_updates.py --config pipeline/regions.json --force "$FORCE" --regions "$REGIONS" \
+            --pipeline-version "$PV" --mode "$MODE" --binaries "$BIN_TAG"
+
+  prepare:
+    name: Create draft release
+    needs: [binaries, check]
+    if: needs.check.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: Create the draft release (dry run - a dummy tag)
+        id: draft
+        env:
+          GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -I scripts/publish.py prepare --repo "$DATA_REPO" --run-id "$RUN_ID" --attempt "$ATTEMPT" $DRY_FLAG
+
+  build:
+    name: Build ${{ matrix.id }}
+    needs: [binaries, check, prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write # only the download, upload and cleanup steps get the token
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
+    steps:
+      - name: Free disk space (in the background)
+        run: |
+          cat > "$RUNNER_TEMP/free-disk.sh" <<'EOF'
+          df -h / /mnt || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
+            /usr/local/share/chromium /usr/local/julia* /usr/lib/jvm
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h / /mnt || true
+          EOF
+          nohup bash "$RUNNER_TEMP/free-disk.sh" > "$RUNNER_TEMP/free-disk.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/free-disk.pid"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: Download and verify the binaries (sha256 before extracting)
+        id: bin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESOLVED: ${{ needs.binaries.outputs.resolved }}
+        run: |
+          printf '%s\n' "$RESOLVED" > "$RUNNER_TEMP/binaries.json"
+          python3 -I scripts/binaries.py fetch --repo "$DATA_REPO" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
+
+      - name: Wait for disk cleanup, pick the scratch disk
+        run: |
+          pid=$(cat "$RUNNER_TEMP/free-disk.pid")
+          while kill -0 "$pid" 2> /dev/null; do sleep 5; done
+          cat "$RUNNER_TEMP/free-disk.log"
+          work="$RUNNER_TEMP/work"
+          # Hosted runners may have a second, larger temporary disk on /mnt.
+          if sudo mkdir -p /mnt/maps-work && sudo chown "$(id -u):$(id -g)" /mnt/maps-work; then
+            avail_mnt=$(df --output=avail -B1 /mnt/maps-work | tail -1)
+            avail_tmp=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+            if [ "$avail_mnt" -gt "$avail_tmp" ]; then work=/mnt/maps-work; fi
+          fi
+          mkdir -p "$work"
+          echo "WORK_DIR=$work" >> "$GITHUB_ENV"
+          echo "scratch: $work"; df -h "$work" "$RUNNER_TEMP"; nproc; free -g
+
+      - name: Download, convert, verify, smoke-test ${{ matrix.id }}
+        timeout-minutes: 150
+        env:
+          REGION: ${{ matrix.id }}
+          BIN_DIR: ${{ steps.bin.outputs.bin_dir }}
+          PV: ${{ needs.binaries.outputs.pipeline_version }}
+        run: |
+          python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" \
+            --bin-dir "$BIN_DIR" --pipeline-version "$PV" --binaries "$RUNNER_TEMP/binaries.json" \
+            --work "$WORK_DIR" --out "$RUNNER_TEMP/out"
+          ls -la "$RUNNER_TEMP/out"; df -h "$WORK_DIR"
+
+      - name: Upload ${{ matrix.id }} to the draft release
+        env:
+          GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
+          REGION: ${{ matrix.id }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: python3 -I scripts/publish.py upload --repo "$DATA_REPO" --tag "$TAG" --region "$REGION" --dir "$RUNNER_TEMP/out" $DRY_FLAG
+
+      - name: Dry run - keep the manifest for the publish preview (a few KB)
+        if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dryrun-manifest-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/out/*.manifest.json
+            ${{ runner.temp }}/out/*.sha256
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Remove ${{ matrix.id }}'s partial assets from the draft
+        if: (failure() || cancelled()) && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGION: ${{ matrix.id }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: python3 -I scripts/publish.py discard-region --repo "$DATA_REPO" --tag "$TAG" --region "$REGION"
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ matrix.id }}
+          path: ${{ env.WORK_DIR }}/logs/
+          retention-days: 2
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish release
+    needs: [binaries, check, prepare, build]
+    # always(): also runs when builds failed or the run was cancelled, to publish the regions that
+    # completed or to delete the draft. Failed regions are simply absent from the release.
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: Dry run - fetch the regions' manifests
+        if: env.DRY_RUN == 'true' && !cancelled()
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dryrun-manifest-*
+          merge-multiple: true
+          path: dryrun
+
+      - name: Verify the draft, drop incomplete regions, publish
+        id: finalize
+        if: "!cancelled()"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX: ${{ needs.check.outputs.matrix }}
+        run: |
+          from=""; if [ "$DRY_RUN" = "true" ]; then from="--from dryrun"; mkdir -p dryrun; fi
+          python3 -I scripts/publish.py finalize --repo "$DATA_REPO" --tag "$TAG" --matrix "$MATRIX" --out dist $from $DRY_FLAG
+
+      - name: Update latest.json
+        id: latest
+        if: steps.finalize.outputs.published == 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/update_latest.py --dir dist --repo "$DATA_REPO" --tag "$TAG" $DRY_FLAG
+
+      - name: Prune old releases and stale drafts
+        if: steps.finalize.outputs.published == 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIN_TAG: ${{ needs.binaries.outputs.tag }}
+        run: |
+          python3 -I scripts/publish.py prune --repo "$DATA_REPO" --config pipeline/regions.json --current-tag "$TAG" $DRY_FLAG
+          python3 -I scripts/publish.py prune-binaries --repo "$DATA_REPO" --config pipeline/regions.json --in-use "$BIN_TAG" $DRY_FLAG
+
+      - name: Failed or cancelled - delete the draft (or the unreferenced release)
+        if: env.DRY_RUN != 'true' && (cancelled() || steps.finalize.outcome == 'failure' || steps.latest.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/publish.py discard --repo "$DATA_REPO" --tag "$TAG"

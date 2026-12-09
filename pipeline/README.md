@@ -1,0 +1,350 @@
+# Map data pipeline
+
+`.github/workflows/build-maps.yml` runs every Monday at 04:17 UTC, when new binaries are released,
+and by hand. It turns Geofabrik extracts into the on-device files and publishes them as `data-…`
+releases of this repository (`Addemin94/rust-maps-data`):
+
+| File | What |
+|---|---|
+| `<region>.<tol>.hxb` | HXB base layer (`rust-maps hxb-build --tolerance <tol>`, greedy variant) |
+| `<region>.route` | routing graph, mode (a): weights from the exact map arrays, references the HXB file |
+| `<region>.areas` | admin areas sidecar (`rust-maps areas-build`): the `boundary=administrative` / `boundary=postal_code` relations reverse geocoding uses for municipality, county, city and postcode; built from and tied to the `.hxb` (fingerprint) |
+| `<region>.search` | search index sidecar (`rust-maps search-build`) for `/api/search` (forward geocoding, type-ahead): addresses grouped under their streets, streets, places, admin / postal areas, postcodes and named POIs, with city / municipality / county context from the `.areas`; built from and tied to the `.hxb` and `.areas` (fingerprints) |
+| `<region>.manifest.json` | what was built: source md5/size, PBF header sequence number and timestamp, the binaries (`bin-…` tag, commit), pipeline_version, sizes, sha256, build durations, smoke route and search |
+| `<region>.sha256` | `sha256sum` lines of the region's four data files |
+| `manifest.json`, `SHA256SUMS` | per release: all regions' manifests, checksums of every asset |
+
+This repository's `latest.json` points every region at its newest release (see
+[latest.json schema](#latestjson-schema)):
+`https://raw.githubusercontent.com/Addemin94/rust-maps-data/main/latest.json`.
+
+The converter is **not compiled here**. The pipeline runs the prebuilt binaries of a `bin-…`
+release of this repository, which the (private) source repository's release workflow publishes:
+`rust-maps-<version>-<target>.tar.gz` per target, `SHA256SUMS` and `binaries.json` (version,
+commit, file format versions, per-target size and sha256).
+
+## How a run works
+
+```
+binaries (resolve bin-…) ─> check (≈30 s) ──matrix──> prepare (draft release) ──tag──> build <region> (one job per region)
+                                                                                      │ uploads its files into the draft
+                                                                                      v
+                                                                     publish (verify the draft, un-draft, latest.json, prune)
+```
+
+Each build job uploads its region straight into a **draft** release; drafts are invisible to the
+public, and the release only becomes visible after the publish job has verified it.
+
+0. **binaries** (`scripts/binaries.py resolve`) picks the binary release: the `binaries` input of
+   a manual run, else `"binaries"` in `pipeline/regions.json` — `"latest"` (the newest published,
+   non-draft `bin-…` release) or a pinned tag. It downloads that release's `SHA256SUMS` and
+   `binaries.json`, checks `binaries.json` against `SHA256SUMS`, and derives **`pipeline_version`**
+   from the format versions the binaries report (`rust-maps version --json`): e.g.
+   `hxb4-route7-ovl2-areas3-search1`, plus `-<pipeline_suffix>` when `regions.json` sets one. For
+   a `repository_dispatch` it validates the payload's tag (`bin-…`) and notes it.
+1. **check** (`scripts/check_updates.py`) reads `latest.json` and, for each enabled region,
+   Geofabrik's `https://download.geofabrik.de/<path>-updates/state.txt` (a few hundred bytes).
+   A region is selected when
+   - Geofabrik's `sequenceNumber` is greater than the published one, or the region has never
+     been published;
+   - the derived `pipeline_version` differs from the published one (new binaries with a format
+     change, or a new `pipeline_suffix`);
+   - the region's `tolerance` differs from the published `tolerance_m`;
+   - a manual run sets `force` (all enabled regions, or only those listed in `regions`).
+
+   A `binaries-released` dispatch (new binaries) runs the check in *pipeline* mode: only regions
+   whose `pipeline_version` changed are selected, so binaries that change no file format rebuild
+   nothing. If nothing is selected, `prepare`, `build` and `publish` are skipped and the run ends
+   green.
+2. **prepare** (`publish.py prepare`) deletes drafts older than a day (left by killed runs) and
+   creates the draft release `data-YYYY-MM-DD-r<run_id>` (`-<attempt>` appended for a "re-run
+   all jobs"), targeting `main`. Its tag is created only when it is published.
+3. **build** (one job per selected region, at most 2 in parallel, `fail-fast: false`): frees
+   runner disk in the background; **downloads the binaries** (`binaries.py fetch`: the x86_64
+   tarball and `SHA256SUMS`; the tarball's sha256 must match both `SHA256SUMS` and the resolved
+   `binaries.json` **before** anything is extracted; the extraction accepts only regular files and
+   directories under one top-level directory; every binary must match the tarball's
+   `manifest.json`; `rust-maps version --json` must report the release's commit and formats); then
+   `scripts/build_region.py`: downloads the PBF and checks it against Geofabrik's `.md5`, then one
+   process, `rust-maps convert <pbf> --out <out>/<region> --scratch <work> --tolerance <tol>
+   --variant greedy --route --areas --search --verify`: it builds the map arrays in a temporary
+   directory under `<work>` (removed when it exits, also on failure), writes the HXB file, the
+   routing graph (mode a), the admin areas sidecar and the search index, and verifies the HXB
+   against the arrays (must print `VERIFY OK`) → PBF deleted → smoke route with
+   `route_build bench <hxb> <route> <from> <to> <profile> 1 mld` on the region's `test_route`
+   (must return a route at least as long as the straight line) → areas check (magic `HXBAREAS`,
+   the version the binaries report, at least one area) → search check (magic `HXBSERCH`, the
+   reported version, at least one entry) → smoke search with
+   `rust-maps search <search> <q> --hxb <hxb> --areas <areas>` on the region's optional
+   `test_search` (a result of `expect_kind` in `expect_city` must be among the top 3) → manifest
+   (with `binaries`: tag, version, commit, target, formats) + checksums → upload
+   (`publish.py upload`): the four data files, then `<region>.sha256`, then
+   `<region>.manifest.json` **last** (a region counts as complete only when its manifest is
+   there). Each file is uploaded with `gh release upload --clobber`, retried up to 4 times, and
+   checked against the local size and sha256 (GitHub's asset digest). If the upload or anything
+   before it fails, or the run is cancelled, a cleanup step deletes the region's assets from the
+   draft again.
+4. **publish** (`publish.py finalize`, `update_latest.py`, `publish.py prune`,
+   `publish.py prune-binaries`) runs whenever `prepare` succeeded, also when builds failed.
+   `finalize` checks every region of the matrix in the draft: `<region>.manifest.json` present,
+   `<region>.sha256` lists exactly the manifest's four files with the same hashes, and every file
+   is present, fully uploaded, with the manifest's size and sha256 digest. Assets of incomplete
+   regions (and anything else that doesn't belong) are deleted. If no region is complete, the
+   draft is deleted and the run ends with a warning. Otherwise it uploads `manifest.json` and
+   `SHA256SUMS`, sets the title and notes (ODbL attribution, a table of regions, the binaries
+   used) and **un-drafts** the release (marked latest). Then it merges the published regions into
+   `latest.json` (other regions are kept) through the contents API, using the blob sha it just
+   read and retrying on a conflict. Finally it prunes: per region the newest 4 `data-…` releases
+   are kept (`keep_releases_per_region`), and a release is deleted only when it is outside the
+   newest 4 of every region it holds and no region in `latest.json` points at it; drafts older
+   than a day are deleted too. Of the published `bin-…` releases the newest 5 are kept
+   (`keep_binary_releases`), plus every one `latest.json` references, the one this run used and
+   one pinned in `regions.json`; `bin-…` drafts are left alone.
+
+A **dry run** (manual, `publish` off) resolves, checks, downloads, converts, smoke-tests and
+previews the release and `latest.json`, but writes nothing: no draft, no upload, no
+`latest.json` commit, no pruning (the scripts' `--dry-run`).
+
+### Failures and cancellations
+
+- A region that fails to build or upload does not block the others: its assets are removed
+  from the draft (by its own cleanup step, or by `finalize`, which removes any region without a
+  complete, matching set). The run is red; the region is retried next week (its published
+  sequence did not move). Its tool logs are uploaded as the small artifact `logs-<region>`.
+- A release is un-drafted only after verification, so a published release is always complete.
+- If `finalize` or the `latest.json` update fails, or the run is cancelled, the publish job's
+  last step (`publish.py discard`) deletes the draft — or, if it had already been published but
+  `latest.json` does not point at it, the release and its tag. A release `latest.json` points
+  at is never deleted.
+- A run killed outright (runner lost) can leave a draft behind; it stays invisible and is
+  deleted by the next run's `prepare` / `prune` once it is older than a day.
+- Use **Re-run all jobs** for a failed run (new attempt, new draft). "Re-run failed jobs"
+  only works while the first attempt's draft still exists, i.e. before its publish job ran.
+
+One run at a time (`concurrency: build-maps`, a queued run waits). There are no secrets: the
+workflow's own `GITHUB_TOKEN` is the only credential. It has no permissions by default
+(`permissions: {}`), `contents: read` in the `binaries` and `check` jobs, and `contents: write`
+only in `prepare`, `build` (for its download, upload and cleanup steps) and `publish`. Within
+those jobs only the steps that call the API get it (as `GH_TOKEN`); never the conversion, which
+runs the downloaded binaries.
+
+### What "built" means (the download race)
+
+Geofabrik replaces the PBF, `.md5` and `state.txt` once a day, possibly while the job is
+downloading. The build records what it actually converted:
+
+- md5 of the downloaded bytes, compared with the `.md5` fetched right after the download; a
+  mismatch (file replaced mid-download) retries the download, up to 3 times;
+- `sequenceNumber` and `timestamp` from the **PBF header** (`osmosis_replication_sequence_number`
+  / `_timestamp`, read with a small protobuf reader in `scripts/build_region.py`; Geofabrik writes
+  them). These go into the manifest and `latest.json`, so the next check compares against the
+  data that was really built, even when it is newer or older than what the check job saw.
+- `state.txt` fetched before and after the download is recorded too, and used only if a PBF
+  header lacks the replication fields (then flagged in `sequence_source`).
+
+## latest.json schema
+
+Public URL (no authentication, plain HTTPS; the CDN may serve a copy up to ~5 minutes old):
+
+    https://raw.githubusercontent.com/Addemin94/rust-maps-data/main/latest.json
+
+It lives on the data repo's `main` branch (not in a release) and is rewritten by every run that
+publishes, one commit per update. Clients read it, pick their region and download each file from
+its `url`, a direct release download URL
+(`https://github.com/Addemin94/rust-maps-data/releases/download/<release>/<name>`, no API
+needed, redirects to the CDN), then check `size` and `sha256`.
+
+```json
+{
+  "schema": 1,
+  "updated": "2026-12-14T05:02:11Z",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "regions": {
+    "sweden": {
+      "release": "data-2026-12-14-r48300000000",
+      "timestamp": "2026-12-13T20:21:52Z",
+      "sequenceNumber": 4999,
+      "pipeline_version": "hxb4-route7-ovl2-areas3-search1",
+      "tolerance_m": 1,
+      "code_sha": "b4d3baf0c2…(40 hex)",
+      "built": "2026-12-14T04:58:40Z",
+      "formats": { "hxb": 4, "route": 7, "route_mode": "a (exact .osmc-array weights, HXB references)", "areas": 3, "search": 1, "overlay": 2 },
+      "files": {
+        "hxb":    { "name": "sweden.1m.hxb", "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.1m.hxb", "size": 291034112, "sha256": "64 hex" },
+        "route":  { "name": "sweden.route",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.route",  "size": 72901234,  "sha256": "64 hex" },
+        "areas":  { "name": "sweden.areas",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.areas",  "size": 101234,    "sha256": "64 hex" },
+        "search": { "name": "sweden.search", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.search", "size": 56012345,  "sha256": "64 hex" }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.manifest.json",
+      "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" }
+    }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `schema` | `1`. Fields are only ever added within schema 1; a breaking change bumps it. |
+| `updated` | when the file was last written (UTC) |
+| `attribution` | required OSM attribution |
+| `regions.<id>` | one entry per published region; `<id>` as in `pipeline/regions.json` |
+| `.release` | the release tag holding the files (`data-YYYY-MM-DD-r<run_id>[-<attempt>]`; older releases: `data-YYYY-MM-DD`). Treat it as opaque. |
+| `.sequenceNumber`, `.timestamp` | the OSM replication sequence number and timestamp of the PBF that was built (from its header; see the manifest's `sequence_source`). Newer data has a greater `sequenceNumber`. |
+| `.pipeline_version` | pipeline version that built it: the binaries' format versions (`hxb4-route7-ovl2-areas3-search1`) plus an optional `-<pipeline_suffix>`; changes whenever files would differ for the same OSM data. Treat it as opaque. |
+| `.tolerance_m` | HXB tolerance in metres (also in the HXB file name, e.g. `1m`, `50cm`) |
+| `.code_sha` | commit of the rust-maps source the binaries that built the files were compiled from |
+| `.built` | when the build finished (UTC) |
+| `.formats` | file format versions: `hxb`, `route`, `areas`, `search` (integers, the version in each file's header), `route_mode` (text) and, in newer entries, `overlay` (the routing overlay inside the `.route`) |
+| `.files.<kind>` | `kind` ∈ `hxb`, `route`, `areas`, `search`; each `{name, url, size (bytes), sha256 (hex)}`. The four files belong together (the route, areas and search files are tied to their HXB by fingerprint); always install a region's files from one entry. |
+| `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
+| `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
+
+A region only appears once a release with its complete file set was published; regions not
+rebuilt in a run keep their previous entry.
+
+## Configuration: `pipeline/regions.json`
+
+```json
+{
+  "binaries": "latest",
+  "pipeline_suffix": "",
+  "data_repo": "Addemin94/rust-maps-data",
+  "geofabrik_base": "https://download.geofabrik.de",
+  "keep_releases_per_region": 4,
+  "keep_binary_releases": 5,
+  "regions": [
+    { "id": "sweden", "geofabrik": "europe/sweden", "enabled": true, "tolerance": 1,
+      "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" },
+      "test_search": { "q": "Drottninggatan Stockholm", "expect_kind": "street", "expect_city": "Stockholm" } }
+  ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `binaries` | `"latest"` (newest published `bin-…` release) or a `bin-…` tag to pin the binaries |
+| `pipeline_suffix` | optional, letters/digits/`.` (e.g. `r1`); appended to the derived `pipeline_version` |
+| `keep_releases_per_region`, `keep_binary_releases` | pruning (see publish above) |
+| `regions[]` | `id` (lowercase, used in file names), `geofabrik` path, `enabled`, `tolerance` (m), `test_route`, optional `test_search` |
+
+### Add a region
+
+1. Find its path on <https://download.geofabrik.de/> (the part before `-latest.osm.pbf`, e.g.
+   `europe/norway`, `europe/germany/bayern`). Check that `<path>-updates/state.txt` exists.
+2. Add an entry: `id` (lowercase, used in file names), `geofabrik`, `enabled`, `tolerance`
+   (metres), and a `test_route` between two points on roads inside the region
+   (`[lat, lon]`, profile `car`/`bike`/`foot`) roughly 50–500 km apart. Optionally a
+   `test_search`: a query (`q`) and what must be among its top 3 results (`expect_kind`:
+   `address`/`street`/`place`/`poi`, `expect_city`: the result's city or a part of its label),
+   e.g. a well-known street and its city.
+3. Try it without publishing: run the workflow manually with `regions=<id>`, `publish=false`
+   (and `force=true`).
+4. Set `enabled: true` and commit; the next weekly run builds it (never published yet).
+
+Sizing: a hosted runner has 2 vCPUs, ~7 GB RAM and ~14 GB free on `/` (plus a larger `/mnt`
+scratch disk that the job uses when present). Regions up to roughly 2–3× Sweden fit; much larger
+extracts (Germany, North America, planet) need a larger runner or a self-hosted one, and
+GitHub release assets are limited to 2 GiB per file.
+
+
+### `pipeline_version`
+
+It is derived, not edited: the binaries' file format versions (HXB container, route graph,
+routing overlay, areas, search; a format the binaries add later is appended automatically). A
+new binary release that bumps any format rebuilds every enabled region (the dispatch it sends, or
+the next weekly run).
+
+Set or change `pipeline_suffix` (e.g. `r1` → `r2`) to force a rebuild of every region when
+published files would differ **with the same OSM data and the same formats**: a converter,
+encoder, tag classification, routing profile / weight, overlay or search-ranking change, or a
+conversion bug fix. Don't change it for server-only, web UI or pipeline-reporting changes, or for
+a new region (new regions are built anyway). To rebuild a single region, run manually with
+`force` and `regions`. A tolerance change of one region is detected automatically.
+
+## Permissions and secrets
+
+This repository has **no secrets**. The pipeline publishes with its own `GITHUB_TOKEN`
+(`contents: write` only in the jobs that write; see "Failures and cancellations" above). The
+`bin-…` releases are created by the source repository's release workflow with its
+`DATA_REPO_TOKEN` (a fine-grained token limited to this repository, Contents read/write); see
+the top-level [README](../README.md#how-releases-are-made).
+
+## Running manually
+
+GitHub → **Actions** → **Build maps** → **Run workflow**, or with the CLI:
+
+```sh
+# Normal run, but rebuild even if unchanged:
+gh workflow run build-maps.yml --repo Addemin94/rust-maps-data -f force=true
+# Dry run of one region (build, verify, smoke test, preview the release and latest.json; writes nothing):
+gh workflow run build-maps.yml --repo Addemin94/rust-maps-data -f force=true -f regions=luxembourg -f publish=false
+# Try a binary release before it is published (a draft works; nothing is written with publish=false):
+gh workflow run build-maps.yml --repo Addemin94/rust-maps-data -f force=true -f regions=sweden -f publish=false -f binaries=bin-0.1.0-abc1234
+gh run watch --repo Addemin94/rust-maps-data
+```
+
+Inputs: `force` (rebuild regardless of data state), `regions` (comma list; empty = all enabled;
+disabled regions may be named explicitly), `publish` (default on; off = dry run), `binaries`
+(empty = `regions.json`; `latest` or a `bin-…` tag).
+
+### Running the scripts locally
+
+All scripts are standard-library Python (`python3 -I`), run from the repository root:
+
+```sh
+python3 -m unittest discover -s scripts/tests -v          # unit tests (GitHub and Geofabrik mocked)
+
+# Which binaries, which pipeline_version? (needs `gh auth login` for drafts)
+python3 -I scripts/binaries.py resolve --out ~/ci/binaries.json --workdir ~/ci/resolve
+python3 -I scripts/binaries.py fetch --resolved ~/ci/binaries.json --dest ~/ci/bin
+# Which regions would build? (reads state.txt + latest.json only)
+python3 -I scripts/check_updates.py --pipeline-version hxb4-route7-ovl2-areas3-search1 [--force true] [--regions luxembourg]
+
+# Build one region from a local PBF (no download), every data command under a memory cap:
+python3 -I scripts/build_region.py --region luxembourg --pbf ~/data/luxembourg-latest.osm.pbf \
+    --bin-dir ~/ci/bin/x/rust-maps-<version>-x86_64-unknown-linux-gnu \
+    --pipeline-version hxb4-route7-ovl2-areas3-search1 --binaries ~/ci/binaries.json \
+    --out ~/ci/dist --work ~/ci/work --wrap 'systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0'
+
+# What would be uploaded and published (writes nothing; `upload` deletes the local data files
+# afterwards, as in CI, and keeps the manifest and .sha256):
+python3 -I scripts/publish.py upload --tag dry-run --dir ~/ci/dist --region luxembourg --dry-run
+python3 -I scripts/publish.py finalize --tag dry-run --matrix '{"include":[{"id":"luxembourg"}]}' \
+    --from ~/ci/dist --out ~/ci/publish --dry-run
+python3 -I scripts/update_latest.py --dir ~/ci/publish --tag data-2026-12-09-r1 --dry-run
+python3 -I scripts/publish.py prune --dry-run
+python3 -I scripts/publish.py prune-binaries --dry-run
+```
+
+## Cost (runner minutes)
+
+This repository is public, so its standard GitHub-hosted runners cost nothing (no minute quota).
+A Sweden build job took ~24 minutes on a 2-vCPU runner (download from Geofabrik ~16, convert ~5,
+the rest ~3; convert 311 s = map 79 + hxb 118 + route+verify 96 + areas 2 + search 17, peak
+memory 5.4 GB) when it still compiled the converter; with prebuilt binaries there is no cargo
+build any more. Regions up to roughly 2–3× Sweden fit a standard runner (~14 GB free disk, plus a
+larger `/mnt` scratch disk when present); much larger extracts need a larger runner, and GitHub
+release assets are limited to 2 GiB per file.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/build-maps.yml` | the workflow (binaries → check → prepare → build matrix → publish) |
+| `.github/workflows/test-scripts.yml` | unit tests of the scripts on pushes and pull requests |
+| `pipeline/regions.json` | regions, tolerance, test routes, test searches, binaries, `pipeline_suffix`, pruning |
+| `scripts/binaries.py` | `resolve`: pick the `bin-…` release, derive `pipeline_version`; `fetch`: download, verify, extract the binaries |
+| `scripts/check_updates.py` | change detection; emits the build matrix |
+| `scripts/build_region.py` | download, `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
+| `scripts/publish.py` | `prepare`: create the draft release; `upload` / `discard-region`: a build job's upload and cleanup; `finalize`: verify and publish the draft; `discard`: failure cleanup; `prune`, `prune-binaries`: delete old releases and stale drafts |
+| `scripts/update_latest.py` | merge rebuilt regions into `latest.json` |
+| `scripts/tests/` | unit tests |
+
+## Known limitations
+
+- Geofabrik updates daily, so with weekly runs every enabled region is rebuilt every week;
+  the change detection saves minutes when Geofabrik stalls or when only some regions change.
+- `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a
+  just-published file a little late (harmless with weekly runs; `update_latest.py` itself reads
+  through the API).
+- Regions much larger than Sweden do not fit the standard runner (see Cost).

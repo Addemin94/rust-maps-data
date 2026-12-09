@@ -1,0 +1,26 @@
+{
+  "binaries": "latest",
+  "pipeline_suffix": "",
+  "data_repo": "Addemin94/rust-maps-data",
+  "geofabrik_base": "https://download.geofabrik.de",
+  "keep_releases_per_region": 4,
+  "keep_binary_releases": 5,
+  "regions": [
+    {
+      "id": "sweden",
+      "geofabrik": "europe/sweden",
+      "enabled": true,
+      "tolerance": 1,
+      "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" },
+      "test_search": { "q": "Drottninggatan Stockholm", "expect_kind": "street", "expect_city": "Stockholm" }
+    },
+    {
+      "id": "luxembourg",
+      "geofabrik": "europe/luxembourg",
+      "enabled": false,
+      "tolerance": 1,
+      "test_route": { "from": [49.6116, 6.1319], "to": [49.847, 6.098], "profile": "car" },
+      "test_search": { "q": "Boulevard Royal Luxembourg", "expect_kind": "street", "expect_city": "Luxembourg" }
+    }
+  ]
+}

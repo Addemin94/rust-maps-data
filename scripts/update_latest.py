@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Merge the regions of a published release into the data repo's latest.json.
+
+  update_latest.py --dir DIST --tag TAG [--repo OWNER/NAME] [--dry-run]
+
+DIST is what `publish.py finalize` wrote: the <id>.manifest.json of every region it published.
+
+Only the regions with a <id>.manifest.json in DIST are replaced; every other region in
+latest.json is kept as it is. Written with the contents API (`gh api -X PUT`, passing the
+blob sha read just before), re-read and re-merged on a conflict (up to 5 attempts).
+With --dry-run, prints the merged file and the changed regions without writing.
+
+latest.json (documented in pipeline/README.md, "latest.json schema"):
+  {"schema": 1, "updated": "...", "attribution": "...",
+   "regions": {"<id>": {"release", "timestamp", "sequenceNumber", "pipeline_version",
+                        "tolerance_m", "code_sha", "built",
+                        "formats": {"hxb", "route", "route_mode", "areas", "search", "overlay"},
+                        "files": {"hxb" | "route" | "areas" | "search": {name, url, size, sha256}},
+                        "manifest_url",
+                        "binaries": {"tag", "version", "commit"}}}}   (binaries, formats.overlay: optional)
+"""
+
+import argparse
+import base64
+import datetime as dt
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+PATH = "latest.json"
+
+
+def gh(args, input_=None, check=True):
+    p = subprocess.run(["gh", *args], input=input_, capture_output=True, text=True)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"gh {' '.join(args[:3])}: exit {p.returncode}: {p.stderr.strip()}")
+    return p
+
+
+def get_latest(repo, branch):
+    """(parsed latest.json, blob sha) read through the contents API (not the cached raw URL)."""
+    path = f"repos/{repo}/contents/{PATH}?ref={branch}"
+    try:
+        p = gh(["api", "-H", "Accept: application/vnd.github+json", path], check=False)
+        if p.returncode == 0:
+            j = json.loads(p.stdout)
+            return json.loads(base64.b64decode(j["content"])), j["sha"]
+        if "HTTP 404" in p.stderr:
+            return {"schema": 1, "regions": {}}, None
+        err = p.stderr.strip()
+    except FileNotFoundError:
+        err = "gh not installed"
+    try:  # read-only fallback for dry runs without gh auth
+        req = urllib.request.Request(f"https://api.github.com/{path}", headers={"User-Agent": "rust-maps-pipeline"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            j = json.loads(r.read())
+        return json.loads(base64.b64decode(j["content"])), j["sha"]
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {"schema": 1, "regions": {}}, None
+        raise RuntimeError(f"read {PATH}: gh failed ({err}); public API HTTP {e.code}")
+
+
+def entries(d, repo, tag):
+    out = {}
+    for p in sorted(glob.glob(os.path.join(d, "*.manifest.json"))):
+        with open(p) as f:
+            m = json.load(f)
+        dl = f"https://github.com/{repo}/releases/download/{tag}"
+        out[m["region"]] = {
+            "release": tag,
+            "timestamp": m["timestamp"],
+            "sequenceNumber": m["sequenceNumber"],
+            "pipeline_version": m["pipeline_version"],
+            "tolerance_m": m["tolerance_m"],
+            "code_sha": m["code_sha"],
+            "built": m["built"],
+            "formats": m["formats"],
+            "files": {fe["kind"]: {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
+                      for fe in m["files"]},
+            "manifest_url": f"{dl}/{m['region']}.manifest.json",
+        }
+        b = m.get("binaries")
+        if b:  # optional (added with the prebuilt-binaries pipeline)
+            out[m["region"]]["binaries"] = {"tag": b.get("tag"), "version": b.get("version"), "commit": b.get("commit")}
+    return out
+
+
+def merge(cur, new):
+    j = dict(cur)
+    j["schema"] = 1
+    j["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    j["attribution"] = "© OpenStreetMap contributors, ODbL 1.0"
+    regions = dict(cur.get("regions") or {})
+    regions.update(new)
+    j["regions"] = dict(sorted(regions.items()))
+    return j
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dir", required=True)
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--repo", default="Addemin94/rust-maps-data")
+    ap.add_argument("--branch", default="main")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+
+    new = entries(a.dir, a.repo, a.tag)
+    if not new:
+        sys.exit(f"no *.manifest.json in {a.dir}")
+    for attempt in range(1, 6):
+        cur, sha = get_latest(a.repo, a.branch)
+        merged = merge(cur, new)
+        text = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+        kept = sorted(set(cur.get("regions", {})) - set(new))
+        print(f"latest.json (blob {sha}): updating {sorted(new)}, keeping {kept}")
+        for rid, e in new.items():
+            old = cur.get("regions", {}).get(rid, {})
+            print(f"  {rid}: {old.get('release', '-')} seq {old.get('sequenceNumber', '-')} -> {e['release']} seq {e['sequenceNumber']} ({e['timestamp']})")
+        if a.dry_run:
+            print("[dry-run] would write:\n" + text, end="")
+            return
+        body = {
+            "message": f"latest.json: {', '.join(sorted(new))} -> {a.tag}",
+            "content": base64.b64encode(text.encode()).decode(),
+            "branch": a.branch,
+        }
+        if sha:
+            body["sha"] = sha
+        p = gh(["api", "-X", "PUT", f"repos/{a.repo}/contents/{PATH}", "--input", "-"], input_=json.dumps(body), check=False)
+        if p.returncode == 0:
+            print(f"wrote latest.json (commit {json.loads(p.stdout)['commit']['sha'][:12]})")
+            return
+        conflict = any(c in p.stderr for c in ("HTTP 409", "HTTP 422"))
+        print(f"attempt {attempt}: PUT failed ({p.stderr.strip()}){'; re-reading and retrying' if conflict else ''}", file=sys.stderr)
+        if not conflict and attempt >= 3:
+            break
+        time.sleep(3 * attempt)
+    sys.exit("could not update latest.json")
+
+
+if __name__ == "__main__":
+    main()

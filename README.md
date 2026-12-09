@@ -1,32 +1,106 @@
 # rust-maps-data
 
-Prebuilt map data for [rust-maps](https://github.com/Addemin94/rust-maps): OpenStreetMap
-converted to the compact **HXB** format (Hilbert heX Blocks) plus a routing graph, ready to
-serve from a Raspberry Pi.
+Prebuilt map data and binaries for **rust-maps**, a compact OpenStreetMap backend (reverse and
+forward geocoding, routing, road snapping, map matching) meant to serve a whole region, and one
+day the planet, from a Raspberry Pi. The map data is OpenStreetMap converted to the **HXB**
+format (Hilbert heX Blocks) plus a routing graph, an admin-areas sidecar and a search index.
 
-## Files
+This repository holds three things:
 
-Each release (`data-YYYY-MM-DD`) contains, per region:
+| What | Where |
+|---|---|
+| **Map data** (ODbL) | releases `data-YYYY-MM-DD-r<run>`, one set of files per region |
+| **`latest.json`** | on `main`: the newest release of every region; read by `rust-maps fetch` / `update` |
+| **Prebuilt binaries** | releases `bin-<version>` (`rust-maps`, `server`, `route_build` for x86_64 and aarch64 Linux) |
+| **The map pipeline** | `.github/workflows/build-maps.yml`, `scripts/`, `pipeline/regions.json`; documented in [`pipeline/README.md`](pipeline/README.md) |
+
+The rust-maps source code is in a private repository; only the binaries are published here.
+
+## Map data
+
+Each `data-…` release contains, per region:
 
 | File | What |
 |---|---|
-| `<region>.1m.hxb` | All OSM data for the region, positions within 1 m |
-| `<region>.route` | Routing graph (car / bike / foot, MLD overlay, ferries) |
-| `SHA256SUMS` | Checksums |
-| `manifest.json` | Region, OSM data timestamp, format versions, sizes |
+| `<region>.1m.hxb` | All OSM data for the region (nodes, ways, relations, tags, ids), positions within 1 m |
+| `<region>.route` | Routing graph (car / bike / foot, turn restrictions, MLD overlay, ferries), references the `.hxb` |
+| `<region>.areas` | Admin and postal boundaries for reverse geocoding |
+| `<region>.search` | Search index for forward geocoding and type-ahead |
+| `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, smoke tests) and checksums |
+| `manifest.json`, `SHA256SUMS` | All regions of the release |
 
-`latest.json` in this repository always points at the newest files for every region.
+The four files of a region belong together (tied by fingerprints): install them as a set.
+[`latest.json`](latest.json) always points at the newest files of every region; its schema is
+in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
 
-Builds run weekly, and only for regions whose OSM data changed since the last release.
+Install and update with the `rust-maps` binary from a `bin-…` release:
 
-## Serving
-
+```sh
+rust-maps fetch --list
+rust-maps fetch sweden --dir /srv/rust-maps            # download, verify (sha256) and install
+rust-maps update --dir /srv/rust-maps                   # fetch only what changed
+server --hxb /srv/rust-maps/sweden/sweden.hxb --route /srv/rust-maps/sweden/sweden.route --port 8090
 ```
-server --hxb <region>.1m.hxb --route <region>.route --port 8090
+
+## Binaries
+
+Each `bin-…` release holds `rust-maps-<version>-<target>.tar.gz` for `x86_64-unknown-linux-gnu`
+and `aarch64-unknown-linux-gnu` (glibc 2.35+: Raspberry Pi OS bookworm, Debian 12, Ubuntu 22.04
+and newer), `SHA256SUMS` and `binaries.json` (version, commit, file format versions, sha256 of
+every archive and binary). An archive contains `rust-maps`, `server`, `route_build`, the `web/`
+test client, `deploy/` systemd examples, `manifest.json`, `NOTICE.txt` and
+`THIRD-PARTY-LICENSES.txt`.
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar xzf rust-maps-<version>-aarch64-unknown-linux-gnu.tar.gz
+rust-maps-<version>-aarch64-unknown-linux-gnu/rust-maps version
 ```
+
+The binary releases are never marked as this repository's "latest" release; that is always the
+newest map data.
+
+## How releases are made
+
+- **Binaries:** the source repository's workflow `release-binaries.yml` builds and tests them on
+  GitHub-hosted runners and creates the `bin-…` release here, first as a draft; a manual run
+  with `draft` off, or a version tag `v<x.y.z>`, publishes it and sends a `binaries-released`
+  `repository_dispatch` to this repository.
+- **Map data:** `build-maps.yml` here runs every Monday at 04:17 UTC, on a `binaries-released`
+  dispatch, and by hand. It downloads the newest published binaries (or a pinned / named
+  `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
+  extracting, converts the Geofabrik extracts that changed, verifies and smoke-tests the
+  results, uploads them into a draft `data-…` release, publishes it only when every region in it
+  is complete, and updates `latest.json`. Its `pipeline_version` is derived from the binaries'
+  file format versions, so new binaries that change a format rebuild every region, and binaries
+  that change none rebuild nothing until the data changes. Old releases are pruned (newest 4 per
+  region, newest 5 binary releases; anything `latest.json` references is kept). Details:
+  [`pipeline/README.md`](pipeline/README.md).
+
+## Security
+
+- **No secrets in this repository.** The pipeline uses only its own `GITHUB_TOKEN`: read-only
+  by default, `contents: write` only in the jobs that create releases or commit `latest.json`,
+  and only for the steps that call the API.
+- **The one token outside it:** the source repository holds `DATA_REPO_TOKEN`, a fine-grained
+  personal access token of `Addemin94` limited to **this repository only**, with repository
+  permissions **Contents: Read and write** (to create `bin-…` releases and send the
+  `repository_dispatch`) and **Metadata: Read-only**. It is used only by the upload and dispatch
+  steps of the source repository's release workflow. Its expiry date is shown at
+  <https://github.com/settings/personal-access-tokens>; renew it there before it expires (the
+  binary release then fails at its upload step; the map pipeline is unaffected).
+- Workflows pin every action to a full commit SHA (enforced by the repository's Actions
+  settings, which also allow only GitHub's own actions), never use `pull_request_target`,
+  validate inputs and dispatch payloads before use, and pass them to scripts through environment
+  variables. Workflow runs for pull requests from outside contributors need approval.
+- `main` and the release tags are protected by rulesets: no force pushes or deletion of `main`;
+  `data-*` and `bin-*` tags cannot be moved (deleting them, as pruning does, is allowed).
+- Secret scanning, push protection and Dependabot alerts / security updates are on; Dependabot
+  proposes weekly updates of the pinned actions (`.github/dependabot.yml`).
 
 ## License
 
 The data is © OpenStreetMap contributors and available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See [LICENSE-DATA](LICENSE-DATA). Source extracts: [Geofabrik](https://download.geofabrik.de/).
+The binaries carry their own `NOTICE.txt` and `THIRD-PARTY-LICENSES.txt`.

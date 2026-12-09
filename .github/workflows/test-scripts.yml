@@ -1,0 +1,37 @@
+# Unit tests of the pipeline scripts (standard-library Python, GitHub and Geofabrik mocked).
+# Runs on pushes and pull requests that touch them; a pull request from a fork gets a read-only
+# token, no secrets, and needs a maintainer's approval to run (repository setting).
+
+name: Test pipeline scripts
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "pipeline/**", ".github/workflows/**"]
+  pull_request:
+    paths: ["scripts/**", "pipeline/**", ".github/workflows/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-scripts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compile, validate the config, run the tests
+        run: |
+          python3 --version
+          python3 -m py_compile scripts/*.py
+          python3 -I -c 'import json; c = json.load(open("pipeline/regions.json")); assert c["binaries"] == "latest" or c["binaries"].startswith("bin-"); assert all(r["id"].islower() for r in c["regions"])'
+          python3 -m unittest discover -s scripts/tests -v

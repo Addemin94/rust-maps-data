@@ -1,0 +1,11 @@
+# Weekly update PRs for the pinned GitHub Actions (SHA pins; the `# vX.Y` comments are updated too).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

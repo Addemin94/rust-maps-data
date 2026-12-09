@@ -1,0 +1,712 @@
+#!/usr/bin/env python3
+"""Publish built regions as a GitHub Release in this repo (build-maps.yml), prune old ones.
+
+The build jobs upload straight into a draft release; nothing goes through Actions artifacts.
+Drafts are invisible to the public, and a release is only un-drafted after every region in it
+was verified, so a failed or cancelled run never leaves a published, incomplete release.
+
+  publish.py prepare --run-id N [--attempt N] [--dry-run]
+      Deletes stale drafts (older than a day), then creates the draft release
+      `data-YYYY-MM-DD-r<run_id>` (`-<attempt>` appended for a re-run). Writes `tag=` to
+      $GITHUB_OUTPUT. --dry-run creates nothing and outputs `dry-run-YYYY-MM-DD-r<run_id>`.
+
+  publish.py upload --tag T --dir OUT --region ID [--dry-run]
+      Uploads one region's build outputs (OUT/<id>.manifest.json lists them) to the draft T:
+      the data files, then <id>.sha256, then <id>.manifest.json last (a region is complete only
+      when its manifest is there). Every file is retried up to 4 times and checked against the
+      local size and sha256 (asset digest). On failure the region's assets are deleted again.
+      On success the local data files are deleted (the manifest and .sha256 stay).
+      --dry-run prints what would be uploaded.
+
+  publish.py discard-region --tag T --region ID
+      Deletes the region's assets from T if T is still a draft (failure / cancel cleanup).
+
+  publish.py finalize --tag T --matrix JSON --out DIST [--dry-run --from DIR]
+      For every region of the build matrix, checks the draft's assets: manifest present, its
+      .sha256 lists exactly the manifest's files with the same hashes, every file present with
+      the manifest's size (and sha256 digest). Incomplete regions' assets (and stray assets) are
+      deleted. No complete region: the draft is deleted, a warning printed, `published=false`.
+      Otherwise writes DIST/<id>.manifest.json (for update_latest.py), DIST/manifest.json,
+      DIST/SHA256SUMS and DIST/release-notes.md, uploads manifest.json + SHA256SUMS, sets the
+      title and notes and un-drafts the release (`published=true`).
+      --dry-run reads the regions' manifests from --from DIR instead of the release and writes
+      nothing to GitHub (preview).
+
+  publish.py discard --tag T
+      Failure / cancel cleanup of the publish job: deletes T if it is a draft, or if it was
+      published but latest.json does not point any region at it (and then its tag too).
+      A release that latest.json references is left alone.
+
+  publish.py prune [--keep 4] [--dry-run]
+      Keeps the newest N releases per region (a release's regions are its <id>.manifest.json
+      assets). A release is deleted only when it is outside the newest N of every region it
+      holds AND no region in the data repo's latest.json points at it. Drafts older than a day
+      (left by killed runs) are deleted too.
+
+  publish.py prune-binaries [--keep 5] [--in-use TAG] [--dry-run]
+      Keeps the newest N published `bin-*` (prebuilt binaries) releases. Never deletes one that
+      latest.json references (regions.<id>.binaries.tag), the one this run used (--in-use), or
+      one pinned in pipeline/regions.json ("binaries"). Drafts are left alone.
+
+Uses `gh` (GH_TOKEN = the workflow's GITHUB_TOKEN with contents: write). With --dry-run nothing
+is written; reads fall back to the public, unauthenticated API when `gh` is not usable.
+"""
+
+import argparse
+import base64
+import datetime as dt
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ATTRIBUTION = "© OpenStreetMap contributors, ODbL 1.0"
+KINDS = ("hxb", "route", "areas", "search")
+COMBINED = ("manifest.json", "SHA256SUMS")
+STALE_DRAFT_S = 24 * 3600
+RETRY_SLEEP = [10, 30, 60]  # between upload attempts (tests set this to zeros)
+
+
+# ---- GitHub API helpers (shared shape with update_latest.py; scripts stay standalone for python3 -I) ----
+
+def gh(args, input_=None, check=True):
+    p = subprocess.run(["gh", *args], input=input_, capture_output=True, text=True)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.strip()}")
+    return p
+
+
+def gh_bytes(args):
+    p = subprocess.run(["gh", *args], capture_output=True)
+    if p.returncode != 0:
+        raise RuntimeError(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.decode('utf-8', 'replace').strip()}")
+    return p.stdout
+
+
+def api_get(path):
+    """GET https://api.github.com/<path> as JSON; None on 404."""
+    try:
+        p = gh(["api", "-H", "Accept: application/vnd.github+json", path], check=False)
+        if p.returncode == 0:
+            return json.loads(p.stdout)
+        if "HTTP 404" in p.stderr:
+            return None
+        err = p.stderr.strip()
+    except FileNotFoundError:
+        err = "gh not installed"
+    # Fallback: public, unauthenticated API (read-only; fine for a public data repo).
+    try:
+        req = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "rust-maps-pipeline"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise RuntimeError(f"GET {path}: gh failed ({err}); public API HTTP {e.code}")
+
+
+def api_write(method, path, body=None, check=True):
+    args = ["api", "-X", method, "-H", "Accept: application/vnd.github+json", path]
+    if body is not None:
+        args += ["--input", "-"]
+    p = gh(args, input_=json.dumps(body) if body is not None else None, check=check)
+    return json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+
+
+def paged(path):
+    out, page = [], 1
+    sep = "&" if "?" in path else "?"
+    while True:
+        batch = api_get(f"{path}{sep}per_page=100&page={page}") or []
+        out += batch
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+def list_releases(repo):
+    """All releases; drafts are included when the token can write the repo."""
+    return paged(f"repos/{repo}/releases")
+
+
+def find_release(repo, tag):
+    """The release (draft or not) with this tag name, or None. Tags are unique per run."""
+    hits = [r for r in list_releases(repo) if r["tag_name"] == tag]
+    if len(hits) > 1:
+        raise RuntimeError(f"{len(hits)} releases with tag {tag} in {repo}")
+    return hits[0] if hits else None
+
+
+def list_assets(repo, rel_id):
+    return paged(f"repos/{repo}/releases/{rel_id}/assets")
+
+
+def download_asset(repo, asset_id):
+    return gh_bytes(["api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset_id}"])
+
+
+def delete_asset(repo, asset):
+    api_write("DELETE", f"repos/{repo}/releases/assets/{asset['id']}")
+    print(f"  deleted asset {asset['name']}")
+
+
+def delete_release(repo, rel, why):
+    api_write("DELETE", f"repos/{repo}/releases/{rel['id']}")
+    # A draft has no tag yet; a published release does. 404/422 when there is none: fine.
+    p = gh(["api", "-X", "DELETE", f"repos/{repo}/git/refs/tags/{rel['tag_name']}"], check=False)
+    print(f"deleted {'draft ' if rel.get('draft') else ''}release {rel['tag_name']} ({why})"
+          + ("" if p.returncode else " and its tag"))
+
+
+def latest_json(repo):
+    j = api_get(f"repos/{repo}/contents/latest.json")
+    return None if j is None else json.loads(base64.b64decode(j["content"]))
+
+
+def gh_output(**kv):
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
+def step_summary(text):
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(text)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(8 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def human_mb(n):
+    return f"{n / 1e6:.1f} MB"
+
+
+def now_utc():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def parse_time(s):
+    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+
+
+def region_asset_re(rid):
+    """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .sha256 .manifest.json."""
+    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|sha256|manifest\.json)$")
+
+
+def parse_sums(text):
+    out = {}
+    for line in text.splitlines():
+        if line.strip():
+            digest, name = line.split(None, 1)
+            out[name.strip().lstrip("*")] = digest.lower()
+    return out
+
+
+# ---- prepare ----
+
+def delete_stale_drafts(repo, rels=None, keep_tag=None, dry_run=False):
+    rels = list_releases(repo) if rels is None else rels
+    cutoff = now_utc() - dt.timedelta(seconds=STALE_DRAFT_S)
+    n = 0
+    for r in rels:
+        if r.get("draft") and r["tag_name"].startswith("data-") and r["tag_name"] != keep_tag and parse_time(r["created_at"]) < cutoff:
+            n += 1
+            if dry_run:
+                print(f"[dry-run] would delete stale draft {r['tag_name']} (created {r['created_at']})")
+            else:
+                delete_release(repo, r, f"stale draft from {r['created_at']}")
+    return n
+
+
+def make_tag(date, run_id, attempt):
+    return f"data-{date}-r{run_id}" + (f"-{attempt}" if int(attempt) > 1 else "")
+
+
+def cmd_prepare(a):
+    date = now_utc().strftime("%Y-%m-%d")
+    tag = make_tag(date, a.run_id, a.attempt)
+    if a.dry_run:
+        tag = "dry-run-" + tag[len("data-"):]
+        print(f"[dry-run] would delete stale drafts and create the draft release {tag[len('dry-run-'):]} in {a.repo}; using {tag}")
+    else:
+        rels = list_releases(a.repo)
+        delete_stale_drafts(a.repo, rels)
+        if any(r["tag_name"] == tag for r in rels):
+            sys.exit(f"a release with tag {tag} already exists in {a.repo}")
+        rel = api_write("POST", f"repos/{a.repo}/releases", {
+            "tag_name": tag, "target_commitish": "main", "draft": True,
+            "name": f"Map data {date} (building)",
+            "body": f"Draft: build run {a.run_id} attempt {a.attempt} is uploading into this release. "
+                    "It is published only after every region in it was verified.",
+        })
+        print(f"created draft release {tag} (id {rel['id']}) in {a.repo}")
+    gh_output(tag=tag)
+    print(f"tag: {tag}")
+
+
+# ---- upload (build job) ----
+
+def region_files(d, rid):
+    mpath = os.path.join(d, f"{rid}.manifest.json")
+    with open(mpath) as f:
+        m = json.load(f)
+    if m["region"] != rid:
+        sys.exit(f"{mpath}: region {m['region']!r} != {rid!r}")
+    plan = []  # (name, size, sha256): data files, then .sha256, then the manifest last
+    for fe in m["files"]:
+        p = os.path.join(d, fe["name"])
+        if os.path.getsize(p) != fe["size"]:
+            sys.exit(f"{fe['name']}: size {os.path.getsize(p)} != manifest {fe['size']}")
+        plan.append((fe["name"], fe["size"], fe["sha256"]))
+    sums = parse_sums(open(os.path.join(d, f"{rid}.sha256")).read())
+    if sums != {fe["name"]: fe["sha256"] for fe in m["files"]}:
+        sys.exit(f"{rid}.sha256 does not match the manifest's files")
+    for name in (f"{rid}.sha256", f"{rid}.manifest.json"):
+        p = os.path.join(d, name)
+        plan.append((name, os.path.getsize(p), sha256_file(p)))
+    return m, plan
+
+
+def asset_ok(asset, size, digest):
+    """None when the asset matches, else why not. The digest is checked when GitHub reports one."""
+    if asset is None:
+        return "missing"
+    if asset.get("state") != "uploaded":
+        return f"state {asset.get('state')}"
+    if asset["size"] != size:
+        return f"size {asset['size']} != {size}"
+    if asset.get("digest") and digest and asset["digest"] != f"sha256:{digest}":
+        return f"digest {asset['digest']} != sha256:{digest}"
+    return None
+
+
+def delete_region_assets(repo, rel, rid):
+    pat = region_asset_re(rid)
+    gone = 0
+    for x in list_assets(repo, rel["id"]):
+        if pat.match(x["name"]):
+            delete_asset(repo, x)
+            gone += 1
+    return gone
+
+
+def cmd_upload(a):
+    m, plan = region_files(a.dir, a.region)
+    total = sum(s for _, s, _ in plan)
+    print(f"{'[dry-run] would upload' if a.dry_run else 'uploading'} {len(plan)} files ({human_mb(total)}) of {a.region} to {a.repo} release {a.tag}:")
+    for name, size, digest in plan:
+        print(f"  {name:32} {size:>12} bytes {human_mb(size):>10}  sha256 {digest[:16]}…")
+    if not a.dry_run:
+        rel = find_release(a.repo, a.tag)
+        if rel is None:
+            sys.exit(f"release {a.tag} not found in {a.repo}")
+        if not rel.get("draft"):
+            sys.exit(f"release {a.tag} is not a draft any more (published by an earlier attempt?); refusing to upload into it")
+        try:
+            t0 = time.time()
+            for name, size, digest in plan:
+                for attempt in range(1, len(RETRY_SLEEP) + 2):
+                    t = time.time()
+                    p = gh(["release", "upload", a.tag, os.path.join(a.dir, name), "--repo", a.repo, "--clobber"], check=False)
+                    got = next((x for x in list_assets(a.repo, rel["id"]) if x["name"] == name), None)
+                    why = asset_ok(got, size, digest) if p.returncode == 0 else f"gh exit {p.returncode}: {p.stderr.strip()[-300:]}"
+                    if why is None:
+                        secs = time.time() - t
+                        print(f"  uploaded {name} ({human_mb(size)} in {secs:.0f} s, {size / 1e6 / max(secs, 0.1):.0f} MB/s)", flush=True)
+                        break
+                    if attempt > len(RETRY_SLEEP):
+                        raise RuntimeError(f"upload of {name} failed after {attempt} attempts: {why}")
+                    print(f"  attempt {attempt} for {name} failed ({why}); retrying in {RETRY_SLEEP[attempt - 1]} s", flush=True)
+                    time.sleep(RETRY_SLEEP[attempt - 1])
+            # Final check of the whole set (a clobbering retry must not have removed anything).
+            have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
+            bad = [f"{n}: {w}" for n, s, d in plan if (w := asset_ok(have.get(n), s, d))]
+            if bad:
+                raise RuntimeError("after upload: " + "; ".join(bad))
+        except Exception as e:
+            print(f"::error::{a.region}: {e}; deleting this region's assets from {a.tag}", flush=True)
+            try:
+                delete_region_assets(a.repo, rel, a.region)
+            except Exception as e2:
+                print(f"::warning::cleanup failed ({e2}); the publish job removes incomplete regions", flush=True)
+            sys.exit(1)
+        print(f"uploaded and verified {len(plan)} files ({human_mb(total)}) in {time.time() - t0:.0f} s")
+    for fe in m["files"]:
+        os.remove(os.path.join(a.dir, fe["name"]))
+    print(f"deleted the local data files ({', '.join(fe['name'] for fe in m['files'])})")
+    step_summary(f"### {a.region}: {'would upload (dry run)' if a.dry_run else 'uploaded to'} `{a.tag}`\n\n| file | bytes |\n|---|---|\n"
+                 + "".join(f"| {n} | {s} |\n" for n, s, _ in plan) + "\n")
+
+
+def cmd_discard_region(a):
+    rel = find_release(a.repo, a.tag)
+    if rel is None:
+        print(f"release {a.tag} not found; nothing to clean up")
+    elif not rel.get("draft"):
+        print(f"release {a.tag} is published; not touching it")
+    else:
+        n = delete_region_assets(a.repo, rel, a.region)
+        print(f"removed {n} asset(s) of {a.region} from draft {a.tag}")
+
+
+# ---- finalize (publish job) ----
+
+def check_region(rid, assets, fetch):
+    """(manifest, sums text bytes, manifest bytes, problems) for one region in the release.
+
+    assets: name -> asset dict (name, size, state, digest?); fetch(asset) -> bytes."""
+    probs = []
+    mname, sname = f"{rid}.manifest.json", f"{rid}.sha256"
+    ma, sa = assets.get(mname), assets.get(sname)
+    for name, x in ((mname, ma), (sname, sa)):
+        if x is None or x.get("state") != "uploaded":
+            probs.append(f"{name} {'missing' if x is None else 'state ' + str(x.get('state'))}")
+    if probs:
+        return None, None, None, probs
+    mb, sb = fetch(ma), fetch(sa)
+    for name, x, b in ((mname, ma, mb), (sname, sa, sb)):
+        if len(b) != x["size"]:
+            probs.append(f"{name}: downloaded {len(b)} bytes, asset size {x['size']}")
+        if x.get("digest") and x["digest"] != "sha256:" + hashlib.sha256(b).hexdigest():
+            probs.append(f"{name}: digest mismatch")
+    try:
+        m = json.loads(mb)
+        sums = parse_sums(sb.decode())
+    except Exception as e:
+        return None, None, None, probs + [f"unreadable manifest / sha256 ({e})"]
+    if m.get("region") != rid:
+        probs.append(f"manifest region {m.get('region')!r}")
+    if not isinstance(m.get("sequenceNumber"), int) or not isinstance(m.get("timestamp"), str) \
+            or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", m["timestamp"]):
+        probs.append(f"manifest sequenceNumber / timestamp malformed: {m.get('sequenceNumber')!r} / {m.get('timestamp')!r}")
+    kinds = sorted(fe["kind"] for fe in m["files"])
+    if kinds != sorted(KINDS):
+        probs.append(f"manifest file kinds {kinds}, expected {sorted(KINDS)}")
+    want = {fe["name"]: fe["sha256"] for fe in m["files"]}
+    if sums != want:
+        probs.append(f"{sname} lists {sorted(sums)}, manifest {sorted(want)} (or hashes differ)")
+    for fe in m["files"]:
+        if not region_asset_re(rid).match(fe["name"]):
+            probs.append(f"unexpected file name {fe['name']}")
+        why = asset_ok(assets.get(fe["name"]), fe["size"], fe["sha256"])
+        if why:
+            probs.append(f"{fe['name']}: {why}")
+    return m, sb, mb, probs
+
+
+def notes(tag, ms, repo_code):
+    lines = [
+        f"Map data release `{tag}`.",
+        "",
+        f"**Map data {ATTRIBUTION}.** Data from [OpenStreetMap](https://www.openstreetmap.org/copyright), "
+        "extracts by [Geofabrik](https://download.geofabrik.de/). This database is made available under the "
+        "[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); see `LICENSE-DATA`.",
+        "",
+        "| region | OSM data as of | Geofabrik sequence | HXB | routing graph | admin areas | search index | tolerance | pipeline |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for m in ms:
+        f = {fe["kind"]: fe for fe in m["files"]}
+        cell = lambda k: f"`{f[k]['name']}` {human_mb(f[k]['size'])}" if k in f else "-"
+        lines.append(
+            f"| {m['region']} | {m['timestamp']} | {m['sequenceNumber']} | {cell('hxb')} | {cell('route')} | {cell('areas')} "
+            f"| {cell('search')} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
+        )
+    shas = sorted({m["code_sha"] for m in ms})
+    bins = sorted({(m.get("binaries") or {}).get("tag") or "?" for m in ms})
+    fm = ms[0]["formats"]
+    lines += [
+        "",
+        f"Formats: HXB v{fm['hxb']}, routing graph v{fm['route']} (mode a: references the HXB file), "
+        f"admin areas v{fm.get('areas', '?')}, search index v{fm.get('search', '?')} (both tied to the HXB). "
+        f"Built with the prebuilt binaries {', '.join(f'`{b}`' for b in bins)} ({repo_code} @ {', '.join(s[:12] for s in shas)}). "
+        "Each HXB was checked with `hxb-verify`, a smoke route and a smoke search.",
+        "",
+        "Verify downloads with `sha256sum -c SHA256SUMS --ignore-missing`. Per-region build details are in `<region>.manifest.json`; "
+        "the newest release per region is listed in [`latest.json`](../../blob/main/latest.json).",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def dry_assets(d, regions):
+    """The assets the build jobs would have uploaded, from their manifests (dry run)."""
+    assets, blobs = {}, {}
+    for rid in regions:
+        mp = os.path.join(d, f"{rid}.manifest.json")
+        if not os.path.exists(mp):
+            continue
+        with open(mp) as f:
+            m = json.load(f)
+        for fe in m["files"]:
+            assets[fe["name"]] = {"id": fe["name"], "name": fe["name"], "size": fe["size"], "state": "uploaded", "digest": f"sha256:{fe['sha256']}"}
+        for name in (f"{rid}.sha256", f"{rid}.manifest.json"):
+            p = os.path.join(d, name)
+            if os.path.exists(p):
+                blobs[name] = open(p, "rb").read()
+                assets[name] = {"id": name, "name": name, "size": len(blobs[name]), "state": "uploaded"}
+    return assets, lambda x: blobs[x["id"]]
+
+
+def cmd_finalize(a):
+    regions = [i["id"] for i in json.loads(a.matrix)["include"]]
+    os.makedirs(a.out, exist_ok=True)
+    rel = None
+    if a.dry_run:
+        assets, fetch = dry_assets(a.from_dir, regions) if a.from_dir else ({}, None)
+        print(f"[dry-run] checking the assets the build jobs would have uploaded ({len(assets)} files)")
+    else:
+        rel = find_release(a.repo, a.tag)
+        if rel is None:
+            sys.exit(f"release {a.tag} not found in {a.repo}")
+        if not rel.get("draft"):
+            sys.exit(f"release {a.tag} is already published")
+        assets = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
+        fetch = lambda x: download_asset(a.repo, x["id"])
+    print(f"release {a.tag}: {len(assets)} assets; regions in this run: {', '.join(regions)}")
+
+    complete, rows = [], []
+    for rid in regions:
+        m, sb, mb, probs = check_region(rid, assets, fetch)
+        if probs:
+            print(f"::warning::{rid}: incomplete in {a.tag}, not published: {'; '.join(probs)}")
+            rows.append((rid, "not published: " + "; ".join(probs)))
+            continue
+        complete.append((m, sb, mb))
+        rows.append((rid, "complete: " + ", ".join(f"{fe['name']} {human_mb(fe['size'])}" for fe in m["files"])))
+        print(f"{rid}: complete ({len(m['files'])} files + manifest + sha256, sizes and hashes match)")
+
+    keep = set()
+    for m, _, _ in complete:
+        keep |= {fe["name"] for fe in m["files"]} | {f"{m['region']}.manifest.json", f"{m['region']}.sha256"}
+    stray = sorted(n for n in assets if n not in keep and n not in COMBINED)
+    if stray:
+        print(f"removing {len(stray)} asset(s) of incomplete regions / strays: {', '.join(stray)}")
+        for n in stray:
+            if a.dry_run:
+                print(f"  [dry-run] would delete {n}")
+            else:
+                delete_asset(a.repo, assets[n])
+
+    if not complete:
+        msg = f"no region is complete in {a.tag}; nothing to publish"
+        print(f"::warning::{msg}")
+        if a.dry_run:
+            print(f"[dry-run] would delete the draft {a.tag}")
+        else:
+            delete_release(a.repo, rel, "no complete region")
+        gh_output(published="false")
+        step_summary(f"### Release `{a.tag}`: not published\n\n{msg}\n\n" + "".join(f"- {r}: {s}\n" for r, s in rows))
+        return
+
+    ms = [m for m, _, _ in complete]
+    for m, sb, mb in complete:
+        with open(os.path.join(a.out, f"{m['region']}.manifest.json"), "wb") as f:
+            f.write(mb)
+        with open(os.path.join(a.out, f"{m['region']}.sha256"), "wb") as f:
+            f.write(sb)
+    date = now_utc().strftime("%Y-%m-%d")
+    pvs = sorted({m["pipeline_version"] for m in ms})
+    combined = {
+        "schema": 1,
+        "tag": a.tag,
+        "created": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "pipeline_version": pvs[0] if len(pvs) == 1 else pvs,
+        "attribution": ATTRIBUTION,
+        "regions": {m["region"]: m for m in ms},
+    }
+    with open(os.path.join(a.out, "manifest.json"), "w") as f:
+        json.dump(combined, f, indent=2)
+        f.write("\n")
+    sums = []
+    for m, sb, mb in complete:
+        sums += [f"{fe['sha256']}  {fe['name']}" for fe in m["files"]]
+        sums += [f"{hashlib.sha256(sb).hexdigest()}  {m['region']}.sha256", f"{hashlib.sha256(mb).hexdigest()}  {m['region']}.manifest.json"]
+    sums.append(f"{sha256_file(os.path.join(a.out, 'manifest.json'))}  manifest.json")
+    with open(os.path.join(a.out, "SHA256SUMS"), "w") as f:
+        f.write("\n".join(sums) + "\n")
+    body = notes(a.tag, ms, a.code_repo)
+    with open(os.path.join(a.out, "release-notes.md"), "w") as f:
+        f.write(body)
+    title = f"Map data {date} ({', '.join(m['region'] for m in ms)})"
+
+    print(f"tag: {a.tag}\ntitle: {title}\nassets:")
+    for line in sums:
+        name = line.split("  ", 1)[1]
+        size = assets[name]["size"] if name in assets else os.path.getsize(os.path.join(a.out, name))
+        print(f"  {name:32} {human_mb(size):>10}")
+    print("--- release notes ---\n" + body + "---------------------")
+    if a.dry_run:
+        print(f"[dry-run] would upload manifest.json + SHA256SUMS, set the title and notes, and publish {a.tag}")
+    else:
+        for name in COMBINED:
+            p = os.path.join(a.out, name)
+            gh(["release", "upload", a.tag, p, "--repo", a.repo, "--clobber"])
+        have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
+        for name in COMBINED:
+            p = os.path.join(a.out, name)
+            why = asset_ok(have.get(name), os.path.getsize(p), sha256_file(p))
+            if why:
+                sys.exit(f"uploaded {name}: {why}")
+        missing = [n for n in keep if n not in have]
+        if missing:
+            sys.exit(f"assets disappeared before publishing: {missing}")
+        api_write("PATCH", f"repos/{a.repo}/releases/{rel['id']}", {"name": title, "body": body})
+        api_write("PATCH", f"repos/{a.repo}/releases/{rel['id']}", {"draft": False, "make_latest": "true"})
+        print(f"published release {a.tag}: https://github.com/{a.repo}/releases/tag/{a.tag}")
+    gh_output(published="true")
+    step_summary(f"### Release `{a.tag}`{' (dry run, not published)' if a.dry_run else ''}\n\n"
+                 + "".join(f"- {r}: {s}\n" for r, s in rows) + f"\n{body}\n")
+
+
+def cmd_discard(a):
+    rel = find_release(a.repo, a.tag)
+    if rel is None:
+        print(f"release {a.tag} not found; nothing to clean up")
+        return
+    if rel.get("draft"):
+        delete_release(a.repo, rel, "run failed or was cancelled before publishing")
+        return
+    lj = latest_json(a.repo) or {}
+    users = sorted(r for r, e in (lj.get("regions") or {}).items() if e.get("release") == a.tag)
+    if users:
+        print(f"release {a.tag} is published and latest.json points {', '.join(users)} at it; leaving it")
+    else:
+        delete_release(a.repo, rel, "published, but latest.json was not updated to it")
+
+
+# ---- prune ----
+
+def cmd_prune_binaries(a):
+    lj = latest_json(a.repo)
+    if lj is None:
+        sys.exit("latest.json not found in the data repo; refusing to prune")
+    used = {((r.get("binaries") or {}).get("tag")) for r in (lj.get("regions") or {}).values()} - {None}
+    pinned = set(used)
+    if a.in_use:
+        pinned.add(a.in_use)
+    try:
+        with open(a.config) as f:
+            spec = json.load(f).get("binaries", "latest")
+        if spec != "latest":
+            pinned.add(spec)
+    except FileNotFoundError:
+        pass
+    rels = [r for r in list_releases(a.repo) if r["tag_name"].startswith("bin-") and not r.get("draft")]
+    rels.sort(key=lambda r: (r.get("published_at") or r["created_at"], r["id"]), reverse=True)
+    keep = {r["tag_name"] for r in rels[: a.keep]}
+    delete = [r for r in rels if r["tag_name"] not in keep and r["tag_name"] not in pinned]
+    print(f"binary releases: {len(rels)}; kept (newest {a.keep}): {sorted(keep)}; in use / pinned: {sorted(pinned)}")
+    for r in delete:
+        if a.dry_run:
+            print(f"[dry-run] would delete binary release {r['tag_name']} and its tag")
+        else:
+            delete_release(a.repo, r, "pruned (old binaries)")
+    if not delete:
+        print("no binary release to prune")
+
+
+def cmd_prune(a):
+    lj = latest_json(a.repo)
+    if lj is None:
+        sys.exit("latest.json not found in the data repo; refusing to prune")
+    pinned = {r.get("release") for r in lj.get("regions", {}).values()}
+    every = list_releases(a.repo)
+    n_drafts = delete_stale_drafts(a.repo, every, keep_tag=a.current_tag, dry_run=a.dry_run)
+    rels = [r for r in every if r["tag_name"].startswith("data-") and not r.get("draft")]
+    rels.sort(key=lambda r: r.get("published_at") or r["created_at"], reverse=True)
+    regions_of = {}
+    for r in rels:
+        regions_of[r["tag_name"]] = {x["name"][: -len(".manifest.json")] for x in r.get("assets", [])
+                                     if x["name"].endswith(".manifest.json") and x["name"] != "manifest.json"}
+    keep = set()
+    for region in set().union(set(), *regions_of.values()):
+        newest = [r["tag_name"] for r in rels if region in regions_of[r["tag_name"]]]  # newest first
+        keep |= set(newest[: a.keep])
+    delete = []
+    for r in rels:
+        t = r["tag_name"]
+        if t in keep or t in pinned:
+            continue
+        if not regions_of[t]:
+            print(f"  {t}: no region manifests, left alone")
+            continue
+        delete.append(r)
+    print(f"releases: {len(rels)}; kept (newest {a.keep} per region): {sorted(keep)}; referenced by latest.json: {sorted(t for t in pinned if t)}")
+    for r in delete:
+        t = r["tag_name"]
+        if a.dry_run:
+            print(f"[dry-run] would delete release {t} ({', '.join(sorted(regions_of[t]))}) and its tag")
+        else:
+            delete_release(a.repo, r, "pruned")
+    if not delete and not n_drafts:
+        print("nothing to prune")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s_prep = sub.add_parser("prepare")
+    s_prep.add_argument("--run-id", required=True)
+    s_prep.add_argument("--attempt", default="1")
+    s_up = sub.add_parser("upload")
+    s_up.add_argument("--dir", required=True)
+    s_up.add_argument("--region", required=True)
+    s_dr = sub.add_parser("discard-region")
+    s_dr.add_argument("--region", required=True)
+    s_fin = sub.add_parser("finalize")
+    s_fin.add_argument("--matrix", required=True, help="the check job's build matrix (JSON)")
+    s_fin.add_argument("--out", required=True)
+    s_fin.add_argument("--from", dest="from_dir", help="dry run: directory with the regions' manifests and .sha256 files")
+    s_fin.add_argument("--code-repo", default="Addemin94/rust-maps")
+    s_dis = sub.add_parser("discard")
+    s_pr = sub.add_parser("prune")
+    s_pr.add_argument("--keep", type=int, help="releases kept per region (default: keep_releases_per_region in --config, else 4)")
+    s_pr.add_argument("--config", default="pipeline/regions.json")
+    s_pr.add_argument("--current-tag", help="this run's release (never treated as a stale draft)")
+    s_pb = sub.add_parser("prune-binaries")
+    s_pb.add_argument("--keep", type=int, help="published bin-* releases kept (default: keep_binary_releases in --config, else 5)")
+    s_pb.add_argument("--config", default="pipeline/regions.json")
+    s_pb.add_argument("--in-use", help="the binary release this run used (never deleted)")
+    for s in (s_up, s_dr, s_fin, s_dis):
+        s.add_argument("--tag", required=True)
+    for s in (s_prep, s_up, s_dr, s_fin, s_dis, s_pr, s_pb):
+        s.add_argument("--repo", default="Addemin94/rust-maps-data")
+    for s in (s_prep, s_up, s_fin, s_pr, s_pb):
+        s.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    if a.cmd == "prune-binaries" and a.keep is None:
+        try:
+            with open(a.config) as f:
+                a.keep = int(json.load(f).get("keep_binary_releases", 5))
+        except FileNotFoundError:
+            a.keep = 5
+    if a.cmd == "prune-binaries" and a.keep < 1:
+        sys.exit("--keep must be >= 1")
+    if a.cmd == "prune" and a.keep is None:
+        try:
+            with open(a.config) as f:
+                a.keep = int(json.load(f).get("keep_releases_per_region", 4))
+        except FileNotFoundError:
+            a.keep = 4
+    if a.cmd == "prune" and a.keep < 1:
+        sys.exit("--keep must be >= 1")
+    {"prepare": cmd_prepare, "upload": cmd_upload, "discard-region": cmd_discard_region, "finalize": cmd_finalize,
+     "discard": cmd_discard, "prune": cmd_prune, "prune-binaries": cmd_prune_binaries}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
