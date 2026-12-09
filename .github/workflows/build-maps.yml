@@ -12,7 +12,8 @@
 # the run ends green. See pipeline/README.md.
 #
 # Security: no secrets. GITHUB_TOKEN is read-only except in the jobs that write releases or
-# latest.json (prepare, build's upload, publish), and only the steps that need it get it.
+# latest.json (prepare, build's upload, publish) and in `binaries` (to see draft binary releases),
+# and only the steps that need it get it.
 
 name: Build maps
 
@@ -58,7 +59,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read
+      # write only because GitHub lists draft releases (a bin-* draft named by a manual run) only to
+      # tokens with push access. This job runs no downloaded code, and only its resolve step gets
+      # the token.
+      contents: write
     outputs:
       tag: ${{ steps.resolve.outputs.tag }}
       commit: ${{ steps.resolve.outputs.commit }}

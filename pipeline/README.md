@@ -123,10 +123,11 @@ previews the release and `latest.json`, but writes nothing: no draft, no upload,
 
 One run at a time (`concurrency: build-maps`, a queued run waits). There are no secrets: the
 workflow's own `GITHUB_TOKEN` is the only credential. It has no permissions by default
-(`permissions: {}`), `contents: read` in the `binaries` and `check` jobs, and `contents: write`
-only in `prepare`, `build` (for its download, upload and cleanup steps) and `publish`. Within
-those jobs only the steps that call the API get it (as `GH_TOKEN`); never the conversion, which
-runs the downloaded binaries.
+(`permissions: {}`), `contents: read` in the `check` job, and `contents: write` only in
+`binaries` (GitHub shows draft releases, e.g. a `bin-…` draft named by a manual run, only to tokens
+with push access; the job runs no downloaded code), `prepare`, `build` (for its download, upload
+and cleanup steps) and `publish`. Within those jobs only the steps that call the API get it (as
+`GH_TOKEN`); never the conversion, which runs the downloaded binaries.
 
 ### What "built" means (the download race)
 

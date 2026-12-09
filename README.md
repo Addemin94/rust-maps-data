@@ -80,8 +80,9 @@ newest map data.
 ## Security
 
 - **No secrets in this repository.** The pipeline uses only its own `GITHUB_TOKEN`: read-only
-  by default, `contents: write` only in the jobs that create releases or commit `latest.json`,
-  and only for the steps that call the API.
+  by default, `contents: write` only in the jobs that create releases or commit `latest.json`
+  (and in the job that resolves the binary release, because draft releases are only visible to
+  write tokens), and only for the steps that call the API.
 - **The one token outside it:** the source repository holds `DATA_REPO_TOKEN`, a fine-grained
   personal access token of `Addemin94` limited to **this repository only**, with repository
   permissions **Contents: Read and write** (to create `bin-…` releases and send the
