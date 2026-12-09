@@ -64,7 +64,18 @@ def open_url(url, timeout=60):
     return urllib.request.urlopen(req, timeout=timeout)
 
 
-def fetch_text(url, tries=3):
+def addresses(url):
+    """The addresses a URL's host resolves to (for network error messages)."""
+    import socket
+    import urllib.parse
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+        return sorted({ai[4][0] for ai in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)})
+    except Exception as e:
+        return [f"unresolvable: {e}"]
+
+
+def fetch_text(url, tries=6):
     last = None
     for i in range(tries):
         try:
@@ -72,8 +83,10 @@ def fetch_text(url, tries=3):
                 return r.read().decode("utf-8", "replace")
         except Exception as e:
             last = e
-            time.sleep(3 * (i + 1))
-    raise RuntimeError(f"fetch {url}: {last}")
+            if i + 1 < tries:
+                log(f"  fetch {url} failed ({e}); retry {i + 1} in {10 * (i + 1)} s")
+                time.sleep(10 * (i + 1))
+    raise RuntimeError(f"fetch {url}: {last} (host resolves to {addresses(url)})")
 
 
 def parse_state(text):
@@ -286,7 +299,15 @@ def main():
         t = time.time()
         for attempt in range(1, 4):
             state_before = parse_state(fetch_text(state_url))
-            md5, size, final_url = download(pbf_url, pbf)
+            for net_try in range(1, 4):
+                try:
+                    md5, size, final_url = download(pbf_url, pbf)
+                    break
+                except (OSError, RuntimeError) as e:  # network errors, short reads
+                    if net_try == 3:
+                        raise RuntimeError(f"download {pbf_url}: {e} (host resolves to {addresses(pbf_url)})")
+                    log(f"  download failed ({e}); retry {net_try} in {30 * net_try} s")
+                    time.sleep(30 * net_try)
             expected = fetch_text(pbf_url + ".md5").split()[0].lower()
             state_after = parse_state(fetch_text(state_url))
             log(f"  {size} bytes, md5 {md5}, expected {expected}; state.txt {state_before['sequenceNumber']} -> {state_after['sequenceNumber']}")
