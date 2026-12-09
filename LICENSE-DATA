@@ -1,0 +1,16 @@
+The map data published in this repository's releases is derived from OpenStreetMap.
+
+© OpenStreetMap contributors — https://www.openstreetmap.org/copyright
+
+It is made available under the Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Any rights in individual contents of the database are licensed under the
+Database Contents License: https://opendatacommons.org/licenses/dbcl/1-0/
+
+The HXB and routing files are a Derivative Database of OpenStreetMap and are
+therefore also offered under the ODbL. If you publicly use or redistribute them,
+you must attribute OpenStreetMap contributors and keep the data under the ODbL.
+
+Source extracts are downloaded from Geofabrik GmbH (https://download.geofabrik.de/),
+which redistributes OpenStreetMap data under the same license.
