@@ -180,19 +180,6 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
     steps:
-      - name: Free disk space (in the background)
-        run: |
-          cat > "$RUNNER_TEMP/free-disk.sh" <<'EOF'
-          df -h / /mnt || true
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
-            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
-            /usr/local/share/chromium /usr/local/julia* /usr/lib/jvm
-          sudo docker image prune --all --force > /dev/null 2>&1 || true
-          df -h / /mnt || true
-          EOF
-          nohup bash "$RUNNER_TEMP/free-disk.sh" > "$RUNNER_TEMP/free-disk.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/free-disk.pid"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -209,21 +196,23 @@ jobs:
           printf '%s\n' "$RESOLVED" > "$RUNNER_TEMP/binaries.json"
           python3 -I scripts/binaries.py fetch --repo "$DATA_REPO" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
 
-      - name: Wait for disk cleanup, pick the scratch disk
+      - name: Scratch disk, connectivity
         run: |
-          pid=$(cat "$RUNNER_TEMP/free-disk.pid")
-          while kill -0 "$pid" 2> /dev/null; do sleep 5; done
-          cat "$RUNNER_TEMP/free-disk.log"
           work="$RUNNER_TEMP/work"
-          # Hosted runners may have a second, larger temporary disk on /mnt.
-          if sudo mkdir -p /mnt/maps-work && sudo chown "$(id -u):$(id -g)" /mnt/maps-work; then
-            avail_mnt=$(df --output=avail -B1 /mnt/maps-work | tail -1)
-            avail_tmp=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
-            if [ "$avail_mnt" -gt "$avail_tmp" ]; then work=/mnt/maps-work; fi
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          # Older hosted images had ~14 GB free; current ones far more. Free space only when short.
+          if [ "$avail" -lt $((30 * 1024 * 1024 * 1024)) ]; then
+            df -h /
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+              /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
+              /usr/local/share/chromium /usr/local/julia* /usr/lib/jvm
           fi
           mkdir -p "$work"
           echo "WORK_DIR=$work" >> "$GITHUB_ENV"
-          echo "scratch: $work"; df -h "$work" "$RUNNER_TEMP"; nproc; free -g
+          df -h "$work"; nproc; free -g
+          ip -4 route show default || true; ip -6 route show default || true
+          curl -sS -o /dev/null --max-time 20 -w 'geofabrik: HTTP %{http_code} via %{remote_ip}\n' \
+            https://download.geofabrik.de/europe/sweden-updates/state.txt || echo "::warning::geofabrik not reachable with curl"
 
       - name: Download, convert, verify, smoke-test ${{ matrix.id }}
         timeout-minutes: 150
