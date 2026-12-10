@@ -48,7 +48,7 @@ Each `bin-…` release holds `rust-maps-<version>-<target>.tar.gz` for `x86_64-u
 and `aarch64-unknown-linux-gnu` (glibc 2.35+: Raspberry Pi OS bookworm, Debian 12, Ubuntu 22.04
 and newer), `SHA256SUMS` and `binaries.json` (version, commit, file format versions, sha256 of
 every archive and binary). An archive contains `rust-maps`, `server`, `route_build`, the `web/`
-test client, `deploy/` systemd examples, `manifest.json`, `NOTICE.txt` and
+test client, `deploy/` systemd examples, `manifest.json`, `LICENSE`, `NOTICE.txt` and
 `THIRD-PARTY-LICENSES.txt`.
 
 ```sh
@@ -104,4 +104,5 @@ newest map data.
 The data is © OpenStreetMap contributors and available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 See [LICENSE-DATA](LICENSE-DATA). Source extracts: [Geofabrik](https://download.geofabrik.de/).
-The binaries carry their own `NOTICE.txt` and `THIRD-PARTY-LICENSES.txt`.
+The rust-maps binaries in the `bin-…` releases are licensed under the MIT License (`LICENSE`
+in each archive); third-party components are listed in the archive's `THIRD-PARTY-LICENSES.txt`.
