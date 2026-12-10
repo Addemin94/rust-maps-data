@@ -8,7 +8,12 @@ of preference (default: DEFAULT below, Geofabrik then openstreetmap.fr). Each en
   {"name": "openstreetmap.fr", "region_key": "osmfr",
    "pbf":   "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
    "md5":   null,
-   "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt"}
+   "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+   "poly":  "https://download.openstreetmap.fr/polygons/{path}.poly"}
+
+`poly` is the extract's Osmosis polygon (published as <region>.coverage.geojson, scripts/coverage.py);
+when the key is missing, the default of a known source name (DEFAULT_POLY) is used, `null` means
+the source has none (no coverage file for builds from it).
 
 `{path}` is the region's value of `region_key` (e.g. "osmfr": "europe/sweden"), falling back
 to its `geofabrik` path. A region may restrict / reorder its sources with "sources": [names].
@@ -27,15 +32,23 @@ NAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{0,40}$")
 PATH_RE = re.compile(r"^[a-z0-9][a-z0-9/_-]{0,120}$")
 
 
+def default_poly(name, geofabrik_base="https://download.geofabrik.de"):
+    """The extract polygon URL template of a known source (None for other names)."""
+    return {"geofabrik": geofabrik_base.rstrip("/") + "/{path}.poly",  # redirects to <path>/<name>.poly
+            "openstreetmap.fr": "https://download.openstreetmap.fr/polygons/{path}.poly"}.get(name)
+
+
 def default_sources(geofabrik_base="https://download.geofabrik.de"):
     g = geofabrik_base.rstrip("/")
     return [
         {"name": "geofabrik", "region_key": "geofabrik",
          "pbf": g + "/{path}-latest.osm.pbf", "md5": g + "/{path}-latest.osm.pbf.md5",
-         "state": g + "/{path}-updates/state.txt"},  # Geofabrik redirects to <path>/updates/state.txt
+         "state": g + "/{path}-updates/state.txt",  # Geofabrik redirects to <path>/updates/state.txt
+         "poly": default_poly("geofabrik", g)},
         {"name": "openstreetmap.fr", "region_key": "osmfr",
          "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf", "md5": None,
-         "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt"},
+         "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+         "poly": default_poly("openstreetmap.fr")},
     ]
 
 
@@ -47,9 +60,12 @@ def config_sources(cfg):
         name = s.get("name", "")
         if not NAME_RE.match(name) or name in out:
             raise ValueError(f"source name {name!r} invalid or repeated")
-        for k in ("pbf", "state", "md5"):
+        s = dict(s)
+        if "poly" not in s:
+            s["poly"] = default_poly(name, cfg.get("geofabrik_base", "https://download.geofabrik.de"))
+        for k in ("pbf", "state", "md5", "poly"):
             v = s.get(k)
-            if v is None and k == "md5":
+            if v is None and k in ("md5", "poly"):
                 continue
             if not isinstance(v, str) or not v.startswith("https://") or "{path}" not in v:
                 raise ValueError(f"source {name}: {k} must be an https:// URL template with {{path}}")
@@ -60,7 +76,7 @@ def config_sources(cfg):
 
 
 def region_sources(cfg, region):
-    """The region's sources in order: [{name, path, pbf, md5 (URL or None), state}]."""
+    """The region's sources in order: [{name, path, pbf, md5 (URL or None), state, poly (URL or None)}]."""
     defs = config_sources(cfg)
     names = region.get("sources") or list(defs)
     out = []
@@ -72,7 +88,8 @@ def region_sources(cfg, region):
         if not isinstance(path, str) or not PATH_RE.match(path) or ".." in path:
             raise ValueError(f"region {region['id']}: bad {name} path {path!r}")
         fill = lambda t: t.replace("{path}", path) if t else None
-        out.append({"name": name, "path": path, "pbf": fill(d["pbf"]), "md5": fill(d.get("md5")), "state": fill(d["state"])})
+        out.append({"name": name, "path": path, "pbf": fill(d["pbf"]), "md5": fill(d.get("md5")), "state": fill(d["state"]),
+                    "poly": fill(d.get("poly"))})
     return out
 
 

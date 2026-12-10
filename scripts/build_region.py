@@ -13,10 +13,17 @@ geocoding) and verifies the HXB against the arrays (must print VERIFY OK) -> dow
 checks -> smoke search (`rust-maps search`, the region's optional `test_search`) -> manifest +
 checksums.
 
+Coverage: right after the download, the extract polygon of the source that delivered the PBF
+(its `poly` URL, scripts/sources.py) is fetched (3 tries) and written as <id>.coverage.geojson
+(scripts/coverage.py: holes dropped, simplified only if large, always covering the extract). If the
+source has a polygon URL and it cannot be fetched or parsed, the build fails; a source without
+one (`"poly": null`) and a local --pbf build produce no coverage file.
+
 The binaries come from a `bin-*` release of this repo (`binaries.py fetch`); `rust-maps version
 --json` is recorded in the manifest (`binaries`, `code_sha`) and checked against --binaries.
 
-Outputs in --out:  <id>.<tol>.hxb  <id>.route  <id>.areas  <id>.search  <id>.manifest.json  <id>.sha256
+Outputs in --out:  <id>.<tol>.hxb  <id>.route  <id>.areas  <id>.search  [<id>.coverage.geojson]
+                   <id>.manifest.json  <id>.sha256
 The data version recorded is the PBF header's replication sequence number / timestamp (what
 was actually built), with the source's state.txt (fetched before and after the download) as a
 fallback for headers without them. Sequence numbers are source-specific (Geofabrik daily,
@@ -76,6 +83,30 @@ def _load_sources():
 
 sources = _load_sources()
 parse_state = sources.parse_state
+
+
+def _load_coverage():
+    spec = importlib.util.spec_from_file_location("rm_coverage", os.path.join(os.path.dirname(os.path.abspath(__file__)), "coverage.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+coverage = _load_coverage()
+
+
+def make_coverage(src, rid, out_dir):
+    """Writes <rid>.coverage.geojson from the source's extract polygon; returns the manifest's
+    `coverage` object, or None when the source has no polygon URL. Raises on failure."""
+    url = (src or {}).get("poly")
+    if not url:
+        return None
+    name = f"{rid}.coverage.geojson"
+    path = os.path.join(out_dir, name)
+    info = coverage.build(url, path, region=rid, source=src["name"])
+    return {"name": name, "size": info["size"], "sha256": file_hash(path, "sha256"), "bbox": info["bbox"], "source": src["name"],
+            "polygon_url": url, "vertices": info["vertices"], "vertices_original": info["vertices_original"],
+            "simplified": info["simplified"], "holes_dropped": info["holes_dropped"]}
 
 
 def open_url(url, timeout=60, method=None):
@@ -400,6 +431,22 @@ def main():
         run.durations["download"] = round(time.time() - t, 1)
         log(f"source {src['name']}: {src['pbf']}")
 
+    # 1b. Coverage polygon of the source used (before the long conversion: fail early)
+    cov = None
+    if src is None:
+        log("local PBF: no coverage polygon")
+    elif not src.get("poly"):
+        log(f"source {src['name']} has no polygon URL configured: no coverage file")
+    else:
+        group(f"coverage polygon {src['poly']}")
+        try:
+            cov = make_coverage(src, rid, args.out)
+        except (OSError, RuntimeError, ValueError) as e:
+            sys.exit(f"coverage polygon of {src['name']} ({src['poly']}): {e}")
+        log(f"coverage OK: {cov['name']} {cov['size']} bytes, {cov['vertices']} vertices (of {cov['vertices_original']}"
+            f"{', simplified, covering' if cov['simplified'] else ''}; {cov['holes_dropped']} holes dropped), bbox {cov['bbox']}")
+        endgroup()
+
     hdr = pbf_header(pbf)
     log(f"PBF header: {hdr}")
     if hdr["replication_sequence"] is not None:
@@ -540,6 +587,7 @@ def main():
         "search_kinds": n_kind,
         "hxb_info": info.splitlines()[0].split(": ", 1)[-1] if info else None,
         "files": files,
+        **({"coverage": cov} if cov else {}),
         "smoke_test": smoke,
         "smoke_search": smoke_search,
         "durations_s": run.durations | {"total": round(time.time() - t_all, 1)},
@@ -552,9 +600,10 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
-        for fe in files:
+        for fe in files + ([cov] if cov else []):
             f.write(f"{fe['sha256']}  {fe['name']}\n")
     log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
+        + (f", {cov['name']} {cov['size']} bytes" if cov else "")
         + f", total {manifest['durations_s']['total']} s")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
@@ -563,7 +612,7 @@ def main():
                     + (f"; failed sources: {', '.join(x['source'] for x in failures)}" if failures else "")
                     + f"; smoke route {smoke['distance_km']} km\n\n")
             f.write("| file | MB | sha256 |\n|---|---|---|\n")
-            for fe in files:
+            for fe in files + ([cov] if cov else []):
                 f.write(f"| {fe['name']} | {fe['size'] / 1e6:.1f} | `{fe['sha256'][:16]}…` |\n")
             f.write("\n| step | s |\n|---|---|\n" + "".join(f"| {k} | {v} |\n" for k, v in manifest["durations_s"].items()))
     log(f"logs in {logdir}")

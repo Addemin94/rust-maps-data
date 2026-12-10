@@ -18,8 +18,11 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "files": {"hxb" | "route" | "areas" | "search": {name, url, size, sha256}},
                         "manifest_url",
                         "binaries": {"tag", "version", "commit"},
-                        "source": {"name", "url", "sha256", "size", "timestamp"}}}}
-  (binaries, source, formats.overlay: optional). sequenceNumber is specific to source.name.
+                        "source": {"name", "url", "sha256", "size", "timestamp"},
+                        "coverage": {name, url, size, sha256, bbox, source}}}}
+  (binaries, source, coverage, formats.overlay: optional). sequenceNumber is specific to source.name.
+  coverage (the extract polygon, <id>.coverage.geojson) is not in `files`, which always holds
+  exactly the four data kinds.
 """
 
 import argparse
@@ -93,6 +96,10 @@ def entries(d, repo, tag):
         s = source_entry(m)
         if s:  # optional (added with the fallback download sources)
             out[m["region"]]["source"] = s
+        c = m.get("coverage")
+        if c:  # optional (added with the coverage polygons)
+            out[m["region"]]["coverage"] = {"name": c["name"], "url": f"{dl}/{c['name']}", "size": c["size"], "sha256": c["sha256"],
+                                            "bbox": c.get("bbox"), "source": c.get("source")}
     return out
 
 

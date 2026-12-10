@@ -26,7 +26,8 @@ Each `data-…` release contains, per region:
 | `<region>.route` | Routing graph (car / bike / foot, turn restrictions, MLD overlay, ferries), references the `.hxb` |
 | `<region>.areas` | Admin and postal boundaries for reverse geocoding |
 | `<region>.search` | Search index for forward geocoding and type-ahead |
-| `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, smoke tests) and checksums |
+| `<region>.coverage.geojson` | The area the region covers: the extract polygon of the source used (GeoJSON, never smaller than the extract; newer releases) |
+| `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, coverage, smoke tests) and checksums |
 | `manifest.json`, `SHA256SUMS` | All regions of the release |
 
 The four files of a region belong together (tied by fingerprints): install them as a set.

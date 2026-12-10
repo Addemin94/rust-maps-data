@@ -12,10 +12,11 @@ was verified, so a failed or cancelled run never leaves a published, incomplete 
 
   publish.py upload --tag T --dir OUT --region ID [--dry-run]
       Uploads one region's build outputs (OUT/<id>.manifest.json lists them) to the draft T:
-      the data files, then <id>.sha256, then <id>.manifest.json last (a region is complete only
+      the data files and the coverage polygon (<id>.coverage.geojson, when the manifest has
+      `coverage`), then <id>.sha256, then <id>.manifest.json last (a region is complete only
       when its manifest is there). Every file is retried up to 4 times and checked against the
       local size and sha256 (asset digest). On failure the region's assets are deleted again.
-      On success the local data files are deleted (the manifest and .sha256 stay).
+      On success the local data files and coverage file are deleted (the manifest and .sha256 stay).
       --dry-run prints what would be uploaded.
 
   publish.py discard-region --tag T --region ID
@@ -23,8 +24,8 @@ was verified, so a failed or cancelled run never leaves a published, incomplete 
 
   publish.py finalize --tag T --matrix JSON --out DIST [--dry-run --from DIR]
       For every region of the build matrix, checks the draft's assets: manifest present, its
-      .sha256 lists exactly the manifest's files with the same hashes, every file present with
-      the manifest's size (and sha256 digest). Incomplete regions' assets (and stray assets) are
+      .sha256 lists exactly the manifest's files (plus its `coverage` file, if any) with the same
+      hashes, every file present with the manifest's size (and sha256 digest). Incomplete regions' assets (and stray assets) are
       deleted. No complete region: the draft is deleted, a warning printed, `published=false`.
       Otherwise writes DIST/<id>.manifest.json (for update_latest.py), DIST/manifest.json,
       DIST/SHA256SUMS and DIST/release-notes.md, uploads manifest.json + SHA256SUMS, sets the
@@ -203,8 +204,20 @@ def parse_time(s):
 
 
 def region_asset_re(rid):
-    """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .sha256 .manifest.json."""
-    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|sha256|manifest\.json)$")
+    """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .coverage.geojson
+    .sha256 .manifest.json."""
+    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|sha256|manifest\.json)$")
+
+
+def region_set(m):
+    """The files a region's .sha256 lists: the manifest's four data files, plus its coverage
+    polygon when the manifest has `coverage` (newer builds; it is not in `files`, so older
+    clients reading `files` as data kinds are unaffected). [{name, size, sha256}]."""
+    out = [{"name": fe["name"], "size": fe["size"], "sha256": fe["sha256"]} for fe in m["files"]]
+    c = m.get("coverage")
+    if c:
+        out.append({"name": c["name"], "size": c["size"], "sha256": c["sha256"]})
+    return out
 
 
 def parse_sums(text):
@@ -266,14 +279,14 @@ def region_files(d, rid):
         m = json.load(f)
     if m["region"] != rid:
         sys.exit(f"{mpath}: region {m['region']!r} != {rid!r}")
-    plan = []  # (name, size, sha256): data files, then .sha256, then the manifest last
-    for fe in m["files"]:
+    plan = []  # (name, size, sha256): data files and coverage, then .sha256, then the manifest last
+    for fe in region_set(m):
         p = os.path.join(d, fe["name"])
         if os.path.getsize(p) != fe["size"]:
             sys.exit(f"{fe['name']}: size {os.path.getsize(p)} != manifest {fe['size']}")
         plan.append((fe["name"], fe["size"], fe["sha256"]))
     sums = parse_sums(open(os.path.join(d, f"{rid}.sha256")).read())
-    if sums != {fe["name"]: fe["sha256"] for fe in m["files"]}:
+    if sums != {fe["name"]: fe["sha256"] for fe in region_set(m)}:
         sys.exit(f"{rid}.sha256 does not match the manifest's files")
     for name in (f"{rid}.sha256", f"{rid}.manifest.json"):
         p = os.path.join(d, name)
@@ -345,9 +358,9 @@ def cmd_upload(a):
                 print(f"::warning::cleanup failed ({e2}); the publish job removes incomplete regions", flush=True)
             sys.exit(1)
         print(f"uploaded and verified {len(plan)} files ({human_mb(total)}) in {time.time() - t0:.0f} s")
-    for fe in m["files"]:
+    for fe in region_set(m):
         os.remove(os.path.join(a.dir, fe["name"]))
-    print(f"deleted the local data files ({', '.join(fe['name'] for fe in m['files'])})")
+    print(f"deleted the local data files ({', '.join(fe['name'] for fe in region_set(m))})")
     step_summary(f"### {a.region}: {'would upload (dry run)' if a.dry_run else 'uploaded to'} `{a.tag}`\n\n| file | bytes |\n|---|---|\n"
                  + "".join(f"| {n} | {s} |\n" for n, s, _ in plan) + "\n")
 
@@ -396,10 +409,14 @@ def check_region(rid, assets, fetch):
     kinds = sorted(fe["kind"] for fe in m["files"])
     if kinds != sorted(KINDS):
         probs.append(f"manifest file kinds {kinds}, expected {sorted(KINDS)}")
-    want = {fe["name"]: fe["sha256"] for fe in m["files"]}
+    cov = m.get("coverage")
+    if cov is not None and (not isinstance(cov, dict) or cov.get("name") != f"{rid}.coverage.geojson"
+                            or not isinstance(cov.get("size"), int) or not isinstance(cov.get("sha256"), str)):
+        return m, sb, mb, probs + [f"manifest coverage malformed: {cov!r}"[:300]]
+    want = {fe["name"]: fe["sha256"] for fe in region_set(m)}
     if sums != want:
         probs.append(f"{sname} lists {sorted(sums)}, manifest {sorted(want)} (or hashes differ)")
-    for fe in m["files"]:
+    for fe in region_set(m):
         if not region_asset_re(rid).match(fe["name"]):
             probs.append(f"unexpected file name {fe['name']}")
         why = asset_ok(assets.get(fe["name"]), fe["size"], fe["sha256"])
@@ -426,15 +443,17 @@ def notes(tag, ms, repo_code):
         f"extracts by {' and '.join(EXTRACTORS.get(n, n) for n in sorted({source_name(m) for m in ms}))}. This database is made "
         "available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); see `LICENSE-DATA`.",
         "",
-        "| region | OSM data as of | source (sequence) | HXB | routing graph | admin areas | search index | tolerance | pipeline |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| region | OSM data as of | source (sequence) | HXB | routing graph | admin areas | search index | coverage | tolerance | pipeline |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for m in ms:
         f = {fe["kind"]: fe for fe in m["files"]}
         cell = lambda k: f"`{f[k]['name']}` {human_mb(f[k]['size'])}" if k in f else "-"
+        c = m.get("coverage")
+        ccell = f"`{c['name']}` {c.get('vertices', '?')} vertices" if c else "-"
         lines.append(
             f"| {m['region']} | {m['timestamp']} | {source_name(m)} ({m['sequenceNumber']}) | {cell('hxb')} | {cell('route')} | {cell('areas')} "
-            f"| {cell('search')} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
+            f"| {cell('search')} | {ccell} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
         )
     shas = sorted({m["code_sha"] for m in ms})
     bins = sorted({(m.get("binaries") or {}).get("tag") or "?" for m in ms})
@@ -444,7 +463,9 @@ def notes(tag, ms, repo_code):
         f"Formats: HXB v{fm['hxb']}, routing graph v{fm['route']} (mode a: references the HXB file), "
         f"admin areas v{fm.get('areas', '?')}, search index v{fm.get('search', '?')} (both tied to the HXB). "
         f"Built with the prebuilt binaries {', '.join(f'`{b}`' for b in bins)} ({repo_code} @ {', '.join(s[:12] for s in shas)}). "
-        "Each HXB was checked with `hxb-verify`, a smoke route and a smoke search.",
+        "Each HXB was checked with `hxb-verify`, a smoke route and a smoke search."
+        + (" `<region>.coverage.geojson` is the extract polygon of the source used (holes dropped, simplified only "
+           "if large, always covering the extract)." if any(m.get("coverage") for m in ms) else ""),
         "",
         "Verify downloads with `sha256sum -c SHA256SUMS --ignore-missing`. Per-region build details are in `<region>.manifest.json`; "
         "the newest release per region is listed in [`latest.json`](../../blob/main/latest.json).",
@@ -461,7 +482,7 @@ def dry_assets(d, regions):
             continue
         with open(mp) as f:
             m = json.load(f)
-        for fe in m["files"]:
+        for fe in region_set(m):
             assets[fe["name"]] = {"id": fe["name"], "name": fe["name"], "size": fe["size"], "state": "uploaded", "digest": f"sha256:{fe['sha256']}"}
         for name in (f"{rid}.sha256", f"{rid}.manifest.json"):
             p = os.path.join(d, name)
@@ -496,12 +517,12 @@ def cmd_finalize(a):
             rows.append((rid, "not published: " + "; ".join(probs)))
             continue
         complete.append((m, sb, mb))
-        rows.append((rid, "complete: " + ", ".join(f"{fe['name']} {human_mb(fe['size'])}" for fe in m["files"])))
-        print(f"{rid}: complete ({len(m['files'])} files + manifest + sha256, sizes and hashes match)")
+        rows.append((rid, "complete: " + ", ".join(f"{fe['name']} {human_mb(fe['size'])}" for fe in region_set(m))))
+        print(f"{rid}: complete ({len(region_set(m))} files + manifest + sha256, sizes and hashes match)")
 
     keep = set()
     for m, _, _ in complete:
-        keep |= {fe["name"] for fe in m["files"]} | {f"{m['region']}.manifest.json", f"{m['region']}.sha256"}
+        keep |= {fe["name"] for fe in region_set(m)} | {f"{m['region']}.manifest.json", f"{m['region']}.sha256"}
     stray = sorted(n for n in assets if n not in keep and n not in COMBINED)
     if stray:
         print(f"removing {len(stray)} asset(s) of incomplete regions / strays: {', '.join(stray)}")
@@ -543,7 +564,7 @@ def cmd_finalize(a):
         f.write("\n")
     sums = []
     for m, sb, mb in complete:
-        sums += [f"{fe['sha256']}  {fe['name']}" for fe in m["files"]]
+        sums += [f"{fe['sha256']}  {fe['name']}" for fe in region_set(m)]
         sums += [f"{hashlib.sha256(sb).hexdigest()}  {m['region']}.sha256", f"{hashlib.sha256(mb).hexdigest()}  {m['region']}.manifest.json"]
     sums.append(f"{sha256_file(os.path.join(a.out, 'manifest.json'))}  manifest.json")
     with open(os.path.join(a.out, "SHA256SUMS"), "w") as f:

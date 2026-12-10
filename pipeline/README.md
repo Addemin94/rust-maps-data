@@ -12,8 +12,9 @@ releases of this repository (`Addemin94/rust-maps-data`):
 | `<region>.route` | routing graph, mode (a): weights from the exact map arrays, references the HXB file |
 | `<region>.areas` | admin areas sidecar (`rust-maps areas-build`): the `boundary=administrative` / `boundary=postal_code` relations reverse geocoding uses for municipality, county, city and postcode; built from and tied to the `.hxb` (fingerprint) |
 | `<region>.search` | search index sidecar (`rust-maps search-build`) for `/api/search` (forward geocoding, type-ahead): addresses grouped under their streets, streets, places, admin / postal areas, postcodes and named POIs, with city / municipality / county context from the `.areas`; built from and tied to the `.hxb` and `.areas` (fingerprints) |
-| `<region>.manifest.json` | what was built: source (name, URL, size, md5, sha256, ETag, integrity check, failed sources), PBF header sequence number and timestamp, the binaries (`bin-…` tag, commit), pipeline_version, sizes, sha256, build durations, smoke route and search |
-| `<region>.sha256` | `sha256sum` lines of the region's four data files |
+| `<region>.coverage.geojson` | the extract polygon of the source the PBF came from, as GeoJSON (see [Coverage polygon](#coverage-polygon)): the area the data covers. Not a data file: listed in the manifest's and `latest.json`'s `coverage`, not in `files`. Newer releases only; omitted when the source has no polygon URL |
+| `<region>.manifest.json` | what was built: source (name, URL, size, md5, sha256, ETag, integrity check, failed sources), PBF header sequence number and timestamp, the binaries (`bin-…` tag, commit), pipeline_version, sizes, sha256, `coverage`, build durations, smoke route and search |
+| `<region>.sha256` | `sha256sum` lines of the region's four data files and its coverage file (if any) |
 | `manifest.json`, `SHA256SUMS` | per release: all regions' manifests, checksums of every asset |
 
 This repository's `latest.json` points every region at its newest release (see
@@ -73,7 +74,9 @@ public, and the release only becomes visible after the publish job has verified 
    `manifest.json`; `rust-maps version --json` must report the release's commit and formats); then
    `scripts/build_region.py`: downloads the PBF from the chosen source (falling back to the
    region's other sources the check did not find unreachable, one full attempt each) and verifies
-   it (see [What "built" means](#what-built-means-the-download-race)), then one process, `rust-maps convert <pbf> --out <out>/<region> --scratch <work> --tolerance <tol>
+   it (see [What "built" means](#what-built-means-the-download-race)), fetches that source's
+   extract polygon and writes `<region>.coverage.geojson` (`scripts/coverage.py`, see
+   [Coverage polygon](#coverage-polygon); 3 tries, then the build fails), then one process, `rust-maps convert <pbf> --out <out>/<region> --scratch <work> --tolerance <tol>
    --variant greedy --route --areas --search --verify`: it builds the map arrays in a temporary
    directory under `<work>` (removed when it exits, also on failure), writes the HXB file, the
    routing graph (mode a), the admin areas sidecar and the search index, and verifies the HXB
@@ -84,8 +87,8 @@ public, and the release only becomes visible after the publish job has verified 
    reported version, at least one entry) → smoke search with
    `rust-maps search <search> <q> --hxb <hxb> --areas <areas>` on the region's optional
    `test_search` (a result of `expect_kind` in `expect_city` must be among the top 3) → manifest
-   (with `binaries`: tag, version, commit, target, formats) + checksums → upload
-   (`publish.py upload`): the four data files, then `<region>.sha256`, then
+   (with `binaries`: tag, version, commit, target, formats, and `coverage`) + checksums → upload
+   (`publish.py upload`): the four data files and the coverage file, then `<region>.sha256`, then
    `<region>.manifest.json` **last** (a region counts as complete only when its manifest is
    there). Each file is uploaded with `gh release upload --clobber`, retried up to 4 times, and
    checked against the local size and sha256 (GitHub's asset digest). If the upload or anything
@@ -94,7 +97,8 @@ public, and the release only becomes visible after the publish job has verified 
 4. **publish** (`publish.py finalize`, `update_latest.py`, `publish.py prune`,
    `publish.py prune-binaries`) runs whenever `prepare` succeeded, also when builds failed.
    `finalize` checks every region of the matrix in the draft: `<region>.manifest.json` present,
-   `<region>.sha256` lists exactly the manifest's four files with the same hashes, and every file
+   `<region>.sha256` lists exactly the manifest's four files (plus its `coverage` file, when the
+   manifest has one; older manifests without it still pass) with the same hashes, and every file
    is present, fully uploaded, with the manifest's size and sha256 digest. Assets of incomplete
    regions (and anything else that doesn't belong) are deleted. If no region is complete, the
    draft is deleted and the run ends with a warning. Otherwise it uploads `manifest.json` and
@@ -141,10 +145,10 @@ and cleanup steps) and `publish`. Within those jobs only the steps that call the
 `sources` in `pipeline/regions.json` lists where extracts come from, in order of preference
 (`scripts/sources.py`; without the key: Geofabrik, then openstreetmap.fr):
 
-| Source | PBF | `.md5` | `state.txt` | sequence |
-|---|---|---|---|---|
-| `geofabrik` | `https://download.geofabrik.de/<geofabrik>-latest.osm.pbf` (Sweden ≈ 1.09 GB) | yes | `<geofabrik>-updates/state.txt` | daily |
-| `openstreetmap.fr` | `https://download.openstreetmap.fr/extracts/<osmfr>-latest.osm.pbf` (Sweden ≈ 1.19 GB, a slightly different extract polygon) | no | `<osmfr>.state.txt` | minutely |
+| Source | PBF | `.md5` | `state.txt` | sequence | extract polygon (`poly`) |
+|---|---|---|---|---|---|
+| `geofabrik` | `https://download.geofabrik.de/<geofabrik>-latest.osm.pbf` (Sweden ≈ 1.09 GB) | yes | `<geofabrik>-updates/state.txt` | daily | `https://download.geofabrik.de/<geofabrik>.poly` (redirects to `<geofabrik>/<name>.poly`) |
+| `openstreetmap.fr` | `https://download.openstreetmap.fr/extracts/<osmfr>-latest.osm.pbf` (Sweden ≈ 1.19 GB, a slightly different extract polygon) | no | `<osmfr>.state.txt` | minutely | `https://download.openstreetmap.fr/polygons/<osmfr>.poly` |
 
 `<geofabrik>` / `<osmfr>` are the region's `geofabrik` and `osmfr` paths (`osmfr` defaults to
 the `geofabrik` path). A region can restrict or reorder its sources with `"sources": [names]`.
@@ -221,7 +225,8 @@ needed, redirects to the CDN), then check `size` and `sha256`.
       },
       "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.manifest.json",
       "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" },
-      "source": { "name": "geofabrik", "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" }
+      "source": { "name": "geofabrik", "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" },
+      "coverage": { "name": "sweden.coverage.geojson", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.coverage.geojson", "size": 3226, "sha256": "64 hex", "bbox": [10.54138, 55.02652, 24.22472, 69.06643], "source": "geofabrik" }
     }
   }
 }
@@ -244,9 +249,43 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
 | `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
+| `.coverage` | optional (newer entries; absent when the release has no coverage file): the region's [coverage polygon](#coverage-polygon) `<id>.coverage.geojson`: `name`, `url`, `size`, `sha256`, `bbox` (`[min_lon, min_lat, max_lon, max_lat]`) and the `source` whose extract polygon it is. Not one of `files` (those stay the four data kinds) |
 
 A region only appears once a release with its complete file set was published; regions not
 rebuilt in a run keep their previous entry.
+
+## Coverage polygon
+
+`<region>.coverage.geojson` says which area a region's data covers: the extract polygon (Osmosis
+`.poly`) of the source the PBF was downloaded from (`poly` in `sources`), converted by
+`scripts/coverage.py`. A GeoJSON FeatureCollection with exactly one Feature:
+
+```json
+{"type": "FeatureCollection", "bbox": [10.55, 55.09, 24.22, 69.1],
+ "features": [{"type": "Feature", "bbox": [10.55, 55.09, 24.22, 69.1],
+   "properties": {"region": "sweden", "source": "openstreetmap.fr",
+                  "polygon_url": "https://download.openstreetmap.fr/polygons/europe/sweden.poly",
+                  "vertices_original": 381, "vertices": 381, "simplified": false, "holes_dropped": 0, "covering": true},
+   "geometry": {"type": "Polygon", "coordinates": [[[15.9, 55.73], [15.82, 55.71], "…", [15.9, 55.73]]]}}]}
+```
+
+- WGS84 `[lon, lat]`; `Polygon`, or `MultiPolygon` when the `.poly` has several outer rings;
+  rings closed (first = last) and counter-clockwise; **no holes** (the `.poly`'s `!` sections are
+  dropped); `bbox` is that of the written geometry. Written as compact JSON.
+- The polygon always **covers** the extract polygon, never less (`covering: true`). Its vertices
+  are the `.poly`'s own vertices, written with their original decimals (no rounding, no new
+  points). If the outer rings have more than 2000 vertices in all, they are simplified by pocket
+  filling (`simplified: true`): repeatedly the reflex (or straight) vertex whose removal adds the
+  least area is removed, and only when no other vertex lies in the triangle that adds, so the
+  ring stays simple and only grows; exact integer arithmetic. Convex vertices are never removed.
+  Afterwards every removed vertex is checked to lie inside-or-on the result; a ring that fails
+  (only possible for a self-intersecting input ring) is replaced by its convex hull.
+- `vertices_original` counts every `.poly` vertex (holes included, closing repeats not),
+  `vertices` the written ones.
+
+The build fails if the source used has a polygon URL but the polygon cannot be fetched (3 tries)
+or parsed; a source with `"poly": null` (and a local `--pbf` build) produces no coverage file, and
+the region's manifest and `latest.json` entry then have no `coverage`.
 
 ## Configuration: `pipeline/regions.json`
 
@@ -260,10 +299,12 @@ rebuilt in a run keep their previous entry.
     { "name": "geofabrik", "region_key": "geofabrik",
       "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
       "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
-      "state": "https://download.geofabrik.de/{path}-updates/state.txt" },
+      "state": "https://download.geofabrik.de/{path}-updates/state.txt",
+      "poly": "https://download.geofabrik.de/{path}.poly" },
     { "name": "openstreetmap.fr", "region_key": "osmfr",
       "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf", "md5": null,
-      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt" }
+      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly" }
   ],
   "keep_releases_per_region": 4,
   "keep_binary_releases": 5,
@@ -280,7 +321,7 @@ rebuilt in a run keep their previous entry.
 | `binaries` | `"latest"` (newest published `bin-…` release) or a `bin-…` tag to pin the binaries |
 | `pipeline_suffix` | optional, letters/digits/`.` (e.g. `r1`); appended to the derived `pipeline_version` |
 | `keep_releases_per_region`, `keep_binary_releases` | pruning (see publish above) |
-| `sources` | download sources in order of preference: `name`, `region_key` (the region field holding its path), URL templates `pbf`, `md5` (or `null`), `state` with `{path}`; https only. Without it: Geofabrik (at `geofabrik_base`), then openstreetmap.fr |
+| `sources` | download sources in order of preference: `name`, `region_key` (the region field holding its path), URL templates `pbf`, `md5` (or `null`), `state`, `poly` (the extract polygon; `null` = none; missing = the default for `geofabrik` / `openstreetmap.fr`, none for other names) with `{path}`; https only. Without it: Geofabrik (at `geofabrik_base`), then openstreetmap.fr |
 | `regions[]` | `id` (lowercase, used in file names), `geofabrik` path, optional `osmfr` path (default: the `geofabrik` path), optional `sources` (names, to restrict / reorder), `enabled`, `tolerance` (m), `test_route`, optional `test_search` |
 
 ### Add a region
@@ -288,7 +329,9 @@ rebuilt in a run keep their previous entry.
 1. Find its path on <https://download.geofabrik.de/> (the part before `-latest.osm.pbf`, e.g.
    `europe/norway`, `europe/germany/bayern`). Check that `<path>-updates/state.txt` exists. Find
    the same on <https://download.openstreetmap.fr/extracts/> (`<path>.state.txt` must exist); set
-   `osmfr` if its path differs, or `"sources": ["geofabrik"]` if it has no such extract.
+   `osmfr` if its path differs, or `"sources": ["geofabrik"]` if it has no such extract. Check that
+   both polygons exist (`https://download.geofabrik.de/<path>.poly`,
+   `https://download.openstreetmap.fr/polygons/<osmfr>.poly`): a missing one fails the build.
 2. Add an entry: `id` (lowercase, used in file names), `geofabrik`, `osmfr`, `enabled`, `tolerance`
    (metres), and a `test_route` between two points on roads inside the region
    (`[lat, lon]`, profile `car`/`bike`/`foot`) roughly 50–500 km apart. Optionally a
@@ -365,6 +408,10 @@ python3 -I scripts/build_region.py --region luxembourg --pbf ~/data/luxembourg-l
     --pipeline-version hxb4-route7-ovl2-areas3-search1 --binaries ~/ci/binaries.json \
     --out ~/ci/dist --work ~/ci/work --wrap 'systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0'
 
+# Coverage polygon of an extract (a URL or a local .poly file):
+python3 -I scripts/coverage.py --poly https://download.openstreetmap.fr/polygons/europe/luxembourg.poly \
+    --region luxembourg --source openstreetmap.fr --out ~/ci/dist/luxembourg.coverage.geojson
+
 # What would be uploaded and published (writes nothing; `upload` deletes the local data files
 # afterwards, as in CI, and keeps the manifest and .sha256):
 python3 -I scripts/publish.py upload --tag dry-run --dir ~/ci/dist --region luxembourg --dry-run
@@ -393,9 +440,10 @@ release assets are limited to 2 GiB per file.
 | `.github/workflows/test-scripts.yml` | unit tests of the scripts on pushes and pull requests |
 | `pipeline/regions.json` | regions, tolerance, test routes, test searches, binaries, `pipeline_suffix`, pruning |
 | `scripts/binaries.py` | `resolve`: pick the `bin-…` release, derive `pipeline_version`; `fetch`: download, verify, extract the binaries |
-| `scripts/sources.py` | download sources: URLs per region, state.txt parsing, which source a published entry came from |
+| `scripts/sources.py` | download sources: URLs per region (PBF, md5, state.txt, polygon), state.txt parsing, which source a published entry came from |
+| `scripts/coverage.py` | coverage polygon: `.poly` parsing, covering simplification, `<region>.coverage.geojson` |
 | `scripts/check_updates.py` | source choice and change detection; emits the build matrix |
-| `scripts/build_region.py` | download (with source fallback and verification), `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
+| `scripts/build_region.py` | download (with source fallback and verification), coverage polygon, `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
 | `scripts/publish.py` | `prepare`: create the draft release; `upload` / `discard-region`: a build job's upload and cleanup; `finalize`: verify and publish the draft; `discard`: failure cleanup; `prune`, `prune-binaries`: delete old releases and stale drafts |
 | `scripts/update_latest.py` | merge rebuilt regions into `latest.json` |
 | `scripts/tests/` | unit tests |

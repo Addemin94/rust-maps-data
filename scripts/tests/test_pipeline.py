@@ -30,6 +30,7 @@ binaries = load("binaries")
 check_updates = load("check_updates")
 build_region = load("build_region")
 sources = load("sources")
+coverage = load("coverage")
 update_latest = load("update_latest")
 publish = load("publish")
 
@@ -592,6 +593,381 @@ class FinalizeDryRun(unittest.TestCase):
             notes = open(os.path.join(out, "release-notes.md")).read()
         self.assertIn("`bin-0.1.0-e352665`", notes)
         self.assertIn("sweden: complete", so.getvalue())
+
+
+# ---- coverage polygons ----
+
+MONACO_POLY = """none
+1
+   7.456283E+00   4.374326E+01
+   7.595671E+00   4.352067E+01
+   7.487181E+00   4.348382E+01
+   7.417316E+00   4.372397E+01
+   7.408583E+00   4.372958E+01
+   7.409892E+00   4.373106E+01
+   7.412432E+00   4.373207E+01
+   7.411995E+00   4.373475E+01
+   7.421361E+00   4.374075E+01
+   7.422745E+00   4.374231E+01
+   7.424507E+00   4.374122E+01
+   7.427498E+00   4.374386E+01
+   7.428432E+00   4.374628E+01
+   7.430337E+00   4.374943E+01
+   7.435657E+00   4.375031E+01
+   7.436556E+00   4.375096E+01
+   7.436454E+00   4.375293E+01
+   7.438892E+00   4.375157E+01
+   7.439429E+00   4.374990E+01
+   7.456283E+00   4.374326E+01
+END
+END
+"""
+
+
+def poly_text(rings, name="test", scale=5):
+    """rings: [(section name, [(x, y) integers in units of 10^-scale degrees])] -> .poly text."""
+    out = [name]
+    for sect, pts in rings:
+        out.append(sect)
+        out += [f"\t{x / 10 ** scale:.{scale}f}\t{y / 10 ** scale:.{scale}f}" for x, y in pts]
+        out.append("END")
+    out.append("END")
+    return "\n".join(out) + "\n"
+
+
+# Independent exact predicates (not the module's) for the containment checks.
+def _o(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def _on(p, a, b):
+    return _o(a, b, p) == 0 and min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
+
+
+def _in_closed(p, ring):
+    """Even-odd ray casting with an explicit on-boundary test."""
+    inside = False
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]
+        if _on(p, a, b):
+            return True
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            lhs, rhs = (p[0] - a[0]) * (b[1] - a[1]), (p[1] - a[1]) * (b[0] - a[0])
+            if (lhs < rhs) if b[1] > a[1] else (lhs > rhs):
+                inside = not inside
+    return inside
+
+
+def _cross(p1, p2, q1, q2):
+    """Proper crossing of two segments."""
+    d1, d2, d3, d4 = _o(q1, q2, p1), _o(q1, q2, p2), _o(p1, p2, q1), _o(p1, p2, q2)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def _edges(ring):
+    return [(ring[i], ring[(i + 1) % len(ring)]) for i in range(len(ring))]
+
+
+def _bbox_apart(e, f):
+    return (max(e[0][0], e[1][0]) < min(f[0][0], f[1][0]) or max(f[0][0], f[1][0]) < min(e[0][0], e[1][0])
+            or max(e[0][1], e[1][1]) < min(f[0][1], f[1][1]) or max(f[0][1], f[1][1]) < min(e[0][1], e[1][1]))
+
+
+def int_rings(fc, scale):
+    g = fc["features"][0]["geometry"]
+    polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+    out = []
+    for p in polys:
+        assert len(p) == 1, "no holes"
+        r = p[0]
+        assert r[0] == r[-1], "closed"
+        out.append([(round(x * 10 ** scale), round(y * 10 ** scale)) for x, y in r[:-1]])
+    return out
+
+
+def star(n, seed, fjords=True, radius=100000):
+    """A jagged star-shaped (simple, if the radius is large enough for the integer rounding) ring of
+    n vertices, counter-clockwise, in 1e-5 degrees."""
+    import math
+    import random
+    rnd = random.Random(seed)
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        r = radius * (1 + 0.3 * math.sin(5 * t)) * rnd.uniform(0.6, 1.0)
+        if fjords and rnd.random() < 0.02:
+            r *= 0.05  # a deep, narrow inlet
+        pts.append((1500000 + round(r * math.cos(t)), 5500000 + round(r * math.sin(t))))
+    return pts
+
+
+def comb(teeth, depth=50000, w=1000, top=60000):
+    """A comb: a bar with `teeth` deep slots cut from the top (simple, not star-shaped), counter-clockwise."""
+    pts = [(0, 0), (2 * w * teeth + w, 0), (2 * w * teeth + w, top)]
+    for i in range(teeth, 0, -1):
+        x = 2 * w * i
+        pts += [(x, top), (x, top - depth), (x - w, top - depth), (x - w, top)]
+    pts.append((0, top))
+    out = []
+    for p in pts:
+        if not out or out[-1] != p:
+            out.append(p)
+    return out
+
+
+class Coverage(unittest.TestCase):
+    def assert_covers(self, orig, new):
+        """Every original vertex inside-or-on, no original edge properly crosses a new edge, the new ring is simple."""
+        for p in orig:
+            self.assertTrue(_in_closed(p, new), f"vertex {p} outside")
+        ne = _edges(new)
+        for e in _edges(orig):
+            for f in ne:
+                if not _bbox_apart(e, f):
+                    self.assertFalse(_cross(e[0], e[1], f[0], f[1]), f"edge {e} crosses {f}")
+        self.assertEqual(len(set(new)), len(new))
+        for i in range(len(ne)):
+            for j in range(i + 2, len(ne)):
+                if not (i == 0 and j == len(ne) - 1) and not _bbox_apart(ne[i], ne[j]):
+                    self.assertFalse(_cross(*ne[i], *ne[j]), "simplified ring self-intersects")
+        self.assertGreater(coverage.area2(new), 0, "counter-clockwise")
+
+    def test_parse_holes_and_multiple_outers(self):
+        sq = lambda x0, y0, s: [(x0, y0), (x0 + s, y0), (x0 + s, y0 + s), (x0, y0 + s), (x0, y0)]
+        text = poly_text([("1", sq(0, 0, 1000000)), ("!1", sq(200000, 200000, 100000)),
+                          ("2", sq(2000000, 2000000, 1000000)[::-1])])  # clockwise input
+        text = text.replace("\t20.00000\t20.00000", "   2.000000E+01   2.000000E+01")  # E-notation as Geofabrik writes it
+        p = coverage.parse_poly(text)
+        self.assertEqual([(r["name"], r["hole"], len(r["points"])) for r in p["rings"]], [("1", False, 5), ("!1", True, 5), ("2", False, 5)])
+        fc, info = coverage.coverage_geojson(text, region="r", source="geofabrik", polygon_url="https://x/r.poly")
+        self.assertEqual(fc["type"], "FeatureCollection")
+        self.assertEqual(len(fc["features"]), 1)
+        f = fc["features"][0]
+        self.assertEqual(f["geometry"]["type"], "MultiPolygon")
+        self.assertEqual(f["properties"], {"region": "r", "source": "geofabrik", "polygon_url": "https://x/r.poly", "vertices_original": 12,
+                                           "vertices": 8, "simplified": False, "holes_dropped": 1, "covering": True})
+        self.assertEqual(fc["bbox"], [0.0, 0.0, 30.0, 30.0])
+        self.assertEqual(f["bbox"], fc["bbox"])
+        rings = int_rings(fc, 5)
+        self.assertEqual(len(rings), 2)
+        for r in rings:
+            self.assertGreater(coverage.area2(r), 0)
+        self.assertEqual(sorted(rings[1]), sorted([(2000000, 2000000), (3000000, 2000000), (3000000, 3000000), (2000000, 3000000)]))
+        # One outer ring: a Polygon; written in compact JSON that parses back the same.
+        fc1, _ = coverage.coverage_geojson(poly_text([("a", sq(0, 0, 1000))]))
+        self.assertEqual(fc1["features"][0]["geometry"]["type"], "Polygon")
+        self.assertEqual(json.loads(coverage.dumps(fc1)), fc1)
+
+    def test_parse_errors(self):
+        good = poly_text([("1", [(0, 0), (10, 0), (10, 10)])])
+        coverage.parse_poly(good)
+        for bad in ("", good.rsplit("END", 1)[0], good.replace("\t0.00010\t0.00000", "\t1 2 3"),
+                    good.replace("0.00010", "abc"), "x\n!1\n0 0\n1 0\n1 1\nEND\nEND\n", good + "junk\n",
+                    good.replace("0.00010", "200")):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                coverage.coverage_geojson(bad)
+        with self.assertRaises(ValueError):  # degenerate ring
+            coverage.coverage_geojson("x\n1\n0 0\n1 1\n2 2\nEND\nEND\n")
+
+    def test_coordinates_are_the_input_decimals(self):
+        fc, info = coverage.coverage_geojson(MONACO_POLY, region="monaco", source="geofabrik")
+        self.assertEqual((info["vertices"], info["vertices_original"], info["simplified"]), (19, 19, False))
+        ring = fc["features"][0]["geometry"]["coordinates"][0]
+        self.assertIn([7.595671, 43.52067], ring)
+        self.assertEqual(fc["bbox"], [7.408583, 43.48382, 7.595671, 43.75293])
+
+    def test_real_polygon_simplified_covers(self):
+        orig = [(round(float(x) * 1e6), round(float(y) * 1e6)) for x, y in coverage.parse_poly(MONACO_POLY)["rings"][0]["points"][:-1]]
+        if coverage.area2(orig) < 0:
+            orig = orig[::-1]
+        for target in (15, 10, 6, 3):
+            fc, info = coverage.coverage_geojson(MONACO_POLY, max_vertices=target)
+            self.assertTrue(info["simplified"])
+            self.assertEqual(info["hull_rings"], 0)
+            new = int_rings(fc, 6)[0]
+            self.assertLess(len(new), 19)
+            self.assertTrue(set(new) <= set(orig), "only input vertices are kept")
+            self.assert_covers(orig, new)
+
+    def test_jagged_star_simplified_covers(self):
+        orig = star(3000, seed=7)
+        fc, info = coverage.coverage_geojson(poly_text([("1", orig + orig[:1])]), max_vertices=200)
+        self.assertTrue(info["simplified"])
+        self.assertLessEqual(info["vertices"], 200)
+        self.assertEqual(info["vertices_original"], 3000)
+        self.assertEqual(info["hull_rings"], 0)
+        new = int_rings(fc, 5)[0]
+        self.assert_covers(orig, new)
+
+    def test_clockwise_comb_with_island_in_a_slot(self):
+        c = comb(40)
+        island = [(2 * 1000 * 20 - 800, 20000), (2 * 1000 * 20 - 200, 20000), (2 * 1000 * 20 - 500, 30000)]  # inside slot 20
+        text = poly_text([("1", c[::-1] + c[-1:]), ("2", island + island[:1])])
+        fc, info = coverage.coverage_geojson(text, max_vertices=60)
+        main, isl = int_rings(fc, 5)
+        self.assert_covers(c, main)
+        self.assert_covers(island, isl)
+        self.assertEqual((info["vertices"], info["hull_rings"]), (60, 0))
+        # The slot holding the island stays open: the island is not inside the simplified bar.
+        for p in island:
+            self.assertFalse(_in_closed(p, main))
+
+    def test_self_intersecting_input_still_covered(self):
+        # A bowtie (figure eight, lobes of different size) with jagged edges: not simple, so the pocket
+        # filling may not cover it; the vertex check then falls back to the hull, which does.
+        def jag(p, q, n=60):
+            return [(p[0] + (q[0] - p[0]) * i // n + (300 if i % 2 else 0), p[1] + (q[1] - p[1]) * i // n) for i in range(n)]
+        a, b, c, d = (0, 0), (100000, 100000), (100000, 40000), (0, 100000)
+        pts = jag(a, b) + jag(b, c) + jag(c, d) + jag(d, a)
+        fc, info = coverage.coverage_geojson(poly_text([("1", pts + pts[:1])]), max_vertices=50)
+        self.assertTrue(info["simplified"])
+        new = int_rings(fc, 5)[0]
+        for p in pts:
+            self.assertTrue(_in_closed(p, new))
+
+    def test_fetch_retries_then_fails(self):
+        mock.patch.object(coverage, "RETRY_SLEEP", [0, 0]).start()
+        self.addCleanup(mock.patch.stopall)
+        url = "https://poly.invalid/europe/monaco.poly"
+        h = FakeHTTP({url: [OSError("down"), (MONACO_POLY.encode(), {})]})
+        mock.patch.object(coverage, "open_url", lambda u, timeout=60: h(u, timeout)).start()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(coverage.fetch_poly(url), MONACO_POLY)
+            self.assertEqual(len(h.calls), 2)
+            h2 = FakeHTTP({})
+            mock.patch.object(coverage, "open_url", lambda u, timeout=60: h2(u, timeout)).start()
+            with self.assertRaises(RuntimeError):
+                coverage.fetch_poly(url)
+        self.assertEqual(len(h2.calls), 3)
+
+    def test_build_region_make_coverage(self):
+        url = "https://download.openstreetmap.fr/polygons/europe/monaco.poly"
+        mock.patch.object(build_region.coverage, "fetch_poly", lambda u: MONACO_POLY if u == url else 1 / 0).start()
+        self.addCleanup(mock.patch.stopall)
+        with tmpdir() as d:
+            self.assertIsNone(build_region.make_coverage({"name": "x", "poly": None}, "monaco", d))
+            c = build_region.make_coverage({"name": "openstreetmap.fr", "poly": url}, "monaco", d)
+            p = os.path.join(d, "monaco.coverage.geojson")
+            data = open(p, "rb").read()
+        self.assertEqual({k: c[k] for k in ("name", "size", "sha256", "source", "polygon_url", "vertices", "simplified")},
+                         {"name": "monaco.coverage.geojson", "size": len(data), "sha256": sha(data), "source": "openstreetmap.fr",
+                          "polygon_url": url, "vertices": 19, "simplified": False})
+        self.assertEqual(c["bbox"], [7.408583, 43.48382, 7.595671, 43.75293])
+        fc = json.loads(data)
+        self.assertEqual(fc["features"][0]["properties"]["source"], "openstreetmap.fr")
+        self.assertEqual(fc["features"][0]["properties"]["region"], "monaco")
+
+    def test_source_poly_urls(self):
+        s = sources.region_sources({"regions": []}, {"id": "x", "geofabrik": "europe/monaco"})
+        self.assertEqual([x["poly"] for x in s], ["https://download.geofabrik.de/europe/monaco.poly",
+                                                  "https://download.openstreetmap.fr/polygons/europe/monaco.poly"])
+        cfg = {"sources": [{"name": "geofabrik", "pbf": "https://g/{path}.pbf", "md5": None, "state": "https://g/{path}.txt"},
+                           {"name": "mirror", "pbf": "https://m/{path}.pbf", "state": "https://m/{path}.txt"},
+                           {"name": "nopoly", "pbf": "https://n/{path}.pbf", "state": "https://n/{path}.txt", "poly": None}],
+               "geofabrik_base": "https://gf.example"}
+        s = sources.region_sources(cfg, {"id": "x", "geofabrik": "europe/monaco"})
+        self.assertEqual([x["poly"] for x in s], ["https://gf.example/europe/monaco.poly", None, None])
+        with self.assertRaises(ValueError):
+            sources.config_sources({"sources": [{"name": "a", "pbf": "https://x/{path}", "state": "https://x/{path}", "poly": "http://x/{path}"}]})
+        with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
+            cfg = json.load(f)
+        r = next(r for r in cfg["regions"] if r["id"] == "sweden")
+        self.assertEqual([x["poly"] for x in sources.region_sources(cfg, r)],
+                         ["https://download.geofabrik.de/europe/sweden.poly", "https://download.openstreetmap.fr/polygons/europe/sweden.poly"])
+
+
+def with_coverage(m, data=b'{"type":"FeatureCollection"}\n'):
+    rid = m["region"]
+    m["coverage"] = {"name": f"{rid}.coverage.geojson", "size": len(data), "sha256": sha(data), "bbox": [10.5, 55.0, 24.2, 69.1],
+                     "source": "openstreetmap.fr", "polygon_url": f"https://download.openstreetmap.fr/polygons/europe/{rid}.poly",
+                     "vertices": 381, "vertices_original": 381, "simplified": False, "holes_dropped": 0}
+    return m
+
+
+def sums_text(m, extra=True):
+    fs = list(m["files"]) + ([m["coverage"]] if extra and m.get("coverage") else [])
+    return "".join(f"{f['sha256']}  {f['name']}\n" for f in fs)
+
+
+class CoveragePublish(unittest.TestCase):
+    def test_latest_entry(self):
+        with tmpdir() as d:
+            json.dump(with_coverage(region_manifest()), open(os.path.join(d, "sweden.manifest.json"), "w"))
+            json.dump(region_manifest("luxembourg"), open(os.path.join(d, "luxembourg.manifest.json"), "w"))
+            e = update_latest.entries(d, "o/r", "data-x")
+        c = e["sweden"]["coverage"]
+        self.assertEqual(c, {"name": "sweden.coverage.geojson", "url": "https://github.com/o/r/releases/download/data-x/sweden.coverage.geojson",
+                             "size": 29, "sha256": sha(b'{"type":"FeatureCollection"}\n'), "bbox": [10.5, 55.0, 24.2, 69.1],
+                             "source": "openstreetmap.fr"})
+        self.assertEqual(sorted(e["sweden"]["files"]), ["areas", "hxb", "route", "search"])  # not a file kind
+        self.assertNotIn("coverage", e["luxembourg"])  # older manifests: no key
+
+    def finalize(self, manifests, sums=None):
+        with tmpdir() as d:
+            src, out = os.path.join(d, "src"), os.path.join(d, "out")
+            os.makedirs(src)
+            for m in manifests:
+                json.dump(m, open(os.path.join(src, f"{m['region']}.manifest.json"), "w"))
+                open(os.path.join(src, f"{m['region']}.sha256"), "w").write((sums or {}).get(m["region"], sums_text(m)))
+            matrix = json.dumps({"include": [{"id": m["region"]} for m in manifests]})
+            a = mock.Mock(matrix=matrix, out=out, dry_run=True, from_dir=src, repo="o/r", tag="dry-run-x", code_repo="Addemin94/rust-maps")
+            with contextlib.redirect_stdout(io.StringIO()) as so:
+                publish.cmd_finalize(a)
+            res = {n: open(os.path.join(out, n)).read() for n in os.listdir(out)} if os.path.isdir(out) else {}
+        return so.getvalue(), res
+
+    def test_finalize_with_and_without_coverage(self):
+        sw, lu = with_coverage(region_manifest()), region_manifest("luxembourg")
+        log, res = self.finalize([sw, lu])
+        self.assertIn("sweden: complete (5 files", log)
+        self.assertIn("luxembourg: complete (4 files", log)
+        self.assertIn(f"{sw['coverage']['sha256']}  sweden.coverage.geojson", res["SHA256SUMS"])
+        self.assertNotIn("luxembourg.coverage", res["SHA256SUMS"])
+        self.assertIn("`sweden.coverage.geojson` 381 vertices", res["release-notes.md"])
+        with tmpdir() as d:
+            open(os.path.join(d, "sweden.manifest.json"), "w").write(res["sweden.manifest.json"])
+            open(os.path.join(d, "luxembourg.manifest.json"), "w").write(res["luxembourg.manifest.json"])
+            e = update_latest.entries(d, "o/r", "data-x")
+        self.assertIn("coverage", e["sweden"])
+        self.assertNotIn("coverage", e["luxembourg"])
+
+    def test_finalize_rejects_sha256_without_coverage(self):
+        sw = with_coverage(region_manifest())
+        log, res = self.finalize([sw], sums={"sweden": sums_text(sw, extra=False)})
+        self.assertIn("sweden: incomplete", log)
+        self.assertNotIn("SHA256SUMS", res)
+
+    def test_check_region_needs_the_coverage_asset(self):
+        m = with_coverage(region_manifest())
+        mb, sb = json.dumps(m).encode(), sums_text(m).encode()
+        blobs = {"sweden.manifest.json": mb, "sweden.sha256": sb}
+        assets = {n: {"id": n, "name": n, "size": len(b), "state": "uploaded"} for n, b in blobs.items()}
+        for fe in publish.region_set(m):
+            assets[fe["name"]] = {"id": fe["name"], "name": fe["name"], "size": fe["size"], "state": "uploaded", "digest": f"sha256:{fe['sha256']}"}
+        fetch = lambda x: blobs[x["id"]]
+        self.assertEqual(publish.check_region("sweden", assets, fetch)[3], [])
+        bad = dict(assets, **{"sweden.coverage.geojson": dict(assets["sweden.coverage.geojson"], size=1)})
+        self.assertTrue(any("coverage" in p for p in publish.check_region("sweden", bad, fetch)[3]))
+        del bad["sweden.coverage.geojson"]
+        self.assertTrue(any("sweden.coverage.geojson: missing" in p for p in publish.check_region("sweden", bad, fetch)[3]))
+        self.assertTrue(publish.region_asset_re("sweden").match("sweden.coverage.geojson"))
+
+    def test_upload_plan_and_cleanup(self):
+        data = b'{"type":"FeatureCollection"}\n'
+        m = with_coverage(region_manifest(), data)
+        with tmpdir() as d:
+            for fe in m["files"]:
+                open(os.path.join(d, fe["name"]), "wb").write(b"x" * fe["size"])
+            open(os.path.join(d, "sweden.coverage.geojson"), "wb").write(data)
+            json.dump(m, open(os.path.join(d, "sweden.manifest.json"), "w"))
+            open(os.path.join(d, "sweden.sha256"), "w").write(sums_text(m))
+            _, plan = publish.region_files(d, "sweden")
+            names = [n for n, _, _ in plan]
+            self.assertEqual(names[4:], ["sweden.coverage.geojson", "sweden.sha256", "sweden.manifest.json"])
+            a = mock.Mock(dir=d, region="sweden", dry_run=True, repo="o/r", tag="dry-run-x")
+            with contextlib.redirect_stdout(io.StringIO()):
+                publish.cmd_upload(a)
+            self.assertEqual(sorted(os.listdir(d)), ["sweden.manifest.json", "sweden.sha256"])
 
 
 if __name__ == "__main__":

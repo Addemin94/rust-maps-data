@@ -9,14 +9,16 @@
       "region_key": "geofabrik",
       "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
       "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
-      "state": "https://download.geofabrik.de/{path}-updates/state.txt"
+      "state": "https://download.geofabrik.de/{path}-updates/state.txt",
+      "poly": "https://download.geofabrik.de/{path}.poly"
     },
     {
       "name": "openstreetmap.fr",
       "region_key": "osmfr",
       "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
       "md5": null,
-      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt"
+      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly"
     }
   ],
   "keep_releases_per_region": 4,
