@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Decide which regions need a rebuild (the `check` job of .github/workflows/build-maps.yml).
+"""Decide which regions need a rebuild and where to download them (the `check` job of build-maps.yml).
+
+Source choice (per region; sources and their order come from pipeline/regions.json, see
+scripts/sources.py): the source the published build came from is tried first (so the source does
+not flip back and forth between runs), then the others in configured order. Each candidate is
+probed by fetching its state.txt (a ~60-byte GET, 10 s timeout, 2 tries) - the probe *is* the
+state read, so a reachable source costs one request. The first source that answers is chosen.
+A source whose host is unreachable is not probed again for later regions in the same run.
+--source NAME uses only that source.
 
 A region is selected when
-  (a) Geofabrik's replication sequenceNumber is newer than the one in the data repo's
-      latest.json (or the region has never been published),
+  (a) the chosen source has newer data than the published build: within the same source by
+      replication sequenceNumber, across sources (sequence numbers are source-specific) by
+      replication timestamp; or the region has never been published,
   (b) --pipeline-version (derived from the binaries' format versions by `binaries.py resolve`)
       differs from the published one, or
   (c) the region's tolerance in the config differs from the published one, or
@@ -13,21 +22,36 @@ A region is selected when
 pipeline_version changed. --regions limits the run to the named regions (disabled regions may
 be named explicitly).
 
-Only Geofabrik's small state.txt files and latest.json are fetched. Writes `matrix` (JSON
-for strategy.matrix) and `any` (true/false) to $GITHUB_OUTPUT when set, and a summary table
-to $GITHUB_STEP_SUMMARY. Exit code 0 even when nothing is selected.
+Only the sources' small state.txt files and latest.json are fetched. Writes `matrix` (JSON
+for strategy.matrix; each entry names the chosen `source` and the ordered `sources` the build may
+fall back to) and `any` (true/false) to $GITHUB_OUTPUT when set, and a summary table to
+$GITHUB_STEP_SUMMARY. Exit code 0 even when nothing is selected; 1 when no source of any requested
+region could be reached (then nothing is built and no draft is created).
 
-Run locally:  python3 -I scripts/check_updates.py --pipeline-version PV [--latest FILE|URL] [--force true] [--regions a,b]
+Run locally:  python3 -I scripts/check_updates.py --pipeline-version PV [--latest FILE|URL] [--force true] [--regions a,b] [--source NAME]
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 
 UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
+
+
+def _load_sources():
+    spec = importlib.util.spec_from_file_location("rm_sources", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+sources = _load_sources()
+parse_state = sources.parse_state
 
 
 def fetch(url, timeout=30, tries=3):
@@ -43,22 +67,48 @@ def fetch(url, timeout=30, tries=3):
     raise RuntimeError(f"fetch {url}: {last}")
 
 
-def parse_state(text):
-    """Osmosis state.txt: key=value lines, ':' escaped as '\\:'."""
-    out = {}
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+class HostDown(RuntimeError):
+    """The source's host did not answer (connection refused / unreachable / timeout)."""
+
+
+def probe(url, timeout=10, tries=2):
+    """GET a source's state.txt (tiny). HTTPError (host answered, e.g. 404) is raised as is;
+    connection failures become HostDown after `tries` attempts."""
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read(64 << 10)
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:  # URLError, timeouts, resets
+            last = e
+            if i + 1 < tries:
+                time.sleep(3)
+    raise HostDown(f"{url}: {last}")
+
+
+def choose_source(rsrcs, last_used, down, warnings, rid):
+    """(source, state, notes): the first reachable source, the last-used one first. `down` (names of
+    sources whose host is unreachable) is updated and shared across regions."""
+    order = sorted(rsrcs, key=lambda s: s["name"] != last_used)  # stable: last-used first, then config order
+    notes = []
+    for s in order:
+        if s["name"] in down:
+            notes.append(f"{s['name']}: unreachable (earlier probe)")
             continue
-        k, v = line.split("=", 1)
-        out[k.strip()] = v.strip().replace("\\:", ":").replace("\\=", "=")
-    if "sequenceNumber" not in out:
-        raise ValueError("state.txt has no sequenceNumber")
-    return {"sequenceNumber": int(out["sequenceNumber"]), "timestamp": out.get("timestamp", "")}
-
-
-def state_url(base, path):
-    return f"{base}/{path}-updates/state.txt"  # Geofabrik redirects to <path>/updates/state.txt
+        try:
+            st = parse_state(probe(s["state"]).decode("utf-8", "replace"))
+            return s, st, notes
+        except HostDown as e:
+            down.add(s["name"])
+            notes.append(f"{s['name']}: unreachable")
+            warnings.append(f"{rid}: source {s['name']} unreachable ({e})")
+        except Exception as e:  # HTTP error, bad state.txt: the host is up, this region's file is not
+            notes.append(f"{s['name']}: state.txt unusable")
+            warnings.append(f"{rid}: source {s['name']}: cannot read {s['state']} ({e})")
+    return None, None, notes
 
 
 def load_latest(src):
@@ -88,14 +138,18 @@ def main():
     ap.add_argument("--mode", choices=("all", "pipeline"), default="all",
                     help="pipeline: only regions whose pipeline_version changed (new binaries)")
     ap.add_argument("--binaries", default="", help="binary release tag (shown in the summary)")
+    ap.add_argument("--source", default="", help="use only this source (empty or 'auto': choose automatically)")
     args = ap.parse_args()
 
     with open(args.config) as f:
         cfg = json.load(f)
     pv = args.pipeline_version
-    base = cfg.get("geofabrik_base", "https://download.geofabrik.de").rstrip("/")
     latest_src = args.latest or f"https://raw.githubusercontent.com/{cfg['data_repo']}/main/latest.json"
     force = truthy(args.force)
+    only_source = "" if args.source in ("", "auto") else args.source
+    known_sources = sources.config_sources(cfg)
+    if only_source and only_source not in known_sources:
+        sys.exit(f"unknown source {only_source!r} (known: {', '.join(known_sources)})")
     wanted = [r.strip() for r in args.regions.split(",") if r.strip()]
     by_id = {r["id"]: r for r in cfg["regions"]}
     unknown = [w for w in wanted if w not in by_id]
@@ -106,22 +160,38 @@ def main():
     latest = load_latest(latest_src)
     published = latest["regions"]
 
-    include, rows, warnings = [], [], []
+    include, rows, warnings, unreachable = [], [], [], []
+    down = set()  # sources whose host did not answer: not probed again in this run
     for r in regions:
         rid = r["id"]
         pub = published.get(rid) or {}
-        try:
-            st = parse_state(fetch(state_url(base, r["geofabrik"])).decode("utf-8", "replace"))
-        except Exception as e:
-            warnings.append(f"{rid}: cannot read Geofabrik state ({e}); skipped")
-            rows.append((rid, "?", pub.get("sequenceNumber", "-"), "skipped: state.txt unavailable"))
+        pub_src = sources.published_source(pub) if pub else None
+        pub_seq, pub_ts = pub.get("sequenceNumber"), pub.get("timestamp")
+        pub_cell = f"{pub_src} {pub_seq} ({pub_ts})" if pub else "-"
+        rsrcs = sources.region_sources(cfg, r)
+        if only_source:
+            rsrcs = [s for s in rsrcs if s["name"] == only_source]
+            if not rsrcs:
+                warnings.append(f"{rid}: source {only_source} is not one of its sources; skipped")
+                rows.append((rid, "-", "-", pub_cell, f"skipped: no source {only_source}"))
+                continue
+        src, st, notes = choose_source(rsrcs, pub_src, down, warnings, rid)
+        if src is None:
+            unreachable.append(rid)
+            rows.append((rid, "none", "-", pub_cell, "skipped: no source reachable (" + "; ".join(notes) + ")"))
             continue
         reasons = []
-        pub_seq = pub.get("sequenceNumber")
-        if pub_seq is None:
+        if not pub or pub_seq is None:
             reasons.append("not published yet")
-        elif st["sequenceNumber"] > int(pub_seq):
-            reasons.append(f"new data ({pub_seq} -> {st['sequenceNumber']})")
+        elif src["name"] == pub_src:
+            if st["sequenceNumber"] > int(pub_seq):
+                reasons.append(f"new data ({pub_seq} -> {st['sequenceNumber']})")
+        else:  # sequence numbers are per source: compare replication timestamps
+            new_t, old_t = sources.parse_ts(st["timestamp"]), sources.parse_ts(pub_ts)
+            if new_t is None:
+                warnings.append(f"{rid}: {src['name']} state.txt has no usable timestamp; cannot compare with {pub_src}")
+            elif old_t is None or new_t > old_t:
+                reasons.append(f"new data ({pub_src} {pub_ts} -> {src['name']} {st['timestamp']})")
         if pub and pub.get("pipeline_version") != pv:
             reasons.append(f"pipeline_version {pub.get('pipeline_version')!r} -> {pv!r}")
         if pub and pub.get("tolerance_m") is not None and float(pub["tolerance_m"]) != float(r["tolerance"]):
@@ -130,12 +200,20 @@ def main():
             reasons.append("forced")
         if args.mode == "pipeline":
             reasons = [x for x in reasons if x.startswith("pipeline_version")]
-        rows.append((rid, st["sequenceNumber"], pub_seq if pub_seq is not None else "-", "; ".join(reasons) or "up to date"))
+        age = sources.parse_ts(st["timestamp"])
+        if age is not None and (time.time() - age.timestamp()) > 8 * 86400:
+            warnings.append(f"{rid}: {src['name']} data is from {st['timestamp']} (more than 8 days old)")
+        src_note = src["name"] + (f" ({'; '.join(notes)})" if notes else "")
+        rows.append((rid, src_note, f"{st['sequenceNumber']} ({st['timestamp']})", pub_cell, "; ".join(reasons) or "up to date"))
         if reasons:
+            # The build tries the chosen source, then the region's other sources not found unreachable.
+            fallback = [src["name"]] + [s["name"] for s in rsrcs if s["name"] != src["name"] and s["name"] not in down]
             include.append({
                 "id": rid,
                 "geofabrik": r["geofabrik"],
                 "tolerance": r["tolerance"],
+                "source": src["name"],
+                "sources": fallback,
                 "sequence": st["sequenceNumber"],
                 "timestamp": st["timestamp"],
                 "reason": "; ".join(reasons),
@@ -145,9 +223,10 @@ def main():
     any_ = "true" if include else "false"
     for w in warnings:
         print(f"::warning::{w}")
+    all_down = bool(regions) and len(unreachable) == len(regions)
     print(f"pipeline_version {pv} (binaries {args.binaries or '?'}, mode {args.mode}); latest.json from {latest_src}")
     for row in rows:
-        print("  %-14s geofabrik %-8s published %-8s %s" % row)
+        print("  %-12s source %-28s %-34s published %-40s %s" % row)
     print(f"selected: {', '.join(i['id'] for i in include) or 'nothing'}")
     print(f"matrix={json.dumps(matrix)}")
 
@@ -158,10 +237,15 @@ def main():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(f"### Map data check (pipeline_version `{pv}`, binaries `{args.binaries or '?'}`, mode {args.mode})\n\n")
-            f.write("| region | Geofabrik seq | published seq | decision |\n|---|---|---|---|\n")
+            f.write("| region | source | source seq (time) | published (source seq time) | decision |\n|---|---|---|---|---|\n")
             for row in rows:
-                f.write("| %s | %s | %s | %s |\n" % row)
-            f.write(f"\n**Selected:** {', '.join(i['id'] for i in include) or 'nothing — no build this week'}\n")
+                f.write("| %s | %s | %s | %s | %s |\n" % row)
+            f.write(f"\n**Selected:** {', '.join(i['id'] for i in include) or 'nothing'}\n")
+            if unreachable:
+                f.write(f"\n**No source reachable for:** {', '.join(unreachable)}\n")
+    if all_down:
+        print(f"::error::no download source reachable for {', '.join(unreachable)}; nothing built")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1,15 +1,19 @@
-# Map data build: Geofabrik extract -> `rust-maps convert` (HXB, routing graph, admin areas,
-# search index, verify) -> smoke route + search -> GitHub Release `data-…` in this repo +
-# latest.json on main. The converter is not compiled here: it comes from a prebuilt `bin-*`
-# release of this repo (published by the source repo's release workflow), sha256-verified.
+# Map data build: OSM extract (Geofabrik, fallback openstreetmap.fr) -> `rust-maps convert` (HXB,
+# routing graph, admin areas, search index, verify) -> smoke route + search -> GitHub Release
+# `data-…` in this repo + latest.json on main. The converter is not compiled here: it comes from a
+# prebuilt `bin-*` release of this repo (published by the source repo's release workflow),
+# sha256-verified.
 #
 #   binaries (resolve bin-*) -> check -> prepare (draft) -> build <region> (uploads into the draft) -> publish
 #
-# `check` reads only Geofabrik's state.txt files and latest.json. A region is rebuilt when its
-# data is newer, the pipeline_version derived from the binaries' format versions changed, or a
-# manual run forces it. A `binaries-released` repository_dispatch (new binaries) rebuilds only the
-# regions whose pipeline_version changed. With nothing selected every later job is skipped and
-# the run ends green. See pipeline/README.md.
+# `check` reads only latest.json and the sources' state.txt files: per region it probes the source
+# the published build came from first, then the others (pipeline/regions.json `sources`), each at
+# most once per run, and uses the first that answers. A region is rebuilt when its data is newer
+# (same source: sequenceNumber; another source: replication timestamp), the pipeline_version
+# derived from the binaries' format versions changed, or a manual run forces it. A
+# `binaries-released` repository_dispatch (new binaries) rebuilds only the regions whose
+# pipeline_version changed. With nothing selected every later job is skipped and the run ends
+# green; with no source reachable the check fails (nothing built, no draft). See pipeline/README.md.
 #
 # Security: no secrets. GITHUB_TOKEN is read-only except in the jobs that write releases or
 # latest.json (prepare, build's upload, publish) and in `binaries` (to see draft binary releases),
@@ -38,6 +42,11 @@ on:
         description: "Binary release: empty = pipeline/regions.json (\"latest\"), 'latest', or a bin-* tag (a draft works too)"
         type: string
         default: ""
+      source:
+        description: "Download source: auto (the one used last, else the first reachable) or only this one"
+        type: choice
+        options: [auto, geofabrik, openstreetmap.fr]
+        default: auto
   repository_dispatch:
     types: [binaries-released]
 
@@ -81,10 +90,15 @@ jobs:
           EVENT: ${{ github.event_name }}
           SPEC: ${{ inputs.binaries }}
           REGIONS: ${{ inputs.regions }}
+          SOURCE: ${{ inputs.source }}
           PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
         run: |
           tag_re='^bin-[0-9A-Za-z.+-]{1,100}$'
           regions_re='^[a-z0-9_, -]*$'
+          source_re='^[a-z0-9.-]{0,40}$'
+          if ! [[ "$SOURCE" =~ $source_re ]]; then
+            echo "::error::input source: auto or a source name from pipeline/regions.json"; exit 1
+          fi
           if [ -n "$SPEC" ] && [ "$SPEC" != "latest" ] && ! [[ "$SPEC" =~ $tag_re ]]; then
             echo "::error::input binaries must be empty, 'latest' or a bin-* tag"; exit 1
           fi
@@ -130,9 +144,10 @@ jobs:
             pipeline
             scripts
 
-      - name: Compare Geofabrik state and pipeline_version with latest.json
+      - name: Probe the sources, compare their state and pipeline_version with latest.json
         id: check
         env:
+          SOURCE: ${{ inputs.source || 'auto' }}
           FORCE: ${{ inputs.force || false }}
           REGIONS: ${{ inputs.regions || '' }}
           MODE: ${{ github.event_name == 'repository_dispatch' && 'pipeline' || 'all' }}
@@ -140,7 +155,7 @@ jobs:
           BIN_TAG: ${{ needs.binaries.outputs.tag }}
         run: |
           python3 -I scripts/check_updates.py --config pipeline/regions.json --force "$FORCE" --regions "$REGIONS" \
-            --pipeline-version "$PV" --mode "$MODE" --binaries "$BIN_TAG"
+            --pipeline-version "$PV" --mode "$MODE" --binaries "$BIN_TAG" --source "$SOURCE"
 
   prepare:
     name: Create draft release
@@ -196,7 +211,7 @@ jobs:
           printf '%s\n' "$RESOLVED" > "$RUNNER_TEMP/binaries.json"
           python3 -I scripts/binaries.py fetch --repo "$DATA_REPO" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
 
-      - name: Scratch disk, connectivity
+      - name: Scratch disk, network
         run: |
           work="$RUNNER_TEMP/work"
           avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
@@ -211,8 +226,6 @@ jobs:
           echo "WORK_DIR=$work" >> "$GITHUB_ENV"
           df -h "$work"; nproc; free -g
           ip -4 route show default || true; ip -6 route show default || true
-          curl -sS -o /dev/null --max-time 20 -w 'geofabrik: HTTP %{http_code} via %{remote_ip}\n' \
-            https://download.geofabrik.de/europe/sweden-updates/state.txt || echo "::warning::geofabrik not reachable with curl"
 
       - name: Download, convert, verify, smoke-test ${{ matrix.id }}
         timeout-minutes: 150
@@ -220,8 +233,9 @@ jobs:
           REGION: ${{ matrix.id }}
           BIN_DIR: ${{ steps.bin.outputs.bin_dir }}
           PV: ${{ needs.binaries.outputs.pipeline_version }}
+          SOURCES: ${{ join(matrix.sources, ',') }} # chosen by check, then fallbacks; validated by the script
         run: |
-          python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" \
+          python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" --sources "$SOURCES" \
             --bin-dir "$BIN_DIR" --pipeline-version "$PV" --binaries "$RUNNER_TEMP/binaries.json" \
             --work "$WORK_DIR" --out "$RUNNER_TEMP/out"
           ls -la "$RUNNER_TEMP/out"; df -h "$WORK_DIR"

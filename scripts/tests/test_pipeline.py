@@ -1,4 +1,4 @@
-"""Unit tests for the pipeline scripts (standard library only; GitHub and Geofabrik are mocked).
+"""Unit tests for the pipeline scripts (standard library only; GitHub and the download sources are mocked).
 
     python3 -m unittest discover -s scripts/tests -v
 """
@@ -13,6 +13,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import urllib.error
 from unittest import mock
 
 SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -27,6 +28,8 @@ def load(name):
 
 binaries = load("binaries")
 check_updates = load("check_updates")
+build_region = load("build_region")
+sources = load("sources")
 update_latest = load("update_latest")
 publish = load("publish")
 
@@ -224,39 +227,284 @@ class Fetch(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(self.d, "evil")))
 
 
+GF_STATE = "https://download.geofabrik.de/europe/sweden-updates/state.txt"
+FR_STATE = "https://download.openstreetmap.fr/extracts/europe/sweden.state.txt"
+CFG_SOURCES = sources.default_sources()
+
+
+def state_txt(seq, ts):
+    return f"sequenceNumber={seq}\ntimestamp={ts.replace(':', chr(92) + ':')}\n".encode()
+
+
 class CheckUpdates(unittest.TestCase):
-    def run_check(self, latest, mode="all", force="false", pv="hxb4-route7-ovl2-areas3-search1", seq=5000):
+    PV = "hxb4-route7-ovl2-areas3-search1"
+
+    def run_check(self, latest, mode="all", force="false", pv=PV, seq=5000, states=None, source="", expect_exit=None):
+        """states: state.txt URL -> bytes, or an exception to raise (default: Geofabrik `seq`, osm.fr down).
+        Returns (selected ids, any, matrix entries, probed URLs)."""
+        if states is None:
+            states = {GF_STATE: state_txt(seq, "2026-12-08T20:21:52Z"), FR_STATE: check_updates.HostDown("down")}
+        probed = []
+
+        def probe(url, **k):
+            probed.append(url)
+            v = states.get(url, check_updates.HostDown(f"{url}: unreachable"))
+            if isinstance(v, Exception):
+                raise v
+            return v
+
         with tmpdir() as d:
-            cfg = {"data_repo": "o/r", "regions": [
+            cfg = {"data_repo": "o/r", "sources": CFG_SOURCES, "regions": [
                 {"id": "sweden", "geofabrik": "europe/sweden", "enabled": True, "tolerance": 1},
                 {"id": "luxembourg", "geofabrik": "europe/luxembourg", "enabled": False, "tolerance": 1}]}
             cp, lp, out = (os.path.join(d, n) for n in ("regions.json", "latest.json", "out"))
             json.dump(cfg, open(cp, "w"))
             json.dump(latest, open(lp, "w"))
-            argv = ["check_updates.py", "--config", cp, "--latest", lp, "--pipeline-version", pv, "--mode", mode, "--force", force]
-            state = f"sequenceNumber={seq}\ntimestamp=2026-12-08T20\\:21\\:52Z\n".encode()
-            with mock.patch.object(sys, "argv", argv), mock.patch.object(check_updates, "fetch", lambda url, **k: state), \
+            argv = ["check_updates.py", "--config", cp, "--latest", lp, "--pipeline-version", pv, "--mode", mode, "--force", force,
+                    "--source", source]
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(check_updates, "probe", probe), \
                     mock.patch.dict(os.environ, {"GITHUB_OUTPUT": out}), contextlib.redirect_stdout(io.StringIO()):
-                check_updates.main()
+                if expect_exit is not None:
+                    with self.assertRaises(SystemExit) as cm:
+                        check_updates.main()
+                    self.assertEqual(cm.exception.code, expect_exit)
+                else:
+                    check_updates.main()
             kv = dict(line.split("=", 1) for line in open(out).read().splitlines())
-            return [i["id"] for i in json.loads(kv["matrix"])["include"]], kv["any"]
+            inc = json.loads(kv["matrix"])["include"]
+            return [i["id"] for i in inc], kv["any"], inc, probed
 
-    def pub(self, seq, pv):
-        return {"schema": 1, "regions": {"sweden": {"sequenceNumber": seq, "pipeline_version": pv, "tolerance_m": 1}}}
+    def pub(self, seq, pv=PV, source=None, ts="2026-12-08T20:21:52Z"):
+        e = {"sequenceNumber": seq, "timestamp": ts, "pipeline_version": pv, "tolerance_m": 1}
+        if source:
+            e["source"] = {"name": source, "url": "https://x.invalid/a.pbf", "sha256": "0" * 64, "timestamp": ts}
+        return {"schema": 1, "regions": {"sweden": e}}
 
     def test_all_mode(self):
-        pv = "hxb4-route7-ovl2-areas3-search1"
-        self.assertEqual(self.run_check(self.pub(5000, pv)), ([], "false"))
-        self.assertEqual(self.run_check(self.pub(4999, pv)), (["sweden"], "true"))
-        self.assertEqual(self.run_check(self.pub(5000, "hxb4-route7-areas3-search1-r1")), (["sweden"], "true"))
-        self.assertEqual(self.run_check(self.pub(5000, pv), force="true"), (["sweden"], "true"))
-        self.assertEqual(self.run_check({"schema": 1, "regions": {}}), (["sweden"], "true"))
+        pv = self.PV
+        self.assertEqual(self.run_check(self.pub(5000, pv))[:2], ([], "false"))
+        self.assertEqual(self.run_check(self.pub(4999, pv))[:2], (["sweden"], "true"))
+        self.assertEqual(self.run_check(self.pub(5000, "hxb4-route7-areas3-search1-r1"))[:2], (["sweden"], "true"))
+        self.assertEqual(self.run_check(self.pub(5000, pv), force="true")[:2], (["sweden"], "true"))
+        self.assertEqual(self.run_check({"schema": 1, "regions": {}})[:2], (["sweden"], "true"))
 
     def test_pipeline_mode_ignores_new_data(self):
-        pv = "hxb4-route7-ovl2-areas3-search1"
-        self.assertEqual(self.run_check(self.pub(4000, pv), mode="pipeline"), ([], "false"))
-        self.assertEqual(self.run_check(self.pub(4000, "old"), mode="pipeline"), (["sweden"], "true"))
-        self.assertEqual(self.run_check({"schema": 1, "regions": {}}, mode="pipeline"), ([], "false"))
+        self.assertEqual(self.run_check(self.pub(4000), mode="pipeline")[:2], ([], "false"))
+        self.assertEqual(self.run_check(self.pub(4000, "old"), mode="pipeline")[:2], (["sweden"], "true"))
+        self.assertEqual(self.run_check({"schema": 1, "regions": {}}, mode="pipeline")[:2], ([], "false"))
+
+    def test_geofabrik_down_uses_osmfr(self):
+        states = {GF_STATE: check_updates.HostDown("Network is unreachable"), FR_STATE: state_txt(7407126, "2026-12-09T02:47:50Z")}
+        ids, any_, inc, probed = self.run_check({"schema": 1, "regions": {}}, states=states)
+        self.assertEqual((ids, any_), (["sweden"], "true"))
+        self.assertEqual(inc[0]["source"], "openstreetmap.fr")
+        self.assertEqual(inc[0]["sources"], ["openstreetmap.fr"])  # Geofabrik found down: no fallback to it
+        self.assertEqual(probed, [GF_STATE, FR_STATE])  # one probe each
+
+    def test_both_up_prefers_last_used(self):
+        states = {GF_STATE: state_txt(5001, "2026-12-09T20:21:52Z"), FR_STATE: state_txt(7407126, "2026-12-09T02:47:50Z")}
+        # last built from osm.fr: osm.fr first, Geofabrik not even probed, same-source sequence compare
+        ids, _, inc, probed = self.run_check(self.pub(7407000, source="openstreetmap.fr"), states=states)
+        self.assertEqual(ids, ["sweden"])
+        self.assertEqual((inc[0]["source"], inc[0]["sources"]), ("openstreetmap.fr", ["openstreetmap.fr", "geofabrik"]))
+        self.assertEqual(probed, [FR_STATE])
+        self.assertIn("7407000 -> 7407126", inc[0]["reason"])
+        # last built from Geofabrik (no `source` recorded = Geofabrik): Geofabrik
+        ids, _, inc, probed = self.run_check(self.pub(5000), states=states)
+        self.assertEqual((inc[0]["source"], probed), ("geofabrik", [GF_STATE]))
+        # forced source
+        _, _, inc, probed = self.run_check(self.pub(5000), states=states, source="openstreetmap.fr")
+        self.assertEqual((inc[0]["source"], inc[0]["sources"], probed), ("openstreetmap.fr", ["openstreetmap.fr"], [FR_STATE]))
+
+    def test_source_switch_compares_timestamps(self):
+        down = check_updates.HostDown("down")
+        # published from Geofabrik 2026-12-08T20:21Z (seq 5000); osm.fr's far larger minutely sequence alone means nothing
+        older = {GF_STATE: down, FR_STATE: state_txt(7407126, "2026-12-08T10:00:00Z")}
+        self.assertEqual(self.run_check(self.pub(5000), states=older)[:2], ([], "false"))
+        newer = {GF_STATE: down, FR_STATE: state_txt(7407126, "2026-12-09T02:47:50Z")}
+        ids, _, inc, _ = self.run_check(self.pub(5000), states=newer)
+        self.assertEqual(ids, ["sweden"])
+        self.assertIn("geofabrik 2026-12-08T20:21:52Z -> openstreetmap.fr 2026-12-09T02:47:50Z", inc[0]["reason"])
+        # and back: published from osm.fr (huge seq), osm.fr down, Geofabrik newer by time but smaller seq
+        back = {FR_STATE: down, GF_STATE: state_txt(5001, "2026-12-09T20:21:52Z")}
+        ids, _, inc, _ = self.run_check(self.pub(7407126, source="openstreetmap.fr", ts="2026-12-09T02:47:50Z"), states=back)
+        self.assertEqual((ids, inc[0]["source"]), (["sweden"], "geofabrik"))
+
+    def test_region_file_missing_is_not_host_down(self):
+        err = urllib.error.HTTPError(GF_STATE, 404, "Not Found", {}, None)
+        states = {GF_STATE: err, FR_STATE: state_txt(7407126, "2026-12-09T02:47:50Z")}
+        _, _, inc, _ = self.run_check({"schema": 1, "regions": {}}, states=states)
+        self.assertEqual(inc[0]["sources"], ["openstreetmap.fr", "geofabrik"])  # host answered: still a fallback
+
+    def test_all_down_fails_without_matrix(self):
+        down = check_updates.HostDown("down")
+        ids, any_, _, probed = self.run_check(self.pub(5000), force="true", states={GF_STATE: down, FR_STATE: down}, expect_exit=1)
+        self.assertEqual((ids, any_), ([], "false"))  # prepare (draft) is skipped
+        self.assertEqual(probed, [GF_STATE, FR_STATE])
+
+
+class FakeResp:
+    def __init__(self, url, body=b"", headers=None):
+        self.url, self.body, self.pos, self.headers = url, body, 0, headers or {}
+
+    def read(self, n=-1):
+        n = len(self.body) - self.pos if n is None or n < 0 else n
+        b = self.body[self.pos:self.pos + n]
+        self.pos += len(b)
+        return b
+
+    def geturl(self):
+        return self.url
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+class FakeHTTP:
+    """url (+ method) -> queue of responses or exceptions; the last one repeats."""
+
+    def __init__(self, routes):
+        self.routes, self.calls = {k: list(v) if isinstance(v, list) else [v] for k, v in routes.items()}, []
+
+    def __call__(self, url, timeout=60, method=None):
+        key = f"HEAD {url}" if method == "HEAD" else url
+        self.calls.append(key)
+        q = self.routes.get(key)
+        if not q:
+            raise OSError(f"[Errno 101] Network is unreachable ({key})")
+        v = q.pop(0) if len(q) > 1 else q[0]
+        if isinstance(v, Exception):
+            raise v
+        body, headers = v
+        return FakeResp(url, body, headers)
+
+
+PBF = b"\x00\x00\x00\x0dOSMHeader-fake-pbf-bytes" * 1000
+GF = {"name": "geofabrik", "pbf": "https://gf.invalid/s.pbf", "md5": "https://gf.invalid/s.pbf.md5", "state": "https://gf.invalid/state.txt"}
+FR = {"name": "openstreetmap.fr", "pbf": "https://fr.invalid/s.pbf", "md5": None, "state": "https://fr.invalid/s.state.txt"}
+FR_STATE_TXT = (state_txt(7407126, "2026-12-09T02:47:50Z"), {})
+
+
+def pbf_resp(body=PBF, etag='"a-1"', lm="Wed, 09 Dec 2026 02:50:04 GMT", length=None):
+    h = {"Content-Length": str(len(body) if length is None else length)}
+    if etag:
+        h["ETag"] = etag
+    if lm:
+        h["Last-Modified"] = lm
+    return body, h
+
+
+class Download(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tmpdir()
+        self.dest = os.path.join(self.tmp.name, "x.osm.pbf")
+        self.addCleanup(self.tmp.cleanup)
+        mock.patch.object(build_region.time, "sleep", lambda s: None).start()
+        mock.patch.object(build_region, "addresses", lambda url: ["192.0.2.1"]).start()
+        self.addCleanup(mock.patch.stopall)
+        self.out = contextlib.redirect_stdout(io.StringIO())
+        self.out.__enter__()
+        self.addCleanup(self.out.__exit__, None, None, None)
+
+    def http(self, routes):
+        h = FakeHTTP(routes)
+        mock.patch.object(build_region, "open_url", h).start()
+        return h
+
+    def test_md5_source_as_before(self):
+        md5 = hashlib.md5(PBF).hexdigest()
+        self.http({GF["state"]: (state_txt(5000, "2026-12-08T20:21:52Z"), {}), GF["pbf"]: pbf_resp(),
+                   GF["md5"]: (f"{md5}  sweden-latest.osm.pbf\n".encode(), {})})
+        src, r, fails = build_region.fetch_any([GF, FR], self.dest)
+        self.assertEqual((src["name"], r["md5"], r["sha256"], fails), ("geofabrik", md5, sha(PBF), []))
+        self.assertIn("md5 matches geofabrik .md5", r["integrity"])
+
+    def test_md5_mismatch_retries(self):
+        md5 = hashlib.md5(PBF).hexdigest()
+        h = self.http({GF["state"]: (state_txt(5000, "2026-12-08T20:21:52Z"), {}), GF["pbf"]: pbf_resp(),
+                       GF["md5"]: [(b"0" * 32 + b"\n", {}), (md5.encode(), {})]})
+        src, r, _ = build_region.fetch_any([GF], self.dest)
+        self.assertEqual((r["attempts"], h.calls.count(GF["pbf"])), (2, 2))
+
+    def test_no_md5_uses_content_length_and_etag(self):
+        h = self.http({FR["state"]: FR_STATE_TXT, FR["pbf"]: pbf_resp(), f"HEAD {FR['pbf']}": pbf_resp(b"", length=len(PBF))})
+        src, r, _ = build_region.fetch_any([FR], self.dest)
+        self.assertEqual((src["name"], r["sha256"], r["size"], r["attempts"]), ("openstreetmap.fr", sha(PBF), len(PBF), 1))
+        self.assertIn("Content-Length", r["integrity"])
+        self.assertIn('ETag "a-1"', r["integrity"])
+        self.assertIn(f"HEAD {FR['pbf']}", h.calls)
+        self.assertEqual(open(self.dest, "rb").read(), PBF)
+
+    def test_replaced_mid_download_retries(self):
+        new = PBF + b"more"
+        h = self.http({FR["state"]: FR_STATE_TXT,
+                       FR["pbf"]: [pbf_resp(), pbf_resp(new, etag='"b-2"')],
+                       # after the 1st download the server already has the new file; after the 2nd it is unchanged
+                       f"HEAD {FR['pbf']}": [pbf_resp(b"", etag='"b-2"', length=len(new)), pbf_resp(b"", etag='"b-2"', length=len(new))]})
+        src, r, _ = build_region.fetch_any([FR], self.dest)
+        self.assertEqual((r["attempts"], r["sha256"], r["etag"]), (2, sha(new), '"b-2"'))
+        self.assertEqual(h.calls.count(FR["pbf"]), 2)
+
+    def test_always_replaced_gives_up_on_the_source(self):
+        self.http({FR["state"]: FR_STATE_TXT, FR["pbf"]: pbf_resp(), f"HEAD {FR['pbf']}": pbf_resp(b"", etag='"other"', length=len(PBF))})
+        with self.assertRaisesRegex(build_region.SourceFailed, "changed during each of 3 downloads"):
+            build_region.fetch_any([FR], self.dest)
+
+    def test_short_download_falls_back_to_next_source_once(self):
+        h = self.http({GF["state"]: (state_txt(5000, "2026-12-08T20:21:52Z"), {}), GF["pbf"]: pbf_resp(length=len(PBF) + 10),
+                       FR["state"]: FR_STATE_TXT, FR["pbf"]: pbf_resp(), f"HEAD {FR['pbf']}": pbf_resp(b"", length=len(PBF))})
+        src, r, fails = build_region.fetch_any([GF, FR], self.dest)
+        self.assertEqual(src["name"], "openstreetmap.fr")
+        self.assertEqual([f["source"] for f in fails], ["geofabrik"])
+        self.assertIn("short download", fails[0]["error"])
+        self.assertEqual(h.calls.count(GF["pbf"]), 1)  # one full attempt per source
+
+    def test_no_content_length_without_md5_is_refused(self):
+        self.http({FR["state"]: FR_STATE_TXT, FR["pbf"]: (PBF, {"ETag": '"a"'})})
+        with self.assertRaisesRegex(build_region.SourceFailed, "no Content-Length and no .md5"):
+            build_region.fetch_any([FR], self.dest)
+
+    def test_all_down_is_a_clear_failure(self):
+        h = self.http({})
+        with self.assertRaises(build_region.SourceFailed) as cm:
+            build_region.fetch_any([GF, FR], self.dest)
+        msg = str(cm.exception)
+        self.assertIn("no source delivered the PBF", msg)
+        self.assertIn("geofabrik:", msg)
+        self.assertIn("openstreetmap.fr:", msg)
+        self.assertIn("Network is unreachable", msg)
+        self.assertFalse(os.path.exists(self.dest))
+        self.assertFalse(any(c in h.calls for c in (GF["pbf"], FR["pbf"])))  # state.txt failed first: no PBF request
+
+
+class Sources(unittest.TestCase):
+    def test_paths_and_order(self):
+        cfg = {"regions": []}
+        r = {"id": "x", "geofabrik": "europe/germany/bayern"}
+        s = sources.region_sources(cfg, r)
+        self.assertEqual([x["name"] for x in s], ["geofabrik", "openstreetmap.fr"])
+        self.assertEqual(s[1]["pbf"], "https://download.openstreetmap.fr/extracts/europe/germany/bayern-latest.osm.pbf")
+        self.assertIsNone(s[1]["md5"])
+        s = sources.region_sources(cfg, {**r, "osmfr": "europe/germany/bavaria", "sources": ["openstreetmap.fr"]})
+        self.assertEqual([x["state"] for x in s], ["https://download.openstreetmap.fr/extracts/europe/germany/bavaria.state.txt"])
+        for bad in ({**r, "geofabrik": "../etc"}, {**r, "sources": ["nope"]}, {**r, "geofabrik": "Europe/X"}):
+            with self.assertRaises(ValueError):
+                sources.region_sources(cfg, bad)
+        with self.assertRaises(ValueError):
+            sources.config_sources({"sources": [{"name": "a", "pbf": "http://x/{path}", "state": "https://x/{path}"}]})
+
+    def test_repo_config(self):
+        with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
+            cfg = json.load(f)
+        for r in cfg["regions"]:
+            self.assertEqual([s["name"] for s in sources.region_sources(cfg, r)], ["geofabrik", "openstreetmap.fr"])
+
+    def test_published_source(self):
+        self.assertEqual(sources.published_source({"sequenceNumber": 1}), "geofabrik")
+        self.assertEqual(sources.published_source({"source": {"name": "openstreetmap.fr"}}), "openstreetmap.fr")
 
 
 def region_manifest(rid="sweden", with_binaries=True):
@@ -282,9 +530,25 @@ class UpdateLatest(unittest.TestCase):
         self.assertEqual(s["binaries"], {"tag": "bin-0.1.0-e352665", "version": "0.1.0-e352665", "commit": SHA})
         self.assertEqual(s["files"]["hxb"]["url"], "https://github.com/o/r/releases/download/data-2026-12-09-r1/sweden.1m.hxb")
         self.assertNotIn("binaries", e["luxembourg"])
+        self.assertNotIn("source", e["luxembourg"])  # no source recorded: no entry
         merged = update_latest.merge({"schema": 1, "regions": {"norway": {"release": "x"}}}, e)
         self.assertEqual(sorted(merged["regions"]), ["luxembourg", "norway", "sweden"])
         self.assertEqual(merged["schema"], 1)
+
+
+    def test_source_entry(self):
+        m = region_manifest()
+        m["source"] = {"name": "openstreetmap.fr", "url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+                       "sha256": "a" * 64, "size": 1191475014, "md5": "b" * 32}
+        with tmpdir() as d:
+            json.dump(m, open(os.path.join(d, "sweden.manifest.json"), "w"))
+            e = update_latest.entries(d, "o/r", "data-x")["sweden"]
+        self.assertEqual(e["source"], {"name": "openstreetmap.fr", "url": m["source"]["url"], "sha256": "a" * 64,
+                                       "size": 1191475014, "timestamp": "2026-12-08T20:21:52Z"})
+        self.assertEqual(e["sequenceNumber"], 5000)
+        old = {"source": {"url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "md5": "c" * 32}, "timestamp": "t"}
+        self.assertEqual(update_latest.source_entry(old)["name"], "geofabrik")
+        self.assertIsNone(update_latest.source_entry({"source": {"url": None, "local_file": "x.pbf"}}))
 
 
 class PruneBinaries(unittest.TestCase):

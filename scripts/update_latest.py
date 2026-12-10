@@ -17,7 +17,9 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "formats": {"hxb", "route", "route_mode", "areas", "search", "overlay"},
                         "files": {"hxb" | "route" | "areas" | "search": {name, url, size, sha256}},
                         "manifest_url",
-                        "binaries": {"tag", "version", "commit"}}}}   (binaries, formats.overlay: optional)
+                        "binaries": {"tag", "version", "commit"},
+                        "source": {"name", "url", "sha256", "size", "timestamp"}}}}
+  (binaries, source, formats.overlay: optional). sequenceNumber is specific to source.name.
 """
 
 import argparse
@@ -88,7 +90,22 @@ def entries(d, repo, tag):
         b = m.get("binaries")
         if b:  # optional (added with the prebuilt-binaries pipeline)
             out[m["region"]]["binaries"] = {"tag": b.get("tag"), "version": b.get("version"), "commit": b.get("commit")}
+        s = source_entry(m)
+        if s:  # optional (added with the fallback download sources)
+            out[m["region"]]["source"] = s
     return out
+
+
+def source_entry(m):
+    """Where the region's PBF came from: {name, url, sha256, size, timestamp}, or None (local build).
+    Manifests from before the source was recorded came from Geofabrik."""
+    s = m.get("source") or {}
+    if not isinstance(s, dict) or not s.get("url"):
+        return None
+    name = s.get("name") or ("geofabrik" if "geofabrik.de/" in s["url"] else None)
+    if not name:
+        return None
+    return {"name": name, "url": s["url"], "sha256": s.get("sha256"), "size": s.get("size"), "timestamp": m.get("timestamp")}
 
 
 def merge(cur, new):
@@ -122,7 +139,8 @@ def main():
         print(f"latest.json (blob {sha}): updating {sorted(new)}, keeping {kept}")
         for rid, e in new.items():
             old = cur.get("regions", {}).get(rid, {})
-            print(f"  {rid}: {old.get('release', '-')} seq {old.get('sequenceNumber', '-')} -> {e['release']} seq {e['sequenceNumber']} ({e['timestamp']})")
+            print(f"  {rid}: {old.get('release', '-')} seq {old.get('sequenceNumber', '-')} -> {e['release']} seq {e['sequenceNumber']} "
+                  f"({e['timestamp']}, {(e.get('source') or {}).get('name', '?')})")
         if a.dry_run:
             print("[dry-run] would write:\n" + text, end="")
             return

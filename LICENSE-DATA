@@ -12,5 +12,7 @@ The HXB and routing files are a Derivative Database of OpenStreetMap and are
 therefore also offered under the ODbL. If you publicly use or redistribute them,
 you must attribute OpenStreetMap contributors and keep the data under the ODbL.
 
-Source extracts are downloaded from Geofabrik GmbH (https://download.geofabrik.de/),
-which redistributes OpenStreetMap data under the same license.
+Source extracts are downloaded from Geofabrik GmbH (https://download.geofabrik.de/)
+or, as a fallback, from OpenStreetMap France (https://download.openstreetmap.fr/extracts/),
+which redistribute OpenStreetMap data under the same license. Each region's manifest and
+latest.json entry name the source it was built from.

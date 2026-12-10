@@ -1,7 +1,9 @@
 # Map data pipeline
 
 `.github/workflows/build-maps.yml` runs every Monday at 04:17 UTC, when new binaries are released,
-and by hand. It turns Geofabrik extracts into the on-device files and publishes them as `data-…`
+and by hand. It turns OSM extracts (from [Geofabrik](https://download.geofabrik.de/), or
+[openstreetmap.fr](https://download.openstreetmap.fr/extracts/) as a fallback; see
+[Download sources](#download-sources)) into the on-device files and publishes them as `data-…`
 releases of this repository (`Addemin94/rust-maps-data`):
 
 | File | What |
@@ -10,7 +12,7 @@ releases of this repository (`Addemin94/rust-maps-data`):
 | `<region>.route` | routing graph, mode (a): weights from the exact map arrays, references the HXB file |
 | `<region>.areas` | admin areas sidecar (`rust-maps areas-build`): the `boundary=administrative` / `boundary=postal_code` relations reverse geocoding uses for municipality, county, city and postcode; built from and tied to the `.hxb` (fingerprint) |
 | `<region>.search` | search index sidecar (`rust-maps search-build`) for `/api/search` (forward geocoding, type-ahead): addresses grouped under their streets, streets, places, admin / postal areas, postcodes and named POIs, with city / municipality / county context from the `.areas`; built from and tied to the `.hxb` and `.areas` (fingerprints) |
-| `<region>.manifest.json` | what was built: source md5/size, PBF header sequence number and timestamp, the binaries (`bin-…` tag, commit), pipeline_version, sizes, sha256, build durations, smoke route and search |
+| `<region>.manifest.json` | what was built: source (name, URL, size, md5, sha256, ETag, integrity check, failed sources), PBF header sequence number and timestamp, the binaries (`bin-…` tag, commit), pipeline_version, sizes, sha256, build durations, smoke route and search |
 | `<region>.sha256` | `sha256sum` lines of the region's four data files |
 | `manifest.json`, `SHA256SUMS` | per release: all regions' manifests, checksums of every asset |
 
@@ -43,10 +45,12 @@ public, and the release only becomes visible after the publish job has verified 
    `hxb4-route7-ovl2-areas3-search1`, plus `-<pipeline_suffix>` when `regions.json` sets one. For
    a `repository_dispatch` it validates the payload's tag (`bin-…`) and notes it.
 1. **check** (`scripts/check_updates.py`) reads `latest.json` and, for each enabled region,
-   Geofabrik's `https://download.geofabrik.de/<path>-updates/state.txt` (a few hundred bytes).
-   A region is selected when
-   - Geofabrik's `sequenceNumber` is greater than the published one, or the region has never
-     been published;
+   picks a download source (see [Download sources](#download-sources)): it fetches the
+   `state.txt` (a few dozen bytes) of the source the published build came from, else of the next
+   source, and uses the first that answers. A region is selected when
+   - the chosen source has newer data: with the **same** source as the published build, a
+     greater `sequenceNumber`; with **another** source (sequence numbers are source-specific), a
+     later replication `timestamp`; or the region has never been published;
    - the derived `pipeline_version` differs from the published one (new binaries with a format
      change, or a new `pipeline_suffix`);
    - the region's `tolerance` differs from the published `tolerance_m`;
@@ -55,7 +59,9 @@ public, and the release only becomes visible after the publish job has verified 
    A `binaries-released` dispatch (new binaries) runs the check in *pipeline* mode: only regions
    whose `pipeline_version` changed are selected, so binaries that change no file format rebuild
    nothing. If nothing is selected, `prepare`, `build` and `publish` are skipped and the run ends
-   green.
+   green. If **no source** of any requested region answers, the check job fails (red run, nothing
+   built, no draft created); a region whose sources are all down while others are fine is skipped
+   with a warning.
 2. **prepare** (`publish.py prepare`) deletes drafts older than a day (left by killed runs) and
    creates the draft release `data-YYYY-MM-DD-r<run_id>` (`-<attempt>` appended for a "re-run
    all jobs"), targeting `main`. Its tag is created only when it is published.
@@ -65,8 +71,9 @@ public, and the release only becomes visible after the publish job has verified 
    `binaries.json` **before** anything is extracted; the extraction accepts only regular files and
    directories under one top-level directory; every binary must match the tarball's
    `manifest.json`; `rust-maps version --json` must report the release's commit and formats); then
-   `scripts/build_region.py`: downloads the PBF and checks it against Geofabrik's `.md5`, then one
-   process, `rust-maps convert <pbf> --out <out>/<region> --scratch <work> --tolerance <tol>
+   `scripts/build_region.py`: downloads the PBF from the chosen source (falling back to the
+   region's other sources the check did not find unreachable, one full attempt each) and verifies
+   it (see [What "built" means](#what-built-means-the-download-race)), then one process, `rust-maps convert <pbf> --out <out>/<region> --scratch <work> --tolerance <tol>
    --variant greedy --route --areas --search --verify`: it builds the map arrays in a temporary
    directory under `<work>` (removed when it exits, also on failure), writes the HXB file, the
    routing graph (mode a), the admin areas sidecar and the search index, and verifies the HXB
@@ -129,17 +136,53 @@ with push access; the job runs no downloaded code), `prepare`, `build` (for its 
 and cleanup steps) and `publish`. Within those jobs only the steps that call the API get it (as
 `GH_TOKEN`); never the conversion, which runs the downloaded binaries.
 
+### Download sources
+
+`sources` in `pipeline/regions.json` lists where extracts come from, in order of preference
+(`scripts/sources.py`; without the key: Geofabrik, then openstreetmap.fr):
+
+| Source | PBF | `.md5` | `state.txt` | sequence |
+|---|---|---|---|---|
+| `geofabrik` | `https://download.geofabrik.de/<geofabrik>-latest.osm.pbf` (Sweden ≈ 1.09 GB) | yes | `<geofabrik>-updates/state.txt` | daily |
+| `openstreetmap.fr` | `https://download.openstreetmap.fr/extracts/<osmfr>-latest.osm.pbf` (Sweden ≈ 1.19 GB, a slightly different extract polygon) | no | `<osmfr>.state.txt` | minutely |
+
+`<geofabrik>` / `<osmfr>` are the region's `geofabrik` and `osmfr` paths (`osmfr` defaults to
+the `geofabrik` path). A region can restrict or reorder its sources with `"sources": [names]`.
+
+How a source is chosen (check job), gently on the mirrors:
+
+- The source the **published** build came from (`latest.json` `source.name`; entries without it
+  were built from Geofabrik) is tried first, then the others in configured order, so the source
+  does not flip back and forth between runs. To go back to the first-listed source after a
+  fallback, run once with the `source` input (e.g. `geofabrik`); later runs then stick to it.
+- The probe is the `state.txt` GET itself (10 s timeout, 2 tries); the first source that answers
+  is used and the rest are not contacted. A source whose host does not answer is not probed again
+  in the same run (also not for other regions), and the build job does not fall back to it.
+  Since 2026-12-09 `download.geofabrik.de` refuses connections from GitHub-hosted runners, so the
+  pipeline currently runs on openstreetmap.fr.
+- The build job tries the chosen source, then the fallbacks the check passed on (`sources` in the
+  matrix), **one full download per source**; a source that fails (network error, short read,
+  failed check) is skipped for the next one. If none delivers, the region fails clearly (its
+  draft assets are removed as for any failed build).
+
 ### What "built" means (the download race)
 
-Geofabrik replaces the PBF, `.md5` and `state.txt` once a day, possibly while the job is
-downloading. The build records what it actually converted:
+The sources replace the PBF and `state.txt` (Geofabrik also the `.md5`) daily, possibly while the
+job is downloading. The build records what it actually converted:
 
-- md5 of the downloaded bytes, compared with the `.md5` fetched right after the download; a
-  mismatch (file replaced mid-download) retries the download, up to 3 times;
+- **with `.md5`** (Geofabrik): md5 of the downloaded bytes, compared with the `.md5` fetched right
+  after the download; a mismatch (file replaced mid-download) retries the download, up to 3 times;
+- **without `.md5`** (openstreetmap.fr): the bytes received must equal `Content-Length` (a
+  response without it is refused), and the file must not have been replaced during the download:
+  `ETag` / `Last-Modified` / `Content-Length` of the download response are compared with a `HEAD`
+  right after it; if they changed, the download is retried, up to 3 times. Corruption the headers
+  cannot show is caught by `rust-maps convert`, which parses the whole PBF;
+- the **sha256** of the downloaded PBF is recorded in the manifest (`source.sha256`) and in
+  `latest.json` (`source.sha256`), with the source's name and URL;
 - `sequenceNumber` and `timestamp` from the **PBF header** (`osmosis_replication_sequence_number`
-  / `_timestamp`, read with a small protobuf reader in `scripts/build_region.py`; Geofabrik writes
-  them). These go into the manifest and `latest.json`, so the next check compares against the
-  data that was really built, even when it is newer or older than what the check job saw.
+  / `_timestamp`, read with a small protobuf reader in `scripts/build_region.py`; both sources
+  write them). These go into the manifest and `latest.json`, so the next check compares against
+  the data that was really built, even when it is newer or older than what the check job saw.
 - `state.txt` fetched before and after the download is recorded too, and used only if a PBF
   header lacks the replication fields (then flagged in `sequence_source`).
 
@@ -177,7 +220,8 @@ needed, redirects to the CDN), then check `size` and `sha256`.
         "search": { "name": "sweden.search", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.search", "size": 56012345,  "sha256": "64 hex" }
       },
       "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.manifest.json",
-      "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" }
+      "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" },
+      "source": { "name": "geofabrik", "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" }
     }
   }
 }
@@ -190,7 +234,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `attribution` | required OSM attribution |
 | `regions.<id>` | one entry per published region; `<id>` as in `pipeline/regions.json` |
 | `.release` | the release tag holding the files (`data-YYYY-MM-DD-r<run_id>[-<attempt>]`; older releases: `data-YYYY-MM-DD`). Treat it as opaque. |
-| `.sequenceNumber`, `.timestamp` | the OSM replication sequence number and timestamp of the PBF that was built (from its header; see the manifest's `sequence_source`). Newer data has a greater `sequenceNumber`. |
+| `.sequenceNumber`, `.timestamp` | the OSM replication sequence number and timestamp of the PBF that was built (from its header; see the manifest's `sequence_source`). The **sequence number is specific to the source** (`source.name`; Geofabrik's is daily, openstreetmap.fr's minutely): it only orders builds from the same source. Across sources compare `timestamp`. |
 | `.pipeline_version` | pipeline version that built it: the binaries' format versions (`hxb4-route7-ovl2-areas3-search1`) plus an optional `-<pipeline_suffix>`; changes whenever files would differ for the same OSM data. Treat it as opaque. |
 | `.tolerance_m` | HXB tolerance in metres (also in the HXB file name, e.g. `1m`, `50cm`) |
 | `.code_sha` | commit of the rust-maps source the binaries that built the files were compiled from |
@@ -199,6 +243,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.files.<kind>` | `kind` ∈ `hxb`, `route`, `areas`, `search`; each `{name, url, size (bytes), sha256 (hex)}`. The four files belong together (the route, areas and search files are tied to their HXB by fingerprint); always install a region's files from one entry. |
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
+| `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
 
 A region only appears once a release with its complete file set was published; regions not
 rebuilt in a run keep their previous entry.
@@ -211,10 +256,19 @@ rebuilt in a run keep their previous entry.
   "pipeline_suffix": "",
   "data_repo": "Addemin94/rust-maps-data",
   "geofabrik_base": "https://download.geofabrik.de",
+  "sources": [
+    { "name": "geofabrik", "region_key": "geofabrik",
+      "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
+      "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
+      "state": "https://download.geofabrik.de/{path}-updates/state.txt" },
+    { "name": "openstreetmap.fr", "region_key": "osmfr",
+      "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf", "md5": null,
+      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt" }
+  ],
   "keep_releases_per_region": 4,
   "keep_binary_releases": 5,
   "regions": [
-    { "id": "sweden", "geofabrik": "europe/sweden", "enabled": true, "tolerance": 1,
+    { "id": "sweden", "geofabrik": "europe/sweden", "osmfr": "europe/sweden", "enabled": true, "tolerance": 1,
       "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" },
       "test_search": { "q": "Drottninggatan Stockholm", "expect_kind": "street", "expect_city": "Stockholm" } }
   ]
@@ -226,13 +280,16 @@ rebuilt in a run keep their previous entry.
 | `binaries` | `"latest"` (newest published `bin-…` release) or a `bin-…` tag to pin the binaries |
 | `pipeline_suffix` | optional, letters/digits/`.` (e.g. `r1`); appended to the derived `pipeline_version` |
 | `keep_releases_per_region`, `keep_binary_releases` | pruning (see publish above) |
-| `regions[]` | `id` (lowercase, used in file names), `geofabrik` path, `enabled`, `tolerance` (m), `test_route`, optional `test_search` |
+| `sources` | download sources in order of preference: `name`, `region_key` (the region field holding its path), URL templates `pbf`, `md5` (or `null`), `state` with `{path}`; https only. Without it: Geofabrik (at `geofabrik_base`), then openstreetmap.fr |
+| `regions[]` | `id` (lowercase, used in file names), `geofabrik` path, optional `osmfr` path (default: the `geofabrik` path), optional `sources` (names, to restrict / reorder), `enabled`, `tolerance` (m), `test_route`, optional `test_search` |
 
 ### Add a region
 
 1. Find its path on <https://download.geofabrik.de/> (the part before `-latest.osm.pbf`, e.g.
-   `europe/norway`, `europe/germany/bayern`). Check that `<path>-updates/state.txt` exists.
-2. Add an entry: `id` (lowercase, used in file names), `geofabrik`, `enabled`, `tolerance`
+   `europe/norway`, `europe/germany/bayern`). Check that `<path>-updates/state.txt` exists. Find
+   the same on <https://download.openstreetmap.fr/extracts/> (`<path>.state.txt` must exist); set
+   `osmfr` if its path differs, or `"sources": ["geofabrik"]` if it has no such extract.
+2. Add an entry: `id` (lowercase, used in file names), `geofabrik`, `osmfr`, `enabled`, `tolerance`
    (metres), and a `test_route` between two points on roads inside the region
    (`[lat, lon]`, profile `car`/`bike`/`foot`) roughly 50–500 km apart. Optionally a
    `test_search`: a query (`q`) and what must be among its top 3 results (`expect_kind`:
@@ -286,20 +343,21 @@ gh run watch --repo Addemin94/rust-maps-data
 
 Inputs: `force` (rebuild regardless of data state), `regions` (comma list; empty = all enabled;
 disabled regions may be named explicitly), `publish` (default on; off = dry run), `binaries`
-(empty = `regions.json`; `latest` or a `bin-…` tag).
+(empty = `regions.json`; `latest` or a `bin-…` tag), `source` (`auto` = the source used last,
+else the first that answers; or a source name to use only that one, e.g. to return to Geofabrik).
 
 ### Running the scripts locally
 
 All scripts are standard-library Python (`python3 -I`), run from the repository root:
 
 ```sh
-python3 -m unittest discover -s scripts/tests -v          # unit tests (GitHub and Geofabrik mocked)
+python3 -m unittest discover -s scripts/tests -v          # unit tests (GitHub and the sources mocked)
 
 # Which binaries, which pipeline_version? (needs `gh auth login` for drafts)
 python3 -I scripts/binaries.py resolve --out ~/ci/binaries.json --workdir ~/ci/resolve
 python3 -I scripts/binaries.py fetch --resolved ~/ci/binaries.json --dest ~/ci/bin
-# Which regions would build? (reads state.txt + latest.json only)
-python3 -I scripts/check_updates.py --pipeline-version hxb4-route7-ovl2-areas3-search1 [--force true] [--regions luxembourg]
+# Which regions would build, from which source? (reads state.txt + latest.json only)
+python3 -I scripts/check_updates.py --pipeline-version hxb4-route7-ovl2-areas3-search1 [--force true] [--regions luxembourg] [--source openstreetmap.fr]
 
 # Build one region from a local PBF (no download), every data command under a memory cap:
 python3 -I scripts/build_region.py --region luxembourg --pbf ~/data/luxembourg-latest.osm.pbf \
@@ -335,15 +393,21 @@ release assets are limited to 2 GiB per file.
 | `.github/workflows/test-scripts.yml` | unit tests of the scripts on pushes and pull requests |
 | `pipeline/regions.json` | regions, tolerance, test routes, test searches, binaries, `pipeline_suffix`, pruning |
 | `scripts/binaries.py` | `resolve`: pick the `bin-…` release, derive `pipeline_version`; `fetch`: download, verify, extract the binaries |
-| `scripts/check_updates.py` | change detection; emits the build matrix |
-| `scripts/build_region.py` | download, `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
+| `scripts/sources.py` | download sources: URLs per region, state.txt parsing, which source a published entry came from |
+| `scripts/check_updates.py` | source choice and change detection; emits the build matrix |
+| `scripts/build_region.py` | download (with source fallback and verification), `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
 | `scripts/publish.py` | `prepare`: create the draft release; `upload` / `discard-region`: a build job's upload and cleanup; `finalize`: verify and publish the draft; `discard`: failure cleanup; `prune`, `prune-binaries`: delete old releases and stale drafts |
 | `scripts/update_latest.py` | merge rebuilt regions into `latest.json` |
 | `scripts/tests/` | unit tests |
 
 ## Known limitations
 
-- Geofabrik updates daily, so with weekly runs every enabled region is rebuilt every week;
+- Builds from different sources are not identical for the same day: openstreetmap.fr's Sweden
+  extract polygon differs slightly from Geofabrik's (1.19 vs 1.09 GB PBF), so a
+  source switch changes the files beyond the OSM edits.
+- The source sticks: after a fallback the pipeline stays on openstreetmap.fr even once Geofabrik
+  answers again, until a run with `source=geofabrik`.
+- The sources update daily, so with weekly runs every enabled region is rebuilt every week;
   the change detection saves minutes when Geofabrik stalls or when only some regions change.
 - `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a
   just-published file a little late (harmless with weekly runs; `update_latest.py` itself reads

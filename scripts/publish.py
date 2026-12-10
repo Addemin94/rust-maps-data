@@ -408,22 +408,32 @@ def check_region(rid, assets, fetch):
     return m, sb, mb, probs
 
 
+EXTRACTORS = {"geofabrik": "[Geofabrik](https://download.geofabrik.de/)",
+              "openstreetmap.fr": "[OpenStreetMap France](https://download.openstreetmap.fr/extracts/)"}
+
+
+def source_name(m):
+    """The source a region's PBF came from (manifests before the field existed: Geofabrik)."""
+    s = m.get("source")
+    return (s.get("name") if isinstance(s, dict) else None) or "geofabrik"
+
+
 def notes(tag, ms, repo_code):
     lines = [
         f"Map data release `{tag}`.",
         "",
         f"**Map data {ATTRIBUTION}.** Data from [OpenStreetMap](https://www.openstreetmap.org/copyright), "
-        "extracts by [Geofabrik](https://download.geofabrik.de/). This database is made available under the "
-        "[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); see `LICENSE-DATA`.",
+        f"extracts by {' and '.join(EXTRACTORS.get(n, n) for n in sorted({source_name(m) for m in ms}))}. This database is made "
+        "available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); see `LICENSE-DATA`.",
         "",
-        "| region | OSM data as of | Geofabrik sequence | HXB | routing graph | admin areas | search index | tolerance | pipeline |",
+        "| region | OSM data as of | source (sequence) | HXB | routing graph | admin areas | search index | tolerance | pipeline |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for m in ms:
         f = {fe["kind"]: fe for fe in m["files"]}
         cell = lambda k: f"`{f[k]['name']}` {human_mb(f[k]['size'])}" if k in f else "-"
         lines.append(
-            f"| {m['region']} | {m['timestamp']} | {m['sequenceNumber']} | {cell('hxb')} | {cell('route')} | {cell('areas')} "
+            f"| {m['region']} | {m['timestamp']} | {source_name(m)} ({m['sequenceNumber']}) | {cell('hxb')} | {cell('route')} | {cell('areas')} "
             f"| {cell('search')} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
         )
     shas = sorted({m["code_sha"] for m in ms})

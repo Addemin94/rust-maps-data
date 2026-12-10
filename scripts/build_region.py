@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build, verify and smoke-test one region (the `build` job of build-maps.yml).
 
-Steps: download the Geofabrik PBF (md5-checked) -> `rust-maps convert <pbf> --out <out>/<id>
+Steps: download the PBF from the first working source (scripts/sources.py; Geofabrik checked
+against its .md5, sources without .md5 by Content-Length plus an ETag / Last-Modified check that
+the file was not replaced mid-download; sha256 recorded) -> `rust-maps convert <pbf> --out <out>/<id>
 --scratch <work> --tolerance T --variant greedy --route --areas --search --verify`: one process that
 builds the `.osmc` arrays in a temporary scratch directory (no `.osmc` file; removed at the end), the
 HXB file, the routing graph (mode a: weights from the exact arrays, references the HXB), the admin
@@ -16,8 +18,13 @@ The binaries come from a `bin-*` release of this repo (`binaries.py fetch`); `ru
 
 Outputs in --out:  <id>.<tol>.hxb  <id>.route  <id>.areas  <id>.search  <id>.manifest.json  <id>.sha256
 The data version recorded is the PBF header's replication sequence number / timestamp (what
-was actually built), with Geofabrik's state.txt (fetched before and after the download) as a
-fallback for headers without them.
+was actually built), with the source's state.txt (fetched before and after the download) as a
+fallback for headers without them. Sequence numbers are source-specific (Geofabrik daily,
+openstreetmap.fr minutely); the manifest's `source.name` says which one.
+
+--sources a,b (from the check job's matrix) is the order to try; each source gets one full
+download attempt (re-downloaded, up to 3 times, only when the file was replaced mid-download),
+then the next source is tried.
 
 Run locally (no download; data commands under a memory cap):
   python3 -I scripts/build_region.py --region luxembourg --pbf ~/data/luxembourg-latest.osm.pbf \\
@@ -28,6 +35,7 @@ Run locally (no download; data commands under a memory cap):
 import argparse
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -59,8 +67,19 @@ def endgroup():
         print("::endgroup::", flush=True)
 
 
-def open_url(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+def _load_sources():
+    spec = importlib.util.spec_from_file_location("rm_sources", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+sources = _load_sources()
+parse_state = sources.parse_state
+
+
+def open_url(url, timeout=60, method=None):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"}, method=method)
     return urllib.request.urlopen(req, timeout=timeout)
 
 
@@ -75,35 +94,34 @@ def addresses(url):
         return [f"unresolvable: {e}"]
 
 
-def fetch_text(url, tries=6):
+def fetch_text(url, tries=3):
     last = None
     for i in range(tries):
         try:
             with open_url(url, 30) as r:
-                return r.read().decode("utf-8", "replace")
+                return r.read(1 << 20).decode("utf-8", "replace")
         except Exception as e:
             last = e
             if i + 1 < tries:
                 log(f"  fetch {url} failed ({e}); retry {i + 1} in {10 * (i + 1)} s")
                 time.sleep(10 * (i + 1))
-    raise RuntimeError(f"fetch {url}: {last} (host resolves to {addresses(url)})")
+    raise RuntimeError(f"fetch {url}: {last}")
 
 
-def parse_state(text):
-    out = {}
-    for line in text.splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.split("=", 1)
-            out[k.strip()] = v.strip().replace("\\:", ":")
-    return {"sequenceNumber": int(out["sequenceNumber"]), "timestamp": out.get("timestamp", "")}
+def validators(headers):
+    """(Content-Length or None, ETag, Last-Modified) of an HTTP response."""
+    n = headers.get("Content-Length")
+    return (int(n) if n and n.isdigit() else None), headers.get("ETag"), headers.get("Last-Modified")
 
 
 def download(url, dest):
-    """Streams url to dest; returns (md5 hex, size, final url)."""
-    md5, size = hashlib.md5(), 0
+    """Streams url to dest. Returns {md5, sha256, size, final_url, content_length, etag, last_modified, secs}.
+    Raises RuntimeError when fewer / more bytes than Content-Length arrived."""
+    md5, sha, size = hashlib.md5(), hashlib.sha256(), 0
+    t = time.time()
     with open_url(url, 120) as r, open(dest, "wb") as f:
         final = r.geturl()
-        total = int(r.headers.get("Content-Length") or 0)
+        total, etag, lm = validators(r.headers)
         next_report = time.time() + 30
         while True:
             chunk = r.read(4 << 20)
@@ -111,13 +129,85 @@ def download(url, dest):
                 break
             f.write(chunk)
             md5.update(chunk)
+            sha.update(chunk)
             size += len(chunk)
             if time.time() > next_report:
-                log(f"  downloaded {size >> 20} / {total >> 20} MB")
+                log(f"  downloaded {size >> 20} / {(total or 0) >> 20} MB")
                 next_report = time.time() + 30
-    if total and size != total:
+    if total is not None and size != total:
         raise RuntimeError(f"short download: {size} of {total} bytes")
-    return md5.hexdigest(), size, final
+    return {"md5": md5.hexdigest(), "sha256": sha.hexdigest(), "size": size, "final_url": final, "content_length": total,
+            "etag": etag, "last_modified": lm, "secs": round(time.time() - t, 1)}
+
+
+def head(url):
+    with open_url(url, 30, method="HEAD") as r:
+        return validators(r.headers)
+
+
+class SourceFailed(RuntimeError):
+    """This source could not deliver a verified PBF; the caller tries the next one."""
+
+
+def fetch_from(src, dest, attempts=3, wait=60):
+    """One full download from one source; re-downloads (up to `attempts` in all) only when the file was
+    replaced during the download. Returns the download dict plus integrity / state info."""
+    name = src["name"]
+    for attempt in range(1, attempts + 1):
+        try:
+            state_before = parse_state(fetch_text(src["state"]))
+            d = download(src["pbf"], dest)
+            if src.get("md5"):
+                expected = fetch_text(src["md5"]).split()[0].lower()
+                state_after = parse_state(fetch_text(src["state"]))
+                ok = d["md5"] == expected
+                check = f"md5 matches {name} .md5" if ok else f"md5 {d['md5']} != {name} .md5 {expected}"
+            else:
+                if d["content_length"] is None:
+                    raise SourceFailed(f"{name}: no Content-Length and no .md5; cannot verify the download")
+                after = head(src["pbf"])
+                state_after = parse_state(fetch_text(src["state"]))
+                before = (d["content_length"], d["etag"], d["last_modified"])
+                ok = after == before
+                if not d["etag"] and not d["last_modified"]:
+                    check = f"no .md5 at {name}; Content-Length {d['size']} matched (no ETag / Last-Modified to detect a replacement)"
+                else:
+                    check = (f"no .md5 at {name}; Content-Length {d['size']} matched, ETag {d['etag']} / Last-Modified "
+                             f"{d['last_modified']} unchanged after the download") if ok else \
+                        f"file changed during the download: {before} -> {after}"
+        except SourceFailed:
+            raise
+        except (OSError, RuntimeError, ValueError, IndexError, KeyError) as e:  # network errors, short reads, bad state.txt
+            raise SourceFailed(f"{name}: {e} (host resolves to {addresses(src['pbf'])})")
+        mbps = d["size"] / 1e6 / max(d["secs"], 0.001)
+        log(f"  {name}: {d['size']} bytes in {d['secs']} s ({mbps:.1f} MB/s), sha256 {d['sha256']}; "
+            f"state.txt {state_before['sequenceNumber']} -> {state_after['sequenceNumber']}; {check}")
+        if ok:
+            return d | {"integrity": check, "state_before": state_before, "state_after": state_after, "attempts": attempt}
+        log(f"  {name}: attempt {attempt}: file replaced during the download")
+        if attempt < attempts:
+            time.sleep(wait)
+    raise SourceFailed(f"{name}: the file changed during each of {attempts} downloads")
+
+
+def fetch_any(srcs, dest):
+    """Tries the sources in order (one full attempt each). Returns (source, result, failures)."""
+    failures = []
+    for src in srcs:
+        group(f"download {src['pbf']} ({src['name']})")
+        try:
+            res = fetch_from(src, dest)
+            endgroup()
+            return src, res, failures
+        except SourceFailed as e:
+            log(f"  source failed: {e}")
+            failures.append({"source": src["name"], "error": str(e)})
+            if os.environ.get("GITHUB_ACTIONS"):
+                print(f"::warning::{e}", flush=True)
+            if os.path.exists(dest):
+                os.remove(dest)
+        endgroup()
+    raise SourceFailed("no source delivered the PBF: " + "; ".join(f"{f['source']}: {f['error']}" for f in failures))
 
 
 def file_hash(path, algo):
@@ -246,6 +336,7 @@ def main():
     ap.add_argument("--work", required=True, help="scratch directory (PBF, convert's temporary map arrays)")
     ap.add_argument("--bin-dir", required=True, help="directory with rust-maps and route_build (an extracted bin-* tarball)")
     ap.add_argument("--pbf", help="use this local PBF instead of downloading (never deleted)")
+    ap.add_argument("--sources", default="", help="comma list: the sources to try, in order (default: the region's, as configured)")
     ap.add_argument("--wrap", default="", help="command prefix for every data command, e.g. a systemd-run memory cap")
     ap.add_argument("--pipeline-version", required=True, help="from `binaries.py resolve` (recorded in the manifest)")
     ap.add_argument("--binaries", help="the JSON `binaries.py resolve` wrote (tag, commit, formats); checked against the binary")
@@ -257,7 +348,12 @@ def main():
     if region is None:
         sys.exit(f"region {args.region!r} not in {args.config}")
     rid, gpath, tol = region["id"], region["geofabrik"], region["tolerance"]
-    base = cfg.get("geofabrik_base", "https://download.geofabrik.de").rstrip("/")
+    rsrcs = {s["name"]: s for s in sources.region_sources(cfg, region)}
+    order = [n.strip() for n in args.sources.split(",") if n.strip()] or list(rsrcs)
+    bad = [n for n in order if n not in rsrcs]
+    if bad:
+        sys.exit(f"--sources: unknown for {rid}: {bad} (known: {', '.join(rsrcs)})")
+    srcs = [rsrcs[n] for n in dict.fromkeys(order)]
     bins = {b: os.path.join(args.bin_dir, b) for b in ("rust-maps", "route_build")}
     for b, p in bins.items():
         if not os.access(p, os.X_OK):
@@ -283,44 +379,26 @@ def main():
     started = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # 1. Source PBF
-    pbf_url = f"{base}/{gpath}-latest.osm.pbf"
-    state_url = f"{base}/{gpath}-updates/state.txt"
     state_before = state_after = None
+    src, failures, dl = None, [], {}
     if args.pbf:
         pbf, downloaded = args.pbf, False
         group(f"local PBF {pbf} (no download)")
-        md5 = file_hash(pbf, "md5")
+        md5, sha256 = file_hash(pbf, "md5"), file_hash(pbf, "sha256")
         size = os.path.getsize(pbf)
-        md5_status, final_url = "local file, not checked against Geofabrik", None
+        md5_status, final_url = "local file, not checked against a source", None
         endgroup()
     else:
         pbf, downloaded = os.path.join(args.work, f"{rid}-latest.osm.pbf"), True
-        group(f"download {pbf_url}")
         t = time.time()
-        for attempt in range(1, 4):
-            state_before = parse_state(fetch_text(state_url))
-            for net_try in range(1, 4):
-                try:
-                    md5, size, final_url = download(pbf_url, pbf)
-                    break
-                except (OSError, RuntimeError) as e:  # network errors, short reads
-                    if net_try == 3:
-                        raise RuntimeError(f"download {pbf_url}: {e} (host resolves to {addresses(pbf_url)})")
-                    log(f"  download failed ({e}); retry {net_try} in {30 * net_try} s")
-                    time.sleep(30 * net_try)
-            expected = fetch_text(pbf_url + ".md5").split()[0].lower()
-            state_after = parse_state(fetch_text(state_url))
-            log(f"  {size} bytes, md5 {md5}, expected {expected}; state.txt {state_before['sequenceNumber']} -> {state_after['sequenceNumber']}")
-            if md5 == expected:
-                md5_status = "matches Geofabrik .md5"
-                break
-            log(f"  md5 mismatch on attempt {attempt} (file replaced during download?)")
-            if attempt < 3:
-                time.sleep(60)
-        else:
-            sys.exit("PBF md5 does not match Geofabrik's .md5 after 3 attempts")
+        try:
+            src, dl, failures = fetch_any(srcs, pbf)
+        except SourceFailed as e:
+            sys.exit(str(e))
+        md5, sha256, size, final_url = dl["md5"], dl["sha256"], dl["size"], dl["final_url"]
+        md5_status, state_before, state_after = dl["integrity"], dl["state_before"], dl["state_after"]
         run.durations["download"] = round(time.time() - t, 1)
-        endgroup()
+        log(f"source {src['name']}: {src['pbf']}")
 
     hdr = pbf_header(pbf)
     log(f"PBF header: {hdr}")
@@ -430,12 +508,20 @@ def main():
         "region": rid,
         "geofabrik": gpath,
         "source": {
-            "url": pbf_url if downloaded else None,
+            "name": src["name"] if src else None,
+            "url": src["pbf"] if src else None,
+            "state_url": src["state"] if src else None,
             "resolved_url": final_url,
             "local_file": None if downloaded else os.path.basename(pbf),
             "md5": md5,
             "md5_check": md5_status,
+            "sha256": sha256,
             "size": size,
+            "etag": dl.get("etag"),
+            "last_modified": dl.get("last_modified"),
+            "download_s": dl.get("secs"),
+            "download_attempts": dl.get("attempts"),
+            "failed_sources": failures,
             "header": hdr,
             "state_before_download": state_before,
             "state_after_download": state_after,
@@ -468,11 +554,14 @@ def main():
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
         for fe in files:
             f.write(f"{fe['sha256']}  {fe['name']}\n")
-    log(f"done: {rid} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
+    log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
         + f", total {manifest['durations_s']['total']} s")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write(f"### {rid}: built\n\nOSM data {ts} (sequence {seq}, {seq_src}); smoke route {smoke['distance_km']} km\n\n")
+            f.write(f"### {rid}: built\n\nOSM data {ts} (sequence {seq}, {seq_src}) from {src['name'] if src else 'a local file'}"
+                    + (f" ({size / 1e6:.0f} MB in {dl['secs']} s, {size / 1e6 / max(dl['secs'], 0.001):.1f} MB/s)" if dl else "")
+                    + (f"; failed sources: {', '.join(x['source'] for x in failures)}" if failures else "")
+                    + f"; smoke route {smoke['distance_km']} km\n\n")
             f.write("| file | MB | sha256 |\n|---|---|---|\n")
             for fe in files:
                 f.write(f"| {fe['name']} | {fe['size'] / 1e6:.1f} | `{fe['sha256'][:16]}…` |\n")

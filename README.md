@@ -69,7 +69,7 @@ newest map data.
 - **Map data:** `build-maps.yml` here runs every Monday at 04:17 UTC, on a `binaries-released`
   dispatch, and by hand. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
-  extracting, converts the Geofabrik extracts that changed, verifies and smoke-tests the
+  extracting, converts the OSM extracts (Geofabrik, fallback openstreetmap.fr) that changed, verifies and smoke-tests the
   results, uploads them into a draft `data-…` release, publishes it only when every region in it
   is complete, and updates `latest.json`. Its `pipeline_version` is derived from the binaries'
   file format versions, so new binaries that change a format rebuild every region, and binaries
@@ -103,6 +103,6 @@ newest map data.
 
 The data is © OpenStreetMap contributors and available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-See [LICENSE-DATA](LICENSE-DATA). Source extracts: [Geofabrik](https://download.geofabrik.de/).
+See [LICENSE-DATA](LICENSE-DATA). Source extracts: [Geofabrik](https://download.geofabrik.de/), fallback [openstreetmap.fr](https://download.openstreetmap.fr/extracts/).
 The rust-maps binaries in the `bin-…` releases are licensed under the MIT License (`LICENSE`
 in each archive); third-party components are listed in the archive's `THIRD-PARTY-LICENSES.txt`.
