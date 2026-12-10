@@ -251,8 +251,43 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
 | `.coverage` | optional (newer entries; absent when the release has no coverage file): the region's [coverage polygon](#coverage-polygon) `<id>.coverage.geojson`: `name`, `url`, `size`, `sha256`, `bbox` (`[min_lon, min_lat, max_lon, max_lat]`) and the `source` whose extract polygon it is. Not one of `files` (those stay the four data kinds) |
 
+| `.cut` | optional: the region was built for [cross-border routing](#cut-sets-and-border-graphs): its cut `set`, the cut file's `hash`, and the set file itself published with the region (`<id>.cuts.json`: `name`, `url`, `size`, `sha256`) |
+
+`borders.<set>` (optional, top level): the [border graph](#cut-sets-and-border-graphs) of a cut
+set: `release`, `name` (`<set>.borders`), `url`, `size`, `sha256`, `cut_hash`, `regions`
+(`{<id>: sha256 of the .route it was built from}`), `report` (`<set>.borders.json`: matched and
+unmatched border chains per border, date gaps) and `unmatched`. `rust-maps fetch` / `update`
+install it as `<dir>/<set>.borders` when an installed region belongs to the set and every installed
+region of the set has exactly the listed `.route`.
+
 A region only appears once a release with its complete file set was published; regions not
 rebuilt in a run keep their previous entry.
+
+## Cut sets and border graphs
+
+Routing across separately built regions (rust-maps `docs/cross-border-routing.md`). A **cut set**
+(`cut_sets.<set>` in `regions.json`: `cuts` file, `regions`, `enabled`) freezes which region owns
+every point: per region the unbuffered admin border (`boundary=administrative`, admin_level 2)
+clipped to the extract polygon, in `pipeline/cuts/<set>.cuts.json` (a hashed JSON file made with
+`rust-maps cuts extract <region.osm.pbf> --id <id> --extract <extract.poly>` per region and
+`rust-maps cuts build <id>.cut.json... -o <set>.cuts.json`, which also checks overlaps and gaps).
+It changes only by hand; a change rebuilds every region of the set.
+
+- **Build:** a region of an enabled set is converted with `--cuts <set file> --region <id>`: its
+  routing graph holds its own cell plus the border chains to its neighbours. The manifest records
+  `cut`, and the set file is published as `<id>.cuts.json`.
+- **Border graph:** after a release is published, `scripts/borders.py build` takes the newest
+  `.route` of every region of the set (this run's, else the one `latest.json` lists, sha256
+  checked), runs `rust-maps borders` (seconds) and uploads `<set>.borders` and its report
+  `<set>.borders.json` to the release; `update_latest.py` adds `borders.<set>`. Every release of a
+  region of the set rebuilds the border graph, so it always matches the published routes. Regions
+  converted from extracts of different dates still match: border chains that changed in between
+  are reported as unmatched (`report`), and routes over them are unavailable until both sides
+  are rebuilt. Rebuild a set's regions in one run where possible.
+- **Dry run:** `scripts/borders.py build --config <regions.json with the set enabled> --tag x
+  --bin rust-maps --out /some/dir --route sweden=sweden.route --route norway=norway.route
+  --dry-run` builds and prints the entry without uploading.
+- `nordics` (Sweden + Norway) is configured but disabled until Norway is built too.
 
 ## Coverage polygon
 

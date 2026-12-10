@@ -23,6 +23,14 @@
   ],
   "keep_releases_per_region": 4,
   "keep_binary_releases": 5,
+  "cut_sets": {
+    "nordics": {
+      "enabled": false,
+      "cuts": "pipeline/cuts/nordics.cuts.json",
+      "regions": ["norway", "sweden"],
+      "note": "admin_level=2 relations 52822 (SE) and 2978650 (NO) clipped to the Geofabrik extract polygons; enable together with a norway region"
+    }
+  },
   "regions": [
     {
       "id": "sweden",

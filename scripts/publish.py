@@ -205,8 +205,8 @@ def parse_time(s):
 
 def region_asset_re(rid):
     """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .coverage.geojson
-    .sha256 .manifest.json."""
-    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|sha256|manifest\.json)$")
+    .cuts.json (cut set regions) .sha256 .manifest.json."""
+    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|cuts\.json|sha256|manifest\.json)$")
 
 
 def region_set(m):
@@ -217,6 +217,9 @@ def region_set(m):
     c = m.get("coverage")
     if c:
         out.append({"name": c["name"], "size": c["size"], "sha256": c["sha256"]})
+    k = m.get("cut")  # the cut set file of a region built for cross-border routing
+    if k:
+        out.append({"name": k["name"], "size": k["size"], "sha256": k["sha256"]})
     return out
 
 

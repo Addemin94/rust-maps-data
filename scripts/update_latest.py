@@ -19,8 +19,12 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "manifest_url",
                         "binaries": {"tag", "version", "commit"},
                         "source": {"name", "url", "sha256", "size", "timestamp"},
-                        "coverage": {name, url, size, sha256, bbox, source}}}}
-  (binaries, source, coverage, formats.overlay: optional). sequenceNumber is specific to source.name.
+                        "coverage": {name, url, size, sha256, bbox, source},
+                        "cut": {set, hash, name, size, sha256}}},
+   "borders": {"<set>": {release, name, url, size, sha256, cut_hash, regions: {<id>: <route sha256>},
+                         report: {name, size, sha256}, unmatched}}}
+  (binaries, source, coverage, cut, formats.overlay, borders: optional). borders comes from
+  DIR/<set>.borders.entry.json (scripts/borders.py) and is merged by set. sequenceNumber is specific to source.name.
   coverage (the extract polygon, <id>.coverage.geojson) is not in `files`, which always holds
   exactly the four data kinds.
 """
@@ -100,6 +104,10 @@ def entries(d, repo, tag):
         if c:  # optional (added with the coverage polygons)
             out[m["region"]]["coverage"] = {"name": c["name"], "url": f"{dl}/{c['name']}", "size": c["size"], "sha256": c["sha256"],
                                             "bbox": c.get("bbox"), "source": c.get("source")}
+        k = m.get("cut")
+        if k:  # optional: a region of a cut set (cross-border routing)
+            out[m["region"]]["cut"] = {"set": k["set"], "hash": k["hash"], "name": k["name"], "url": f"{dl}/{k['name']}",
+                                       "size": k["size"], "sha256": k["sha256"]}
     return out
 
 
@@ -115,7 +123,7 @@ def source_entry(m):
     return {"name": name, "url": s["url"], "sha256": s.get("sha256"), "size": s.get("size"), "timestamp": m.get("timestamp")}
 
 
-def merge(cur, new):
+def merge(cur, new, borders=None):
     j = dict(cur)
     j["schema"] = 1
     j["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -123,7 +131,22 @@ def merge(cur, new):
     regions = dict(cur.get("regions") or {})
     regions.update(new)
     j["regions"] = dict(sorted(regions.items()))
+    if borders or cur.get("borders"):
+        b = dict(cur.get("borders") or {})
+        b.update(borders or {})
+        j["borders"] = dict(sorted(b.items()))
     return j
+
+
+def border_entries(d, repo):
+    """The border graphs scripts/borders.py built for this release (<set>.borders.entry.json in DIR)."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(d, "*.borders.entry.json"))):
+        with open(p) as f:
+            e = json.load(f)
+        e["url"] = f"https://github.com/{repo}/releases/download/{e['release']}/{e['name']}"
+        out[os.path.basename(p)[: -len(".borders.entry.json")]] = e
+    return out
 
 
 def main():
@@ -140,7 +163,7 @@ def main():
         sys.exit(f"no *.manifest.json in {a.dir}")
     for attempt in range(1, 6):
         cur, sha = get_latest(a.repo, a.branch)
-        merged = merge(cur, new)
+        merged = merge(cur, new, border_entries(a.dir, a.repo))
         text = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
         kept = sorted(set(cur.get("regions", {})) - set(new))
         print(f"latest.json (blob {sha}): updating {sorted(new)}, keeping {kept}")

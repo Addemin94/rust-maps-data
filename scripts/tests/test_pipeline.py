@@ -972,3 +972,34 @@ class CoveragePublish(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BordersTest(unittest.TestCase):
+    def test_latest_merges_border_graphs(self):
+        with tempfile.TemporaryDirectory() as d:
+            e = {"release": "data-x", "name": "nordics.borders", "size": 3, "sha256": "a" * 64, "cut_hash": "h",
+                 "regions": {"sweden": "b" * 64, "norway": "c" * 64}}
+            with open(os.path.join(d, "nordics.borders.entry.json"), "w") as f:
+                json.dump(e, f)
+            b = update_latest.border_entries(d, "o/r")
+            self.assertEqual(b["nordics"]["url"], "https://github.com/o/r/releases/download/data-x/nordics.borders")
+            cur = {"regions": {}, "borders": {"other": {"x": 1}}}
+            m = update_latest.merge(cur, {}, b)
+            self.assertEqual(sorted(m["borders"]), ["nordics", "other"])
+            self.assertNotIn("borders", update_latest.merge({"regions": {}}, {}, {}))
+
+    def test_cut_set_config(self):
+        cfg = {"cut_sets": {"s": {"enabled": False, "cuts": "x", "regions": ["a"]}}}
+        self.assertIsNone(build_region.cut_of(cfg, "a"))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.cuts.json")
+            with open(p, "w") as f:
+                json.dump({"format": "rust-maps-cuts", "hash": "h", "regions": [{"id": "a"}]}, f)
+            cfg = {"cut_sets": {"s": {"enabled": True, "cuts": p, "regions": ["a"]}}}
+            self.assertEqual(build_region.cut_of(cfg, "a"), {"set": "s", "path": p, "hash": "h"})
+            self.assertIsNone(build_region.cut_of(cfg, "b"))
+
+    def test_region_set_lists_the_cut_file(self):
+        m = {"files": [], "cut": {"name": "a.cuts.json", "size": 1, "sha256": "d" * 64}}
+        self.assertEqual(publish.region_set(m)[-1]["name"], "a.cuts.json")
+        self.assertTrue(publish.region_asset_re("a").match("a.cuts.json"))

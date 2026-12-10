@@ -314,6 +314,22 @@ jobs:
           from=""; if [ "$DRY_RUN" = "true" ]; then from="--from dryrun"; mkdir -p dryrun; fi
           python3 -I scripts/publish.py finalize --repo "$DATA_REPO" --tag "$TAG" --matrix "$MATRIX" --out dist $from $DRY_FLAG
 
+      - name: Border graphs of the enabled cut sets (cross-border routing)
+        id: borders
+        if: steps.finalize.outputs.published == 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESOLVED: ${{ needs.binaries.outputs.resolved }}
+        run: |
+          if ! python3 -I -c 'import json,sys; c=json.load(open("pipeline/regions.json")); sys.exit(0 if any(s.get("enabled") for s in (c.get("cut_sets") or {}).values()) else 1)'; then
+            echo "no enabled cut set"; exit 0
+          fi
+          printf '%s\n' "$RESOLVED" > "$RUNNER_TEMP/binaries.json"
+          python3 -I scripts/binaries.py fetch --repo "$DATA_REPO" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
+          curl -fsSL "https://raw.githubusercontent.com/$DATA_REPO/main/latest.json" -o "$RUNNER_TEMP/latest.json" || echo '{}' > "$RUNNER_TEMP/latest.json"
+          python3 -I scripts/borders.py build --config pipeline/regions.json --dist dist --latest "$RUNNER_TEMP/latest.json" \
+            --tag "$TAG" --repo "$DATA_REPO" --bin "$(find "$RUNNER_TEMP/bin" -name rust-maps -type f | head -1)" --out "$RUNNER_TEMP/borders" $DRY_FLAG
+
       - name: Update latest.json
         id: latest
         if: steps.finalize.outputs.published == 'true' && !cancelled()

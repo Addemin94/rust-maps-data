@@ -359,6 +359,20 @@ def tol_name(t):
     return f"{round(t * 100)}cm"
 
 
+def cut_of(cfg, rid):
+    """The enabled cut set region `rid` belongs to (`cut_sets` in regions.json): {set, path, hash}, or
+    None. The hash is the cut file's own (`rust-maps cuts`), checked when present."""
+    for name, cs in (cfg.get("cut_sets") or {}).items():
+        if cs.get("enabled") and rid in cs.get("regions", []):
+            path = cs["cuts"]
+            with open(path) as f:
+                c = json.load(f)
+            if c.get("format") != "rust-maps-cuts" or rid not in [r["id"] for r in c.get("regions", [])]:
+                sys.exit(f"cut set {name}: {path} is not a cuts file with region {rid}")
+            return {"set": name, "path": path, "hash": c.get("hash")}
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="pipeline/regions.json")
@@ -462,8 +476,12 @@ def main():
     # when it exits, also on failure)
     hxb_name, route_name, areas_name, search_name = f"{rid}.{tol_name(tol)}.hxb", f"{rid}.route", f"{rid}.areas", f"{rid}.search"
     hxb, route, areas, search = (os.path.join(args.out, n) for n in (hxb_name, route_name, areas_name, search_name))
+    # A region of an enabled cut set (cross-border routing) gets its own cell's routing graph:
+    # convert --cuts <set file> --region <id>; the cut set file is published with the region.
+    cut = cut_of(cfg, rid)
+    cut_args = ["--cuts", cut["path"], "--region", rid] if cut else []
     cout = run.run("convert", [bins["rust-maps"], "convert", pbf, "--out", os.path.join(args.out, rid), "--scratch", args.work,
-                               "--tolerance", str(tol), "--variant", "greedy", "--route", "--areas", "--search", "--verify"],
+                               "--tolerance", str(tol), "--variant", "greedy", "--route", "--areas", "--search", "--verify"] + cut_args,
                    capture=True)
     if downloaded:
         os.remove(pbf)
@@ -550,6 +568,12 @@ def main():
         sys.exit(f"unexpected file magic: {hxb_magic!r} / {route_magic!r}")
     if hxb_version != fmts.get("hxb") or route_version != fmts.get("route"):
         sys.exit(f"file versions hxb {hxb_version} / route {route_version} differ from what the binaries report ({fmts})")
+    cut_entry = None
+    if cut:
+        name = f"{rid}.cuts.json"
+        shutil.copyfile(cut["path"], os.path.join(args.out, name))
+        cut_entry = {"set": cut["set"], "hash": cut["hash"], "name": name, "size": os.path.getsize(os.path.join(args.out, name)),
+                     "sha256": file_hash(os.path.join(args.out, name), "sha256")}
     manifest = {
         "schema": 1,
         "region": rid,
@@ -588,6 +612,7 @@ def main():
         "hxb_info": info.splitlines()[0].split(": ", 1)[-1] if info else None,
         "files": files,
         **({"coverage": cov} if cov else {}),
+        **({"cut": cut_entry} if cut_entry else {}),
         "smoke_test": smoke,
         "smoke_search": smoke_search,
         "durations_s": run.durations | {"total": round(time.time() - t_all, 1)},
@@ -600,7 +625,7 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
-        for fe in files + ([cov] if cov else []):
+        for fe in files + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
             f.write(f"{fe['sha256']}  {fe['name']}\n")
     log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
         + (f", {cov['name']} {cov['size']} bytes" if cov else "")
@@ -612,7 +637,7 @@ def main():
                     + (f"; failed sources: {', '.join(x['source'] for x in failures)}" if failures else "")
                     + f"; smoke route {smoke['distance_km']} km\n\n")
             f.write("| file | MB | sha256 |\n|---|---|---|\n")
-            for fe in files + ([cov] if cov else []):
+            for fe in files + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
                 f.write(f"| {fe['name']} | {fe['size'] / 1e6:.1f} | `{fe['sha256'][:16]}…` |\n")
             f.write("\n| step | s |\n|---|---|\n" + "".join(f"| {k} | {v} |\n" for k, v in manifest["durations_s"].items()))
     log(f"logs in {logdir}")
