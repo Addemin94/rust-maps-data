@@ -35,6 +35,79 @@
    "sequenceNumber": 124882,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-11T17:00:00Z"
+  },
+  {
+   "build": "20261211T2000Z",
+   "built": "2026-12-11T21:06:12Z",
+   "epoch": "020dbe48733c4e35",
+   "epoch_started": "2026-12-11T18:43:13Z",
+   "files": {
+    "areas": {
+     "name": "united-kingdom.areas",
+     "sha256": "b2a464d9addc6aefd470d820953901845ecb996f5d81e16ba9485671404ea9a8",
+     "size": 1351815
+    },
+    "hxb": {
+     "name": "united-kingdom.1m.hxb",
+     "sha256": "13d42daecf0ccf7538d3aea0399a068f77845078239ad82b87ab86d00e26f23f",
+     "size": 611661524
+    },
+    "route": {
+     "name": "united-kingdom.route",
+     "sha256": "c03f43377e91cb7cecd30c8fefa662783ab75637b610a7a47e9dd1625afd591a",
+     "size": 276621448
+    },
+    "search": {
+     "name": "united-kingdom.search",
+     "sha256": "352bb0a7b20c79b3ea28b20fb01f693bb03ce7eb44ddf3676564398e16654592",
+     "size": 233408458
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "235f5f496988e71495c801838fe75985bcf543384ceed327050f45626fbe98bf",
+      "from": "20261211T1700Z",
+      "name": "united-kingdom.20261211T2000Z.areas.from-235f5f496988.patch",
+      "sha256": "a6299ee2922ea2d04ea86ca5140fb84841b9169ae3650fa39b3192f06500cb11",
+      "size": 761
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "c09e2e449599c39a0002c60758ac2c5ae9436546769ac1266bef8c4d9cc8cb6d",
+      "from": "20261211T1700Z",
+      "name": "united-kingdom.20261211T2000Z.1m.from-c09e2e449599.patch",
+      "sha256": "1afcccd5185e84a046ff1976e2482f017c47921363dfed9a050f02d1fc13a040",
+      "size": 3885297
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "9b3031ac50d7ffa7cbf1d0c7c49892dd8e486b6158216a530185a5cc03397360",
+      "from": "20261211T1700Z",
+      "name": "united-kingdom.20261211T2000Z.route.from-9b3031ac50d7.patch",
+      "sha256": "9f310ae95723b26a1c82cd95fb470461febbbc6be7e8498fd315592c45ea245e",
+      "size": 941989
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "109e0438c957c5101d3b328c44ff41e21a14139fe183299cdddafefbb2befa37",
+      "from": "20261211T1700Z",
+      "name": "united-kingdom.20261211T2000Z.search.from-109e0438c957.patch",
+      "sha256": "d3d329c37f49f09fcc2cc66c3832342a22c8de48dce395433d7858fdd0af77b4",
+      "size": 11935
+     }
+    ]
+   },
+   "region": "united-kingdom",
+   "release": "patches-2026-12-11",
+   "sequenceNumber": 124885,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T20:00:00Z"
   }
  ],
  "day": "20261211",
