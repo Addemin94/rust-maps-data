@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2000Z",
+   "built": "2026-12-11T20:22:51Z",
+   "epoch": "d443d2b866559701",
+   "epoch_started": "2026-12-11T20:22:51Z",
+   "files": {
+    "areas": {
+     "name": "guernsey.areas",
+     "sha256": "037619fdde7fd3c536d57ac8edab2f3aabb781e9b8b3c97a551bd81641162ee4",
+     "size": 1645
+    },
+    "hxb": {
+     "name": "guernsey.1m.hxb",
+     "sha256": "788edb2fe0dad196ee84fec4cf9e1109d294988c940026c4aa767487b3d3c8f2",
+     "size": 592063
+    },
+    "route": {
+     "name": "guernsey.route",
+     "sha256": "7b988621af279d88af5e0669dda7b97db157d91965e773bced73aa7bdc02f35f",
+     "size": 186824
+    },
+    "search": {
+     "name": "guernsey.search",
+     "sha256": "ece998b31a49e7b3fdc4507878aaeed555a7bbca2e8ea47e252a08980def2656",
+     "size": 306710
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "guernsey",
+   "release": "data-2026-12-11-r48858010205",
+   "sequenceNumber": 124885,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T20:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "d443d2b866559701",
+ "region": "guernsey",
+ "schema": 1
+}
