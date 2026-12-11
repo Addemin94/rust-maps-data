@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:19:33Z",
+   "epoch": "a7d64ae728755cf5",
+   "epoch_started": "2026-12-11T18:19:33Z",
+   "files": {
+    "areas": {
+     "name": "norway.areas",
+     "sha256": "5fe7843120e4566e7fe4199e1d30b4ea71bbe1f5afee01cdcc9842760c7637c3",
+     "size": 38570
+    },
+    "hxb": {
+     "name": "norway.1m.hxb",
+     "sha256": "885cc3d496bdc1627fa65bbcb50cb5ad69d4e2e54b9d1b7704aa8aaba36ca34d",
+     "size": 298035787
+    },
+    "route": {
+     "name": "norway.route",
+     "sha256": "350945dc27f964e7809a2b7df138af8dfc385df8294f6778955de44bf83a630e",
+     "size": 55389664
+    },
+    "search": {
+     "name": "norway.search",
+     "sha256": "7def397f9e134804447bdf1e7200ab71690c607606b0d8308e374561a575ac1a",
+     "size": 68395584
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "norway",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "a7d64ae728755cf5",
+ "region": "norway",
+ "schema": 1
+}
