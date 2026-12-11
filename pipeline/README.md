@@ -632,7 +632,7 @@ release assets are limited to 2 GiB per file.
   diffs; while those are unreachable, no hourly build runs (a daily anchor falls back to an
   extract).
 - `latest.json` is rewritten (one commit, plus one for the graph day file) by every build between
-  anchors: up to 6 small commits a day per region with fresher-than-daily diffs (Sweden).
+  anchors: up to 6 small commits a day per region (two per build: the graph file, then latest.json).
 - `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a
   just-published file a little late (harmless with daily runs; `update_latest.py` itself reads
   through the API).
