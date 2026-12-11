@@ -4,7 +4,10 @@
 # country's admin_level=2 boundary from scripts/admin_poly.py, covering-simplified by coverage.py) and stores each as the region's OSM
 # state in the `builder-state` release (scripts/builder_state.py seed). build-maps.yml then rolls
 # them forward with the planet's hourly diffs like every other region. Run by hand, rarely: once
-# to start, again only to resync a region. Never overlaps a map build (same concurrency group).
+# to start, again only to resync a region by hand (nothing runs it automatically; a region's
+# resync never downloads the europe extract). Never overlaps a map build (same concurrency group).
+# Runner: ~85 GB free on / after the cleanup, 4 vCPUs, 16 GB RAM (the extract is stored, ~41 GB;
+# `rust-maps extract` reads it three times, ~4 GB of memory for 24 countries).
 
 name: Region bases
 
@@ -87,12 +90,33 @@ jobs:
           PY
 
       - name: Download the parent extract (once)
+        # Once per run, gently: speed capped, no retry of the whole file; an interrupted transfer
+        # resumes with an HTTP Range request (at most 4 resumes, 2 minutes apart). The file must not
+        # change meanwhile (Last-Modified / size compared with a HEAD before and after).
         run: |
           parent=$(cat "$WORK_DIR/parent")
           [[ "$parent" =~ ^[a-z0-9_/-]+$ ]] || exit 1
-          curl -4 -fsSL --retry 5 --retry-delay 60 -C - -A "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)" \
-            -o "$WORK_DIR/parent.osm.pbf" "https://download.openstreetmap.fr/extracts/${parent}-latest.osm.pbf"
-          ls -la "$WORK_DIR/parent.osm.pbf"
+          url="https://download.openstreetmap.fr/extracts/${parent}-latest.osm.pbf"
+          ua="rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"
+          probe() { curl -4 -fsSI -A "$ua" "$url" | tr -d '\r' | grep -iE '^(content-length|last-modified):' | sort; }
+          before=$(probe); echo "$before"
+          size=$(sed -n 's/^[Cc]ontent-[Ll]ength: //p' <<<"$before")
+          [[ "$size" =~ ^[0-9]+$ ]] || { echo "::error::no size for $url"; exit 1; }
+          avail=$(df --output=avail -B1 "$WORK_DIR" | tail -1)
+          # the extract, plus room for the cuts and their state uploads (generously 20 GB)
+          need=$(( size + 20 * 1000 * 1000 * 1000 ))
+          echo "need $need bytes, free $avail"
+          [ "$avail" -ge "$need" ] || { echo "::error::not enough disk: $avail free, $need needed"; exit 1; }
+          out="$WORK_DIR/parent.osm.pbf"
+          for try in 1 2 3 4 5; do
+            if curl -4 -fsS -C - --limit-rate 40M --speed-limit 100000 --speed-time 300 -A "$ua" -o "$out" "$url"; then break; fi
+            [ "$try" -lt 5 ] || { echo "::error::download failed after 4 resumes"; exit 1; }
+            echo "interrupted at $(stat -c %s "$out" 2>/dev/null || echo 0) bytes; resuming in 2 minutes"; sleep 120
+          done
+          after=$(probe)
+          [ "$before" = "$after" ] || { echo "::error::the extract changed during the download ($after); run again later"; exit 1; }
+          [ "$(stat -c %s "$out")" = "$size" ] || { echo "::error::size differs"; exit 1; }
+          ls -la "$out"; df -h "$WORK_DIR"
 
       - name: Cut the regions
         run: |

@@ -50,6 +50,8 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--run-id", type=int, default=None)
     ap.add_argument("--wrap", default="")
+    ap.add_argument("--as-parent-cut", metavar="POLYGON", help="treat the region as cut from a parent extract (osmfr_parent; its base seeded "
+                    "with builder_state.py seed) with this polygon")
     a = ap.parse_args()
     w = os.path.abspath(a.work)
     gh = os.path.join(w, "gh")
@@ -67,6 +69,9 @@ def main():
     cfg["patches"] = dict(cfg.get("patches") or {}) | {"hourly": True}
     for r in cfg["regions"]:
         r["enabled"] = r["id"] == a.region
+        if a.as_parent_cut and r["id"] == a.region:
+            r.pop("osmfr", None)
+            r |= {"osmfr_parent": "europe", "poly": os.path.abspath(a.as_parent_cut), "sources": ["openstreetmap.fr-europe"]}
     cp = os.path.join(w, "regions.json")
     json.dump(cfg, open(cp, "w"), indent=1)
     bins = os.path.abspath(a.bin_dir)

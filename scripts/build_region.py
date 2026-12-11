@@ -516,11 +516,15 @@ def main():
     state_cov = os.path.join(args.builder_dir, "state", f"{rid}.coverage.geojson") if args.builder_dir else None
     clip = bool(args.mode and (cfg.get("patches") or {}).get("replication"))
     resync = False
-    if use_state and (bases["pbf"].get("resync") or (clip and not os.path.isfile(state_cov))):
+    parent = region.get("osmfr_parent")
+    if use_state and parent and bases["pbf"].get("resync"):
+        # Cut from a big extract by bases.yml: never re-downloaded automatically.
+        log(f"::warning::{rid}: OSM state marked for a resync (an incomplete edge); keeping it (a resync means running bases.yml)")
+    elif use_state and (bases["pbf"].get("resync") or (clip and not os.path.isfile(state_cov))):
         log("OSM state marked for a resync (an incomplete edge) or without its clip polygon: starting from a fresh extract")
         use_state, resync = False, True
     extract = None  # a new extract replacing the OSM state: {extract_source, extract_sequence, extract_timestamp}
-    if use_state and args.mode == "anchor" and not args.pbf:
+    if use_state and args.mode == "anchor" and not args.pbf and not parent:
         # Resync with a newer extract of the same source, at most every resync_days.
         info = bases["pbf"]
         last = info.get("extract_timestamp") or info.get("timestamp")
@@ -535,8 +539,8 @@ def main():
                     srcs = [s0] + [x for x in srcs if x is not s0]
         except Exception as e:  # a resync is optional
             log(f"::warning::resync check failed ({e}); keeping the OSM state")
-    if not use_state and args.mode and region.get("osmfr_parent"):
-        sys.exit(f"{rid} has no extract of its own: its base is cut from the {region['osmfr_parent']} extract by the bases workflow "
+    if not use_state and args.mode and parent:
+        sys.exit(f"{rid} has no extract of its own: its base is cut from the {parent} extract by the bases workflow "
                  f"(.github/workflows/bases.yml); run it for {rid} first")
     if args.mode == "hourly" and not use_state and not resync:
         log("::warning::hourly build without OSM state: nothing built (the next daily anchor downloads an extract)")
