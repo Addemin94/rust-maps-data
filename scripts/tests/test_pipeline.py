@@ -502,7 +502,11 @@ class Sources(unittest.TestCase):
         with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
             cfg = json.load(f)
         for r in cfg["regions"]:
-            self.assertEqual([s["name"] for s in sources.region_sources(cfg, r)], ["geofabrik", "openstreetmap.fr"])
+            names = [s["name"] for s in sources.region_sources(cfg, r)]
+            # Every region resolves; Geofabrik daily diffs first, except Sweden (osm.fr minute diffs).
+            want = ["openstreetmap.fr", "geofabrik"] if r["id"] == "sweden" else ["geofabrik"] + (["openstreetmap.fr"] if r.get("osmfr") else [])
+            self.assertEqual(names, want, r["id"])
+            self.assertTrue(sources.region_sources(cfg, r)[0]["replication"], r["id"])
 
     def test_published_source(self):
         self.assertEqual(sources.published_source({"sequenceNumber": 1}), "geofabrik")
@@ -917,7 +921,7 @@ class Coverage(unittest.TestCase):
             cfg = json.load(f)
         r = next(r for r in cfg["regions"] if r["id"] == "sweden")
         self.assertEqual([x["poly"] for x in sources.region_sources(cfg, r)],
-                         ["https://download.geofabrik.de/europe/sweden.poly", "https://download.openstreetmap.fr/polygons/europe/sweden.poly"])
+                         ["https://download.openstreetmap.fr/polygons/europe/sweden.poly", "https://download.geofabrik.de/europe/sweden.poly"])
 
 
 def with_coverage(m, data=b'{"type":"FeatureCollection"}\n'):
