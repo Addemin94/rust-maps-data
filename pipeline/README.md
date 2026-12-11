@@ -1,10 +1,15 @@
 # Map data pipeline
 
-`.github/workflows/build-maps.yml` runs daily at 04:17 UTC, when new binaries are released,
-and by hand. It turns OSM extracts (from [Geofabrik](https://download.geofabrik.de/), or
-[openstreetmap.fr](https://download.openstreetmap.fr/extracts/) as a fallback; see
-[Download sources](#download-sources)) into the on-device files and publishes them as `data-…`
-releases of this repository (`Addemin94/rust-maps-data`):
+`.github/workflows/build-maps.yml` runs every hour at :17 UTC, when new binaries are released,
+and by hand. It turns OSM data into the on-device files and publishes them in releases of this
+repository (`Addemin94/rust-maps-data`). Regions built hourly (`patches.hourly`, a source with
+minute `replication`: openstreetmap.fr) keep their OSM data current with the openstreetmap.fr
+minute diffs: a **daily anchor** (the first build of each UTC day) publishes full files and patches
+as a `data-…` release, every other hour publishes **patches only** into the day's
+`patches-YYYY-MM-DD` release (see [Hourly builds and the patch graph](#hourly-builds-and-the-patch-graph)).
+Other regions are rebuilt from fresh extracts (from [Geofabrik](https://download.geofabrik.de/),
+or [openstreetmap.fr](https://download.openstreetmap.fr/extracts/) as a fallback; see
+[Download sources](#download-sources)) when their data is newer. A `data-…` release holds:
 
 | File | What |
 |---|---|
@@ -251,6 +256,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.files.<kind>` | `kind` ∈ `hxb`, `route`, `areas`, `search`; each `{name, url, size (bytes), sha256 (hex)}`. The four files belong together (the route, areas and search files are tied to their HXB by fingerprint); always install a region's files from one entry. |
 | `.files.<kind>.patches` | newer entries: patches that turn an earlier release's file into this one, so `rust-maps update` downloads only what changed; each `{name, url, size, sha256, base_sha256 (the file it was built against)[, epoch (16 hex, hxb only)]}`. `hxb` (always present, `[]` when none): HXB v5 block patches, which also apply to other releases of the same epoch. `route`, `areas`, `search` (only when there are patches): patches of exactly the base file: `route` a structured route patch (`RMRTPAT1`; the builder carries the overlay partition over), `search` a structured search patch (`.search` v2, `HXSPATCH`), `areas` a zstd delta (any kind falls back to a zstd delta when a structured patch does not fit). Built by `rust-maps builder` from the newest `patches.bases` releases of the current epoch (see "Patches" below). Clients without a matching base download the whole file. |
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
+| `.head` | optional (regions built hourly): the region's newest build, which may be newer than the release above (the daily anchor). `build` (id `YYYYMMDDTHHMMZ`, its data time), `release` (the release holding its patches: `patches-YYYY-MM-DD`, or the anchor's `data-…`), `full` (whether that release holds its full files), `level` (0 hourly, 1 a 6-hour anchor, 2 a daily anchor), `timestamp`, `sequenceNumber` (of the minute `stream`), `built`, `stream` (the minute replication URL), `epoch`, `epoch_started`, `files.<kind>` (`name`, `size`, `sha256`, and `patches`: `[{name, size, sha256, base_sha256}]` into this build) and `graph` (`path` of the graph day files next to latest.json, `days` with builds in this epoch). Clients that know `head` install it ([patch graph](#hourly-builds-and-the-patch-graph)); older clients ignore it and follow the daily anchor. |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
 | `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
 | `.coverage` | optional (newer entries; absent when the release has no coverage file): the region's [coverage polygon](#coverage-polygon) `<id>.coverage.geojson`: `name`, `url`, `size`, `sha256`, `bbox` (`[min_lon, min_lat, max_lon, max_lat]`) and the `source` whose extract polygon it is. Not one of `files` (those stay the four data kinds) |
@@ -267,33 +273,76 @@ region of the set has exactly the listed `.route`.
 A region only appears once a release with its complete file set was published; regions not
 rebuilt in a run keep their previous entry.
 
-## Patches (daily builds of one epoch)
+## Patches (builds of one epoch)
 
-The workflow runs daily; a region is rebuilt when its extract is newer (Geofabrik: daily). Every
-build of a region within one HXB epoch ships patches, so clients update with a fraction of the
+Every build of a region within one HXB epoch ships patches, so clients update with a fraction of the
 download (Sweden, one organic day: hxb 13 MB, route 0.4 MB, search ~10 KB, areas 3 KB, vs 431 MB
 whole; see rust-maps `docs/patchable-hxb.md` "Builder", `docs/patchable-route.md`,
-`docs/patchable-search.md`):
+`docs/patchable-search.md`). Daily-only regions take their bases from the newest `patches.bases`
+releases; hourly regions from the patch graph (below).
 
-1. `scripts/builder_state.py fetch` picks the bases: the region's newest `patches.bases`
-   published releases with the current `pipeline_version` and the same `hxb_epoch` as the newest
-   one, downloads their files (public assets) and the identity state of the newest one (release
-   `builder-state`, asset `<id>.<tol>.idents` + `<id>.idents.json`, used only when its recorded
-   hxb sha256 is the base's). No bases (first build, new `pipeline_version`, an epoch older than
-   `patches.epoch_max_days`, a failure): a fresh epoch, a plain `convert` and no patches.
-2. `build_region.py --builder-dir` runs `rust-maps builder --pbf <extract> --no-pbf-state
-   --patch-from <base>/<id>.<tol>.hxb ... <convert options>`: the files are encoded against the
-   newest base's epoch (unchanged blocks keep their bytes), the route graph keeps the newest
-   base's overlay partition (re-partitioned automatically when it drifts), the search index
-   continues the newest base's, and patches are built from every base
-   (`<id>.<tol>.from-<sha12>.patch`, `<id>.route.from-<sha12>.patch`, ...), each self-checked.
-   The manifest lists them under `files[].patches`, the `.sha256` too, and they are uploaded.
+1. `scripts/builder_state.py fetch` picks the bases, downloads their files and the identity state
+   of the newest one (release `builder-state`, asset `<id>.<tol>.idents` + `<id>.idents.json`,
+   used only when its recorded hxb sha256 is the base's). No bases (first build, new
+   `pipeline_version`, an epoch older than `patches.epoch_max_days`, a failure): a fresh epoch, no
+   patches.
+2. `build_region.py --builder-dir` runs `rust-maps builder ... --patch-from <base>/<id>.<tol>.hxb
+   ... <convert options>`: the files are encoded against the newest base's epoch (unchanged blocks
+   keep their bytes), the route graph keeps the newest base's overlay partition (re-partitioned
+   automatically when it drifts), the search index continues the newest base's, and patches are
+   built from every base (`<id>.<tol>.from-<sha12>.patch`, `<id>.route.from-<sha12>.patch`, ...),
+   each self-checked. The manifest lists them under `files[].patches` (with `from`, the base's
+   build, for hourly regions), the `.sha256` too, and they are uploaded.
 3. `builder_state.py save` replaces the region's identity state in `builder-state` (builder side,
    ~50 % of the `.hxb`; not map data; `check`, `prune` and latest.json ignore that release).
    Without it the next build works, its hxb patch is ~36 % larger once.
 
-Every build starts from a fresh extract (no OSM state is kept between runs), so there is no drift;
-an epoch is retrained (a full download for clients) after `epoch_max_days` or a format change.
+An epoch is retrained (a full download for clients) after `epoch_max_days` or a format change.
+
+## Hourly builds and the patch graph
+
+With `patches.hourly` on, a region whose source has a minute `replication` directory is built
+every hour (rust-maps `docs/patchable-hxb.md`, "Hourly builds", has the measurements):
+
+- **check** reads the minute replication `state.txt`. Newer data than `head.sequenceNumber` (same
+  stream; else by timestamp): mode `anchor` when its UTC day differs from the daily anchor's
+  (the legacy entry), or for a full-rebuild reason (not published, `pipeline_version`, tolerance,
+  forced); else `hourly`. Nothing newer: nothing runs.
+- **OSM state** (release `builder-state`): `<id>.osm.pbf` (+ `.json`: sequence, timestamp, sha256,
+  the last extract) is the region's PBF rolled forward to the last daily anchor, saved once a day
+  (~1.2 GB for Sweden); `<id>.diffs.tar` holds the minute diffs after it, replaced every build.
+  A build restores both, `rust-maps osc-fetch` downloads only the diffs not there yet (each minute
+  diff is downloaded from openstreetmap.fr once), and `rust-maps builder --state ... --diffs ...`
+  rolls the PBF forward and converts. An **extract** is downloaded only by a daily anchor: when
+  there is no OSM state (first build, lost state; the region's sources in order, openstreetmap.fr
+  first, Geofabrik as the fallback: a provider switch is one bigger patch), or when the state's
+  last extract is older than `patches.resync_days` and the source has a newer one. An hourly
+  build without OSM state does nothing (exit 3); one whose minute diffs changed no element since
+  the head publishes nothing (exit 4) and only keeps the diffs.
+- **Bases** (`builder_state.py fetch --mode`): from the patch graph, the previous build (the head),
+  the last anchor of every level in `patches.levels` (hours; default `[6, 24]`: the first build of
+  each UTC 6-hour window and of each day) and, at a daily anchor, the epoch's first build when
+  `patches.epoch_edge` is on. Their files are rebuilt from a full file and patches (`rust-maps patch
+  chain`, checked against the graph); the head's `.hxb` / `.route` / `.search` are the epoch,
+  partition and search-index source.
+- **Publishing.** An anchor goes through the usual draft `data-…` release (full files plus its
+  patches), and `update_latest.py` also writes its graph node and `head`. An hourly build uploads
+  its patches to `patches-YYYY-MM-DD` (published prerelease; `-2`, ... past 900 assets), named
+  `<id>.<build>.<rest>` (`scripts/hourly.py upload`), then `hourly.py publish` adds its node to
+  `graph/<id>/<epoch>/<YYYYMMDD>.json` and sets `latest.json`'s `head` (contents API, graph file
+  first).
+- **Graph day files** (next to latest.json): `{"schema": 1, "region", "epoch", "day", "builds":
+  [{build, release, full, level, timestamp, sequenceNumber, built, stream, epoch, epoch_started,
+  files: {kind: {name, size, sha256}}, patches: {kind: [{from, name, size, sha256,
+  base_sha256}]}}]}`. A client loads the days from its installed build's day on (rust-maps
+  `src/fetch/graph.rs`) and picks per file the cheapest path in bytes; it needs the graph only
+  when the head's own patches do not start at its installed file.
+- **Pruning** (`publish.py prune`, after each anchor): `patches-*` releases older than
+  `patches.keep_patch_days` (28) are deleted; an anchor release past `keep_releases_per_region`
+  that still belongs to the current epoch keeps its patches and manifest for `keep_patch_days`
+  (only its full files go; its graph node gets `full: false`).
+- **Concurrency**: runs never overlap (one `build-maps` group); a run that finds nothing new ends
+  after the check (~1 minute).
 
 ## Cut sets and border graphs
 
@@ -439,6 +488,18 @@ the top-level [README](../README.md#how-releases-are-made).
 
 ## Running manually
 
+A local dry run of hourly builds (no GitHub; downloads the region's openstreetmap.fr extract once
+and its minute diffs; `--at-sequence` pretends the stream is at that sequence, `--force` makes an
+anchor):
+
+```sh
+python3 scripts/tests/local_pipeline.py --work ~/ci/lux --bin-dir <dir with rust-maps, route_build> --region luxembourg --at-sequence 7409966
+python3 scripts/tests/local_pipeline.py --work ~/ci/lux --bin-dir ... --region luxembourg --at-sequence 7410026   # hourly
+FAKE_GH_ROOT=~/ci/lux/gh python3 scripts/tests/fake_gh.py serve 18771 &
+rust-maps fetch luxembourg --dir ~/ci/client --base-url http://127.0.0.1:18771
+```
+
+
 GitHub → **Actions** → **Build maps** → **Run workflow**, or with the CLI:
 
 ```sh
@@ -512,7 +573,11 @@ release assets are limited to 2 GiB per file.
 | `scripts/check_updates.py` | source choice and change detection; emits the build matrix |
 | `scripts/build_region.py` | download (with source fallback and verification), coverage polygon, `rust-maps convert --route --areas --search --verify`, smoke-test one region (route, search), check its areas and search files, write its manifest |
 | `scripts/publish.py` | `prepare`: create the draft release; `upload` / `discard-region`: a build job's upload and cleanup; `finalize`: verify and publish the draft; `discard`: failure cleanup; `prune`, `prune-binaries`: delete old releases and stale drafts |
-| `scripts/update_latest.py` | merge rebuilt regions into `latest.json` |
+| `scripts/update_latest.py` | merge rebuilt regions into `latest.json` (hourly regions: also their anchor's graph node and `head`) |
+| `scripts/builder_state.py` | patch bases (releases or the patch graph), identity state, OSM state (PBF + minute diffs) in `builder-state` |
+| `scripts/patch_graph.py` | the patch graph: build ids, levels, bases, graph day files, cheapest paths |
+| `scripts/hourly.py` | hourly builds: patches into `patches-YYYY-MM-DD`, graph node and `head` |
+| `scripts/tests/fake_gh.py`, `scripts/tests/local_pipeline.py` | a local stand-in for `gh` (releases and repository files in a directory, plus a mirror server for `rust-maps update --base-url`) and a driver running one workflow run locally: a dry run of hourly builds without GitHub |
 | `scripts/tests/` | unit tests |
 
 ## Known limitations
@@ -522,8 +587,12 @@ release assets are limited to 2 GiB per file.
   source switch changes the files beyond the OSM edits.
 - The source sticks: after a fallback the pipeline stays on openstreetmap.fr even once Geofabrik
   answers again, until a run with `source=geofabrik`.
-- The sources update daily, and so do the runs: a region is rebuilt when its source has newer
-  data (Geofabrik: once a day); when Geofabrik stalls, nothing is rebuilt.
+- Daily-only regions are rebuilt when their source has newer data (Geofabrik: once a day); when
+  Geofabrik stalls, nothing is rebuilt. Hourly regions depend on the openstreetmap.fr minute
+  diffs; while those are unreachable, no hourly build runs (a daily anchor falls back to an
+  extract).
+- `latest.json` is rewritten (one commit, plus one for the graph day file) by every hourly build:
+  ~48 small commits a day per hourly region.
 - `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a
   just-published file a little late (harmless with daily runs; `update_latest.py` itself reads
   through the API).

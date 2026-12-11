@@ -28,6 +28,7 @@ Each `data-…` release contains, per region (sizes: Sweden, release `data-2026-
 | `<region>.search` | Search index for forward geocoding and type-ahead | 55.9 MB |
 | `<region>.coverage.geojson` | The area the region covers: the extract polygon of the source used (GeoJSON, never smaller than the extract) | 3.3 KB |
 | `<region>.cuts.json` | Only for a region of an enabled cut set (cross-border routing): the cut set file it was built with | |
+| `<region>.<tol>.from-<sha12>.patch`, `<region>.route.from-<sha12>.patch`, ... | Patches into this build from earlier builds of the epoch (in `patches-YYYY-MM-DD` releases: `<region>.<build>.…patch`) | |
 | `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, HXB epoch, coverage, smoke tests) and checksums | |
 | `manifest.json`, `SHA256SUMS` | All regions of the release | |
 | `<set>.borders`, `<set>.borders.json` | Only when a cut set is enabled: the border graph that joins the set's regions for cross-border routing, and its report (matched / unmatched border chains) | |
@@ -38,10 +39,14 @@ by fingerprints; the coverage polygon describes the same extract): install them 
 is 431 MB in all). [`latest.json`](latest.json) always points at the newest files of every
 region; its schema is in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
 
-**HXB v5 block patches:** `latest.json` lists, per region, `files.hxb.patches`: patches that turn
-an earlier release's `.hxb` of the same epoch into the new one, so `rust-maps update` downloads
-only the changed blocks instead of the whole file. None are published yet (the list is empty);
-`update` then downloads the full `.hxb`.
+**Hourly builds and patches:** regions are kept current with the openstreetmap.fr minute diffs.
+Every hour a build publishes patches only (release `patches-YYYY-MM-DD`: HXB block patches,
+structured route and search patches, an `.areas` delta), and the first build of each UTC day is a
+daily anchor with full files (a `data-…` release). `latest.json` points the region at its daily
+anchor (older clients follow it daily) and its `head` at the newest build; the patch graph (which
+patch turns which build into which) is in `graph/<region>/<epoch>/<day>.json`. `rust-maps update`
+picks the cheapest chain of patches from the installed build (Sweden: ~3 MB an hour, a day ~13 MB
+organic / ~50 MB during a bulk import, vs 431 MB) and applies it at once.
 
 Install and update with the `rust-maps` binary from a `bin-…` release:
 
@@ -81,8 +86,11 @@ newest map data.
   off), `bin-v<x.y.z>` for a version tag `v<x.y.z>`. Publishing it sends a `binaries-released`
   `repository_dispatch` to this repository. The tests run in the source repository's CI
   (`ci.yml`), not in the release workflow.
-- **Map data:** `build-maps.yml` here runs daily at 04:17 UTC, on a `binaries-released`
-  dispatch, and by hand. It downloads the newest published binaries (or a pinned / named
+- **Map data:** `build-maps.yml` here runs every hour (at :17 UTC), on a `binaries-released`
+  dispatch, and by hand. Regions built hourly roll their OSM data forward with the
+  openstreetmap.fr minute diffs (state kept in the `builder-state` release) and publish their
+  hourly patches into `patches-YYYY-MM-DD` releases; the first build of each UTC day is a daily
+  anchor going through the release flow below. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
   extracting, converts the OSM extracts (Geofabrik, fallback openstreetmap.fr) that changed, verifies and smoke-tests the
   results (a build of the current HXB epoch also ships patches from the previous releases, so

@@ -29,7 +29,7 @@
     "epoch_max_days": 28,
     "state_release": "builder-state",
     "hourly": false,
-    "levels": [24],
+    "levels": [6, 24],
     "epoch_edge": false,
     "keep_patch_days": 28,
     "resync_days": 7,

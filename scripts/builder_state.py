@@ -67,7 +67,7 @@ import patch_graph  # noqa: E402
 
 STATE_TAG = "builder-state"
 DEFAULTS = {"enabled": True, "bases": 2, "epoch_max_days": 28, "state_release": STATE_TAG,
-            "hourly": False, "levels": [24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 7}
+            "hourly": False, "levels": [6, 24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 7}
 
 
 def patch_cfg(cfg):
@@ -189,7 +189,8 @@ def restore_osm(a, pc, names, dest, rid):
             print("::warning::the saved OSM state does not match its metadata; ignoring it")
             info = None
     tar = names.get(f"{rid}.diffs.tar")
-    if info and tar:
+    if tar:
+        # (Also without a PBF: diffs seeded for a first build from an extract.)
         import tarfile
         d = os.path.join(dest, "diffs")
         os.makedirs(d, exist_ok=True)
@@ -200,7 +201,7 @@ def restore_osm(a, pc, names, dest, rid):
                        and not m.name.startswith("/") and ".." not in m.name and (m.name.endswith(".osc.gz") or m.name.endswith(".state.txt"))]
             t.extractall(d, members=members, filter="data")
         os.remove(tp)
-        print(f"restored {len(members)} diff / state files after sequence {info.get('sequence')}")
+        print(f"restored {len(members)} diff / state files" + (f" after sequence {info.get('sequence')}" if info else ""))
     return info
 
 
