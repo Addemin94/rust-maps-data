@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:16:47Z",
+   "epoch": "5cb4948eca096b09",
+   "epoch_started": "2026-12-11T18:16:47Z",
+   "files": {
+    "areas": {
+     "name": "romania.areas",
+     "sha256": "8803684028633f0f61c2f75fc35265d5db92f93a819083e6d77e8dad914de98b",
+     "size": 192978
+    },
+    "hxb": {
+     "name": "romania.1m.hxb",
+     "sha256": "2988c3809b848245a3e1c094e2a2a111d9645b0bc7ac69c34e815655b98db653",
+     "size": 91407817
+    },
+    "route": {
+     "name": "romania.route",
+     "sha256": "ce3b7a2283f32daa1dcb4b3227600e21f493fb77263a49ce80f0f04144f86424",
+     "size": 31596712
+    },
+    "search": {
+     "name": "romania.search",
+     "sha256": "4baa9b5ca996e5c0e5cf5e0ad65743be57e18a5d6aa0c4516abbb69ca50d8ae7",
+     "size": 34965088
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "romania",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "5cb4948eca096b09",
+ "region": "romania",
+ "schema": 1
+}
