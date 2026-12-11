@@ -41,7 +41,7 @@ def node_from_manifest(m, tag, full, asset_name=lambda n: n):
     """The graph node of a build from its manifest (build_region.py)."""
     files, patches = {}, {}
     for fe in m["files"]:
-        files[fe["kind"]] = {"name": fe["name"], "size": fe["size"], "sha256": fe["sha256"]}
+        files[fe["kind"]] = {"name": fe["name"], "size": fe["size"], "sha256": fe["sha256"]} | ({"parts": fe["parts"]} if fe.get("parts") else {})
         ps = [{"from": p.get("from"), "name": asset_name(p["name"]), "size": p["size"], "sha256": p["sha256"], "base_sha256": p["base_sha256"]}
               for p in fe.get("patches") or []]
         if ps:

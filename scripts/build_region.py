@@ -122,6 +122,16 @@ def _load_coverage():
 coverage = _load_coverage()
 
 
+def _load_split():
+    spec = importlib.util.spec_from_file_location("rm_split", os.path.join(os.path.dirname(os.path.abspath(__file__)), "split.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+split = _load_split()
+
+
 def make_coverage(src, rid, out_dir):
     """Writes <rid>.coverage.geojson from the source's extract polygon; returns the manifest's
     `coverage` object, or None when the source has no polygon URL. Raises on failure."""
@@ -398,8 +408,9 @@ def norm_url(u):
     """A replication URL for comparing streams: no scheme, no `/./`, no trailing slash."""
     if not u:
         return None
-    u = u.split("://", 1)[-1].replace("/./", "/")
-    return u.rstrip("/")
+    u = u.split("://", 1)[-1].replace("/./", "/").rstrip("/")
+    # Geofabrik: <path>-updates redirects to <path>/updates.
+    return u[: -len("-updates")] + "/updates" if u.endswith("-updates") else u
 
 
 def tol_name(t):
@@ -561,6 +572,17 @@ def main():
 
     hdr = pbf_header(pbf)
     log(f"PBF header: {hdr}")
+    # Disk: the conversion's scratch arrays take ~4x the PBF, the outputs ~0.5x, the patch bases
+    # and their self-checks more; fail clearly instead of filling the disk.
+    need = int(os.path.getsize(pbf) * float(os.environ.get("RUST_MAPS_DISK_FACTOR") or 5))
+    os.makedirs(args.out, exist_ok=True)
+    for d, n in ((args.work, need), (args.out, int(os.path.getsize(pbf) * 1.5))):
+        free = shutil.disk_usage(d).free
+        if free < n:
+            need = n
+            sys.exit(f"not enough disk space for {rid}: {free / 1e9:.1f} GB free in {d}, the conversion of a "
+                     f"{os.path.getsize(pbf) / 1e9:.2f} GB PBF needs about {need / 1e9:.1f} GB")
+    log(f"disk: {shutil.disk_usage(args.work).free / 1e9:.1f} GB free in {args.work} (need ~{need / 1e9:.1f} GB)")
     if hdr["replication_sequence"] is not None:
         seq, ts, seq_src = hdr["replication_sequence"], hdr["replication_timestamp"], "pbf header"
     elif state_before is not None:
@@ -665,19 +687,23 @@ def main():
                       if len(l.split()) >= 2 and l.split()[0] == "epoch" and len(l.split()[1]) == 16), None)
 
     # 4. Smoke route (HXB + route only, as the server uses them)
-    tr = region["test_route"]
-    ll = lambda p: f"{p[0]},{p[1]}"
-    out = run.run("smoke", [bins["route_build"], "bench", hxb, route, ll(tr["from"]), ll(tr["to"]), tr.get("profile", "car"), "1", "mld"], capture=True)
-    line = next((l for l in out.splitlines() if l.lstrip().startswith("mld") and " km " in l), None)
-    if line is None:
-        sys.exit("smoke test: no route returned")
-    parts = line.split(":", 1)[1].split()
-    smoke = {"from": tr["from"], "to": tr["to"], "profile": tr.get("profile", "car"), "algo": "mld",
-             "distance_km": float(parts[0]), "duration_min": float(parts[2]), "output": line.strip()}
-    crow = haversine_km(tr["from"], tr["to"])
-    if not smoke["distance_km"] >= 0.95 * crow or not smoke["distance_km"] > 0:
-        sys.exit(f"smoke test: implausible route, {smoke['distance_km']} km for {crow:.1f} km straight-line ({line.strip()})")
-    log(f"smoke route OK: {smoke['distance_km']} km, {smoke['duration_min']} min")
+    tr = region.get("test_route")
+    smoke = None
+    if not tr:
+        log("no test_route configured: no smoke route")
+    else:
+        ll = lambda p: f"{p[0]},{p[1]}"
+        out = run.run("smoke", [bins["route_build"], "bench", hxb, route, ll(tr["from"]), ll(tr["to"]), tr.get("profile", "car"), "1", "mld"], capture=True)
+        line = next((l for l in out.splitlines() if l.lstrip().startswith("mld") and " km " in l), None)
+        if line is None:
+            sys.exit("smoke test: no route returned")
+        parts = line.split(":", 1)[1].split()
+        smoke = {"from": tr["from"], "to": tr["to"], "profile": tr.get("profile", "car"), "algo": "mld",
+                 "distance_km": float(parts[0]), "duration_min": float(parts[2]), "output": line.strip()}
+        crow = haversine_km(tr["from"], tr["to"])
+        if not smoke["distance_km"] >= 0.95 * crow or not smoke["distance_km"] > 0:
+            sys.exit(f"smoke test: implausible route, {smoke['distance_km']} km for {crow:.1f} km straight-line ({line.strip()})")
+        log(f"smoke route OK: {smoke['distance_km']} km, {smoke['duration_min']} min")
 
     # 5. Admin areas: the header has the version the binaries report and at least one area.
     areas_magic, areas_version = file_magic(areas)
@@ -753,6 +779,11 @@ def main():
                                      | ({"from": from_build[(kind, pe["base_sha256"])]} if from_build.get((kind, pe["base_sha256"])) else {}))
             if fe["patches"]:
                 log(f"patches for {name}: " + ", ".join(f"{pe['name']} {pe['size'] / 1e6:.1f} MB" for pe in fe["patches"]))
+        # Over GitHub's per-asset limit: published as parts (scripts/split.py).
+        parts = split.split(p) if (args.mode != "hourly") else None
+        if parts:
+            fe["parts"] = parts
+            log(f"{name}: {fe['size'] / 1e9:.2f} GB, published as {len(parts)} parts")
         files.append(fe)
     hxb_magic, hxb_version = file_magic(hxb)
     route_magic, route_version = file_magic(route)
@@ -833,7 +864,8 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
-        for fe in files + [pe for fe in files for pe in fe.get("patches") or []] + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
+        for fe in [x for fe in files for x in split.assets(fe)] + [pe for fe in files for pe in fe.get("patches") or []] \
+                + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
             f.write(f"{fe['sha256']}  {fe['name']}\n")
     log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
         + (f", {cov['name']} {cov['size']} bytes" if cov else "")
@@ -843,7 +875,7 @@ def main():
             f.write(f"### {rid}: built\n\nOSM data {ts} (sequence {seq}, {seq_src}) from {src['name'] if src else 'a local file'}"
                     + (f" ({size / 1e6:.0f} MB in {dl['secs']} s, {size / 1e6 / max(dl['secs'], 0.001):.1f} MB/s)" if dl else "")
                     + (f"; failed sources: {', '.join(x['source'] for x in failures)}" if failures else "")
-                    + f"; smoke route {smoke['distance_km']} km\n\n")
+                    + (f"; smoke route {smoke['distance_km']} km" if smoke else "") + "\n\n")
             f.write("| file | MB | sha256 |\n|---|---|---|\n")
             for fe in files + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
                 f.write(f"| {fe['name']} | {fe['size'] / 1e6:.1f} | `{fe['sha256'][:16]}…` |\n")

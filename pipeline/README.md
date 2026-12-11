@@ -1,12 +1,26 @@
 # Map data pipeline
 
-`.github/workflows/build-maps.yml` runs every hour at :17 UTC, when new binaries are released,
-and by hand. It turns OSM data into the on-device files and publishes them in releases of this
-repository (`Addemin94/rust-maps-data`). Regions built hourly (`patches.hourly`, a source with
-minute `replication`: openstreetmap.fr) keep their OSM data current with the openstreetmap.fr
-minute diffs: a **daily anchor** (the first build of each UTC day) publishes full files and patches
-as a `data-…` release, every other hour publishes **patches only** into the day's
-`patches-YYYY-MM-DD` release (see [Hourly builds and the patch graph](#hourly-builds-and-the-patch-graph)).
+`.github/workflows/build-maps.yml` runs **every 6 hours** (00:17, 06:17, 12:17, 18:17 UTC), when
+new binaries are released, and by hand. It turns OSM data into the on-device files and publishes
+them in releases of this repository (`Addemin94/rust-maps-data`). Every region keeps its OSM data
+current with replication diffs (`patches.hourly`; see
+[Hourly builds and the patch graph](#hourly-builds-and-the-patch-graph), which despite the name
+now runs on the 6-hour schedule): a **daily anchor** (the first build of each UTC day) publishes
+full files and patches as a `data-…` release, any later build of the day **patches only** into
+the day's `patches-YYYY-MM-DD` release.
+
+**Regions** (48, every country Geofabrik lists under `europe/`, without its groupings `alps`,
+`dach`, `britain-and-ireland`, `great-britain` and the Portuguese `azores`; Russia is not under
+`europe/`; Turkey and Georgia are): `albania`, `andorra`, `austria`, `belarus`, `belgium`, `bosnia-herzegovina`, `bulgaria`, `croatia`, `cyprus`, `czech-republic`, `denmark`, `estonia`, `faroe-islands`, `finland`, `france`, `georgia`, `germany`, `greece`, `guernsey-jersey`, `hungary`, `iceland`, `ireland-and-northern-ireland`, `isle-of-man`, `italy`, `kosovo`, `latvia`, `liechtenstein`, `lithuania`, `luxembourg`, `macedonia`, `malta`, `moldova`, `monaco`, `montenegro`, `netherlands`, `norway`, `poland`, `portugal`, `romania`, `serbia`, `slovakia`, `slovenia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. Each is built on its own (no cut set). `ireland-and-northern-ireland` is the whole island (Geofabrik has no Ireland-only extract); it overlaps `united-kingdom` in Northern Ireland, and `--data-dir` servers route each request to one region.
+
+**Diffs and how gentle:** openstreetmap.fr offers per-region replication only by the minute (no
+hourly or daily stream), which for ~45 regions would be ~65,000 requests a day. So every region
+uses the **Geofabrik extract and Geofabrik's daily diffs** (`<path>/updates`: one small request
+per region a day; the 6-hour runs that find no new diff end after the check), except **Sweden**,
+which keeps the openstreetmap.fr extract and minute diffs (1,440 requests a day) and so gets a
+new build every 6 hours. Another region can do the same by listing `openstreetmap.fr` first in
+its `sources` (its osm.fr path is in `osmfr` where osm.fr has the country). An extract is
+downloaded only for a region's first build and then every `patches.resync_days` (28).
 Other regions are rebuilt from fresh extracts (from [Geofabrik](https://download.geofabrik.de/),
 or [openstreetmap.fr](https://download.openstreetmap.fr/extracts/) as a fallback; see
 [Download sources](#download-sources)) when their data is newer. A `data-…` release holds:
@@ -256,7 +270,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.files.<kind>` | `kind` ∈ `hxb`, `route`, `areas`, `search`; each `{name, url, size (bytes), sha256 (hex)}`. The four files belong together (the route, areas and search files are tied to their HXB by fingerprint); always install a region's files from one entry. |
 | `.files.<kind>.patches` | newer entries: patches that turn an earlier release's file into this one, so `rust-maps update` downloads only what changed; each `{name, url, size, sha256, base_sha256 (the file it was built against)[, epoch (16 hex, hxb only)]}`. `hxb` (always present, `[]` when none): HXB v5 block patches, which also apply to other releases of the same epoch. `route`, `areas`, `search` (only when there are patches): patches of exactly the base file: `route` a structured route patch (`RMRTPAT1`; the builder carries the overlay partition over), `search` a structured search patch (`.search` v2, `HXSPATCH`), `areas` a zstd delta (any kind falls back to a zstd delta when a structured patch does not fit). Built by `rust-maps builder` from the newest `patches.bases` releases of the current epoch (see "Patches" below). Clients without a matching base download the whole file. |
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
-| `.head` | optional (regions built hourly): the region's newest build, which may be newer than the release above (the daily anchor). `build` (id `YYYYMMDDTHHMMZ`, its data time), `release` (the release holding its patches: `patches-YYYY-MM-DD`, or the anchor's `data-…`), `full` (whether that release holds its full files), `level` (0 hourly, 1 a 6-hour anchor, 2 a daily anchor), `timestamp`, `sequenceNumber` (of the minute `stream`), `built`, `stream` (the minute replication URL), `epoch`, `epoch_started`, `files.<kind>` (`name`, `size`, `sha256`, and `patches`: `[{name, size, sha256, base_sha256}]` into this build) and `graph` (`path` of the graph day files next to latest.json, `days` with builds in this epoch). Clients that know `head` install it ([patch graph](#hourly-builds-and-the-patch-graph)); older clients ignore it and follow the daily anchor. |
+| `.head` | optional (regions built hourly): the region's newest build, which may be newer than the release above (the daily anchor). `build` (id `YYYYMMDDTHHMMZ`, its data time), `release` (the release holding its patches: `patches-YYYY-MM-DD`, or the anchor's `data-…`), `full` (whether that release holds its full files), `level` (0 a build between anchors; the top level, 1 with `levels` `[24]`, a daily anchor), `timestamp`, `sequenceNumber` (of the replication `stream`), `built`, `stream` (the replication URL), `epoch`, `epoch_started`, `files.<kind>` (`name`, `size`, `sha256`, and `patches`: `[{name, size, sha256, base_sha256}]` into this build) and `graph` (`path` of the graph day files next to latest.json, `days` with builds in this epoch). Clients that know `head` install it ([patch graph](#hourly-builds-and-the-patch-graph)); older clients ignore it and follow the daily anchor. |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
 | `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
 | `.coverage` | optional (newer entries; absent when the release has no coverage file): the region's [coverage polygon](#coverage-polygon) `<id>.coverage.geojson`: `name`, `url`, `size`, `sha256`, `bbox` (`[min_lon, min_lat, max_lon, max_lat]`) and the `source` whose extract polygon it is. Not one of `files` (those stay the four data kinds) |
@@ -301,8 +315,11 @@ An epoch is retrained (a full download for clients) after `epoch_max_days` or a 
 
 ## Hourly builds and the patch graph
 
-With `patches.hourly` on, a region whose source has a minute `replication` directory is built
-every hour (rust-maps `docs/patchable-hxb.md`, "Hourly builds", has the measurements):
+With `patches.hourly` on, a region whose first source with a `replication` directory has newer
+diffs is built on every scheduled run (every 6 hours; the mode name `hourly` is historical; rust-maps
+`docs/patchable-hxb.md`, "Hourly builds", has the measurements). `patches.levels` is `[24]`: with a
+6-hour cadence a 6-hour level adds nothing, so every build gets patches from the previous build and
+the last daily anchor:
 
 - **check** reads the minute replication `state.txt`. Newer data than `head.sequenceNumber` (same
   stream; else by timestamp): mode `anchor` when its UTC day differs from the daily anchor's
@@ -342,7 +359,23 @@ every hour (rust-maps `docs/patchable-hxb.md`, "Hourly builds", has the measurem
   that still belongs to the current epoch keeps its patches and manifest for `keep_patch_days`
   (only its full files go; its graph node gets `full: false`).
 - **Concurrency**: runs never overlap (one `build-maps` group); a run that finds nothing new ends
-  after the check (~1 minute).
+  after the check (~1 minute); at most 12 regions build at once (`max-parallel`).
+- **Files over 2 GiB** (GitHub's per-asset limit; e.g. the Germany and France PBFs, ~4.5 GB):
+  any asset over 1.9 GB is uploaded as `<name>.part000`, `.part001`, ... (`scripts/split.py`);
+  its entry (manifest, latest.json `files.<kind>`, graph node, builder-state metadata) lists
+  `parts: [{name, size, sha256}]` next to the whole file's `size` and `sha256`. The pipeline
+  reassembles and checks them; `rust-maps fetch` / `update` download the parts and concatenate
+  them (a data file has not needed it yet: Germany's `.hxb` is ~1.2 GB).
+- **OSM state saves**: a daily anchor saves the rolled-forward PBF only when there is none, after
+  a new extract, or when the saved one is older than `patches.pbf_save_days` (7); in between, each
+  build rolls the saved PBF forward with all diffs since (kept in `<id>.diffs.tar`).
+- **Runner disk**: the build job deletes the runner's preinstalled toolchains (~20–30 GB), works
+  on the larger of `/` and `/mnt`, and `build_region.py` fails with a clear message when the free
+  space is below ~5× the region's PBF.
+- **Asset counts** (GitHub: 1,000 per release): a daily `data-…` release holds per region its 4
+  files, coverage, `.sha256`, manifest and its patches (4 per base; Geofabrik-daily regions have
+  one base, the previous anchor): ~11–15 assets, ~550 for 48 regions; a `patches-YYYY-MM-DD`
+  release spills over into `-2`, `-3`, ... past 900.
 
 ## Cut sets and border graphs
 
@@ -591,8 +624,8 @@ release assets are limited to 2 GiB per file.
   Geofabrik stalls, nothing is rebuilt. Hourly regions depend on the openstreetmap.fr minute
   diffs; while those are unreachable, no hourly build runs (a daily anchor falls back to an
   extract).
-- `latest.json` is rewritten (one commit, plus one for the graph day file) by every hourly build:
-  ~48 small commits a day per hourly region.
+- `latest.json` is rewritten (one commit, plus one for the graph day file) by every build between
+  anchors: up to 6 small commits a day per region with fresher-than-daily diffs (Sweden).
 - `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a
   just-published file a little late (harmless with daily runs; `update_latest.py` itself reads
   through the API).

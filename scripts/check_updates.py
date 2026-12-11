@@ -119,7 +119,10 @@ def choose_source(rsrcs, last_used, down, warnings, rid):
 
 
 def norm_url(u):
-    return u.split("://", 1)[-1].replace("/./", "/").rstrip("/") if u else None
+    if not u:
+        return None
+    u = u.split("://", 1)[-1].replace("/./", "/").rstrip("/")
+    return u[: -len("-updates")] + "/updates" if u.endswith("-updates") else u  # Geofabrik redirects
 
 
 def day(ts):

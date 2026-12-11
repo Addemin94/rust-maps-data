@@ -135,6 +135,9 @@ def file_entry(fe, dl):
     sha256, base_sha256[, epoch]}. hxb always has the list ([] when none); the sidecars only
     when the build made patches."""
     e = {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
+    if fe.get("parts"):  # over GitHub's asset limit: download the parts and concatenate them
+        e["parts"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"]} for p in fe["parts"]]
+        del e["url"]
     if fe["kind"] == "hxb" or fe.get("patches"):
         e["patches"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"],
                          "base_sha256": p["base_sha256"], **({"epoch": p["epoch"]} if p.get("epoch") else {})}

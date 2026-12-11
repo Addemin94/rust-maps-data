@@ -39,14 +39,19 @@ by fingerprints; the coverage polygon describes the same extract): install them 
 is 431 MB in all). [`latest.json`](latest.json) always points at the newest files of every
 region; its schema is in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
 
-**Hourly builds and patches:** regions are kept current with the openstreetmap.fr minute diffs.
-Every hour a build publishes patches only (release `patches-YYYY-MM-DD`: HXB block patches,
+**Regions:** every country Geofabrik lists under `europe/` (48; the list is in
+[`pipeline/README.md`](pipeline/README.md)), each on its own.
+
+**Builds every 6 hours and patches:** regions are kept current with replication diffs (Geofabrik's
+daily diffs; Sweden: openstreetmap.fr minute diffs). The pipeline runs every 6 hours; a build
+between anchors publishes patches only (release `patches-YYYY-MM-DD`: HXB block patches,
 structured route and search patches, an `.areas` delta), and the first build of each UTC day is a
 daily anchor with full files (a `data-…` release). `latest.json` points the region at its daily
 anchor (older clients follow it daily) and its `head` at the newest build; the patch graph (which
 patch turns which build into which) is in `graph/<region>/<epoch>/<day>.json`. `rust-maps update`
-picks the cheapest chain of patches from the installed build (Sweden: ~3 MB an hour, a day ~13 MB
-organic / ~50 MB during a bulk import, vs 431 MB) and applies it at once.
+picks the cheapest chain of patches from the installed build (Sweden: a day ~13 MB organic /
+~50 MB during a bulk import, vs 431 MB) and applies it at once. Files over GitHub's 2 GiB asset
+limit are published as `<name>.partNNN` (`parts` in their entry); `rust-maps` joins them.
 
 Install and update with the `rust-maps` binary from a `bin-…` release:
 
@@ -86,11 +91,11 @@ newest map data.
   off), `bin-v<x.y.z>` for a version tag `v<x.y.z>`. Publishing it sends a `binaries-released`
   `repository_dispatch` to this repository. The tests run in the source repository's CI
   (`ci.yml`), not in the release workflow.
-- **Map data:** `build-maps.yml` here runs every hour (at :17 UTC), on a `binaries-released`
-  dispatch, and by hand. Regions built hourly roll their OSM data forward with the
-  openstreetmap.fr minute diffs (state kept in the `builder-state` release) and publish their
-  hourly patches into `patches-YYYY-MM-DD` releases; the first build of each UTC day is a daily
-  anchor going through the release flow below. It downloads the newest published binaries (or a pinned / named
+- **Map data:** `build-maps.yml` here runs every 6 hours (00:17, 06:17, 12:17, 18:17 UTC), on a
+  `binaries-released` dispatch, and by hand. Regions roll their OSM data forward with replication
+  diffs (state kept in the `builder-state` release); builds between anchors publish patches into
+  `patches-YYYY-MM-DD` releases; the first build of each UTC day is a daily anchor going through
+  the release flow below. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
   extracting, converts the OSM extracts (Geofabrik, fallback openstreetmap.fr) that changed, verifies and smoke-tests the
   results (a build of the current HXB epoch also ships patches from the previous releases, so

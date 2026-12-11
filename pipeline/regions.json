@@ -10,7 +10,8 @@
       "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
       "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
       "state": "https://download.geofabrik.de/{path}-updates/state.txt",
-      "poly": "https://download.geofabrik.de/{path}.poly"
+      "poly": "https://download.geofabrik.de/{path}.poly",
+      "replication": "https://download.geofabrik.de/{path}/updates"
     },
     {
       "name": "openstreetmap.fr",
@@ -22,46 +23,542 @@
       "replication": "https://download.openstreetmap.fr/replication/{path}/minute"
     }
   ],
-  "keep_releases_per_region": 4,
+  "keep_releases_per_region": 2,
   "patches": {
     "enabled": true,
     "bases": 2,
     "epoch_max_days": 28,
     "state_release": "builder-state",
     "hourly": true,
-    "levels": [6, 24],
+    "levels": [
+      24
+    ],
     "epoch_edge": false,
     "keep_patch_days": 28,
-    "resync_days": 7,
-    "note": "rust-maps builder: each build is encoded against the newest release's HXB epoch and ships patches from the newest `bases` releases of that epoch (hxb block patches, structured route and search patches, a zstd delta of the areas); a fresh epoch (full download for clients) after epoch_max_days or a pipeline_version change. Identity state between runs: assets of the release `state_release` (\"\" = none: stateless, the hxb patch ~36 % larger)."
+    "resync_days": 28,
+    "note": "rust-maps builder: every build of an epoch is encoded against the previous build's epoch and ships patches from the previous build and the last daily anchor (levels [24]: the first build of each UTC day is a daily anchor with full files); a fresh epoch after epoch_max_days or a pipeline_version change. hourly: regions whose first source with `replication` has newer diffs are built every run (6 h cron) from the OSM state in `state_release` (PBF saved every pbf_save_days, the diffs since); an extract only for the first build or every resync_days.",
+    "pbf_save_days": 7
   },
   "keep_binary_releases": 5,
   "cut_sets": {
     "nordics": {
       "enabled": false,
       "cuts": "pipeline/cuts/nordics.cuts.json",
-      "regions": ["norway", "sweden"],
+      "regions": [
+        "norway",
+        "sweden"
+      ],
       "note": "admin_level=2 relations 52822 (SE) and 2978650 (NO) clipped to the Geofabrik extract polygons; enable together with a norway region"
     }
   },
   "regions": [
     {
-      "id": "sweden",
-      "geofabrik": "europe/sweden",
-      "osmfr": "europe/sweden",
+      "id": "albania",
+      "geofabrik": "europe/albania",
+      "sources": [
+        "geofabrik"
+      ],
       "enabled": true,
-      "tolerance": 1,
-      "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" },
-      "test_search": { "q": "Drottninggatan Stockholm", "expect_kind": "street", "expect_city": "Stockholm" }
+      "tolerance": 1
+    },
+    {
+      "id": "andorra",
+      "geofabrik": "europe/andorra",
+      "osmfr": "europe/andorra",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "austria",
+      "geofabrik": "europe/austria",
+      "osmfr": "europe/austria",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "belarus",
+      "geofabrik": "europe/belarus",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "belgium",
+      "geofabrik": "europe/belgium",
+      "osmfr": "europe/belgium",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "bosnia-herzegovina",
+      "geofabrik": "europe/bosnia-herzegovina",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "bulgaria",
+      "geofabrik": "europe/bulgaria",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "croatia",
+      "geofabrik": "europe/croatia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "cyprus",
+      "geofabrik": "europe/cyprus",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "czech-republic",
+      "geofabrik": "europe/czech-republic",
+      "osmfr": "europe/czech_republic",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "denmark",
+      "geofabrik": "europe/denmark",
+      "osmfr": "europe/denmark",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "estonia",
+      "geofabrik": "europe/estonia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "faroe-islands",
+      "geofabrik": "europe/faroe-islands",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "finland",
+      "geofabrik": "europe/finland",
+      "osmfr": "europe/finland",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "france",
+      "geofabrik": "europe/france",
+      "osmfr": "europe/france",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "georgia",
+      "geofabrik": "europe/georgia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "germany",
+      "geofabrik": "europe/germany",
+      "osmfr": "europe/germany",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "greece",
+      "geofabrik": "europe/greece",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "guernsey-jersey",
+      "geofabrik": "europe/guernsey-jersey",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "hungary",
+      "geofabrik": "europe/hungary",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "iceland",
+      "geofabrik": "europe/iceland",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "ireland-and-northern-ireland",
+      "geofabrik": "europe/ireland-and-northern-ireland",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "isle-of-man",
+      "geofabrik": "europe/isle-of-man",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "italy",
+      "geofabrik": "europe/italy",
+      "osmfr": "europe/italy",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "kosovo",
+      "geofabrik": "europe/kosovo",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "latvia",
+      "geofabrik": "europe/latvia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "liechtenstein",
+      "geofabrik": "europe/liechtenstein",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "lithuania",
+      "geofabrik": "europe/lithuania",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
     },
     {
       "id": "luxembourg",
       "geofabrik": "europe/luxembourg",
       "osmfr": "europe/luxembourg",
-      "enabled": false,
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
       "tolerance": 1,
-      "test_route": { "from": [49.6116, 6.1319], "to": [49.847, 6.098], "profile": "car" },
-      "test_search": { "q": "Boulevard Royal Luxembourg", "expect_kind": "street", "expect_city": "Luxembourg" }
+      "test_route": {
+        "from": [
+          49.6116,
+          6.1319
+        ],
+        "to": [
+          49.847,
+          6.098
+        ],
+        "profile": "car"
+      },
+      "test_search": {
+        "q": "Boulevard Royal Luxembourg",
+        "expect_kind": "street",
+        "expect_city": "Luxembourg"
+      }
+    },
+    {
+      "id": "macedonia",
+      "geofabrik": "europe/macedonia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "malta",
+      "geofabrik": "europe/malta",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "moldova",
+      "geofabrik": "europe/moldova",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "monaco",
+      "geofabrik": "europe/monaco",
+      "osmfr": "europe/monaco",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "montenegro",
+      "geofabrik": "europe/montenegro",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "netherlands",
+      "geofabrik": "europe/netherlands",
+      "osmfr": "europe/netherlands",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "norway",
+      "geofabrik": "europe/norway",
+      "osmfr": "europe/norway",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "poland",
+      "geofabrik": "europe/poland",
+      "osmfr": "europe/poland",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "portugal",
+      "geofabrik": "europe/portugal",
+      "osmfr": "europe/portugal",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "romania",
+      "geofabrik": "europe/romania",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "serbia",
+      "geofabrik": "europe/serbia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "slovakia",
+      "geofabrik": "europe/slovakia",
+      "osmfr": "europe/slovakia",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "slovenia",
+      "geofabrik": "europe/slovenia",
+      "sources": [
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "spain",
+      "geofabrik": "europe/spain",
+      "osmfr": "europe/spain",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "sweden",
+      "geofabrik": "europe/sweden",
+      "osmfr": "europe/sweden",
+      "sources": [
+        "openstreetmap.fr",
+        "geofabrik"
+      ],
+      "enabled": true,
+      "tolerance": 1,
+      "test_route": {
+        "from": [
+          57.7089,
+          11.9746
+        ],
+        "to": [
+          59.3326,
+          18.0649
+        ],
+        "profile": "car"
+      },
+      "test_search": {
+        "q": "Drottninggatan Stockholm",
+        "expect_kind": "street",
+        "expect_city": "Stockholm"
+      }
+    },
+    {
+      "id": "switzerland",
+      "geofabrik": "europe/switzerland",
+      "osmfr": "europe/switzerland",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "turkey",
+      "geofabrik": "europe/turkey",
+      "osmfr": "europe/turkey",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "ukraine",
+      "geofabrik": "europe/ukraine",
+      "osmfr": "europe/ukraine",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "united-kingdom",
+      "geofabrik": "europe/united-kingdom",
+      "osmfr": "europe/united_kingdom",
+      "sources": [
+        "geofabrik",
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
     }
   ]
 }

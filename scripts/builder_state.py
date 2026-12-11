@@ -64,10 +64,11 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402  (gh / API helpers)
 import patch_graph  # noqa: E402
+import split  # noqa: E402  (files over GitHub's asset limit)
 
 STATE_TAG = "builder-state"
 DEFAULTS = {"enabled": True, "bases": 2, "epoch_max_days": 28, "state_release": STATE_TAG,
-            "hourly": False, "levels": [6, 24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 7}
+            "hourly": False, "levels": [24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 28, "pbf_save_days": 7}
 
 
 def patch_cfg(cfg):
@@ -158,44 +159,53 @@ def restore_idents(a, pc, state, rid, hxb_sha):
     names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
     meta = names.get(f"{rid}.idents.json")
     ident = next((x for n, x in names.items() if n.startswith(f"{rid}.") and n.endswith(".idents")), None)
-    if not (meta and ident):
+    info = json.loads(publish.download_asset(a.repo, meta["id"])) if meta else None
+    if not info or not (ident or info.get("parts")):
         print("::notice::no identity state saved; building without it (larger hxb patch once)")
         return False, names
-    info = json.loads(publish.download_asset(a.repo, meta["id"]))
     if info.get("hxb_sha256") != hxb_sha:
         print(f"::warning::identity state belongs to another build ({info.get('hxb_sha256', '')[:12]}); building without it (larger hxb patch once)")
         return False, names
-    gh_download(a.repo, pc["state_release"], [ident["name"]], state)
-    os.replace(os.path.join(state, ident["name"]), os.path.join(state, f"{rid}.idents"))
-    if os.path.getsize(os.path.join(state, f"{rid}.idents")) != info.get("size"):
-        os.remove(os.path.join(state, f"{rid}.idents"))
-        print("::warning::identity state has the wrong size; building without it")
+    fe = {"name": info.get("name") or ident["name"], "size": info.get("size"), "sha256": info.get("sha256"), "parts": info.get("parts")}
+    try:
+        if fe["sha256"]:
+            p = get_state_file(a.repo, pc["state_release"], fe, state)
+        else:  # older metadata without sha256
+            gh_download(a.repo, pc["state_release"], [fe["name"]], state)
+            p = os.path.join(state, fe["name"])
+            if os.path.getsize(p) != fe["size"]:
+                raise RuntimeError("wrong size")
+    except Exception as e:
+        print(f"::warning::identity state unusable ({e}); building without it")
         return False, names
+    os.replace(p, os.path.join(state, f"{rid}.idents"))
     return True, names
 
 
 def restore_osm(a, pc, names, dest, rid):
     """The OSM state: the rolled-forward PBF and the minute diffs after it. Returns the PBF's
     info ({sequence, timestamp, base_url, sha256, size, extract_*}) or None."""
-    meta, pbf = names.get(f"{rid}.osm.pbf.json"), names.get(f"{rid}.osm.pbf")
+    meta = names.get(f"{rid}.osm.pbf.json")
     info = None
-    if meta and pbf:
+    if meta:
         info = json.loads(publish.download_asset(a.repo, meta["id"]))
-        state = os.path.join(dest, "state")
-        gh_download(a.repo, pc["state_release"], [pbf["name"]], state)
-        p = os.path.join(state, pbf["name"])
-        if os.path.getsize(p) != info.get("size") or sha256_file(p) != info.get("sha256"):
-            os.remove(p)
-            print("::warning::the saved OSM state does not match its metadata; ignoring it")
+        try:
+            get_state_file(a.repo, pc["state_release"], {"name": f"{rid}.osm.pbf", "size": info.get("size"), "sha256": info.get("sha256"),
+                                                         "parts": info.get("parts")}, os.path.join(dest, "state"))
+        except Exception as e:
+            print(f"::warning::the saved OSM state is unusable ({e}); ignoring it")
             info = None
-    tar = names.get(f"{rid}.diffs.tar")
-    if tar:
+    dmeta, tar = names.get(f"{rid}.diffs.json"), names.get(f"{rid}.diffs.tar")
+    if dmeta or tar:
         # (Also without a PBF: diffs seeded for a first build from an extract.)
         import tarfile
         d = os.path.join(dest, "diffs")
         os.makedirs(d, exist_ok=True)
-        gh_download(a.repo, pc["state_release"], [tar["name"]], dest)
-        tp = os.path.join(dest, tar["name"])
+        if dmeta:
+            tp = get_state_file(a.repo, pc["state_release"], json.loads(publish.download_asset(a.repo, dmeta["id"])), dest)
+        else:
+            gh_download(a.repo, pc["state_release"], [tar["name"]], dest)
+            tp = os.path.join(dest, tar["name"])
         with tarfile.open(tp) as t:
             members = [m for m in t.getmembers() if m.isfile() and all(c.isdigit() or c in "/." or c.isalpha() for c in m.name)
                        and not m.name.startswith("/") and ".." not in m.name and (m.name.endswith(".osc.gz") or m.name.endswith(".state.txt"))]
@@ -223,9 +233,7 @@ def rebuild(a, builds, bid, dest, cache):
         sf = by[start]["files"][kind]
         sp = os.path.join(dest, "full", by[start]["release"], sf["name"])
         if sp not in cache:
-            gh_download(a.repo, by[start]["release"], [sf["name"]], os.path.dirname(sp))
-            if sha256_file(sp) != sf["sha256"]:
-                raise RuntimeError(f"{by[start]['release']}/{sf['name']}: sha256 differs from the graph")
+            get_release_file(a.repo, by[start]["release"], sf, os.path.dirname(sp))
             cache.add(sp)
         if not steps:
             shutil.copyfile(sp, out)
@@ -294,6 +302,36 @@ def fetch_graph(a, pc, entry, rid):
     return out
 
 
+def put_state_file(repo, tag, rel, path):
+    """Uploads `path` to the state release (as parts when over GitHub's asset limit), replacing
+    the previous file of that name and its parts. Returns its entry {name, size, sha256[, parts]}."""
+    name = os.path.basename(path)
+    for x in publish.list_assets(repo, rel["id"]):
+        if x["name"] == name or x["name"].startswith(name + ".part"):
+            publish.delete_asset(repo, x)
+    fe = {"name": name, "size": os.path.getsize(path), "sha256": sha256_file(path)}
+    parts = split.split(path)
+    if parts:
+        fe["parts"] = parts
+    for x in split.assets(fe):
+        publish.gh(["release", "upload", tag, os.path.join(os.path.dirname(path), x["name"]), "--repo", repo, "--clobber"])
+    for x in parts or []:
+        os.remove(os.path.join(os.path.dirname(path), x["name"]))
+    return fe
+
+
+def get_state_file(repo, tag, fe, d):
+    """Downloads a state file (its parts, joined) into d; checks size and sha256."""
+    os.makedirs(d, exist_ok=True)
+    gh_download(repo, tag, [x["name"] for x in split.assets(fe)], d)
+    return split.join(d, fe)
+
+
+def get_release_file(repo, tag, fe, d):
+    """A release's file (a manifest / graph entry, maybe in parts) into d, checked."""
+    return get_state_file(repo, tag, fe, d)
+
+
 def cmd_fetch(a):
     with open(a.config) as f:
         cfg = json.load(f)
@@ -321,12 +359,8 @@ def cmd_fetch(a):
         out["why"] = why
         for r, m in bases:
             d = os.path.join(a.dest, "prev", r["tag_name"])
-            names = [fe["name"] for fe in m["files"]]
-            gh_download(a.repo, r["tag_name"], names, d)
             for fe in m["files"]:
-                p = os.path.join(d, fe["name"])
-                if os.path.getsize(p) != fe["size"] or sha256_file(p) != fe["sha256"]:
-                    raise RuntimeError(f"{r['tag_name']}/{fe['name']}: size / sha256 differ from its manifest")
+                get_release_file(a.repo, r["tag_name"], fe, d)
             hxb = next(fe["name"] for fe in m["files"] if fe["kind"] == "hxb")
             out["bases"].append({"tag": r["tag_name"], "hxb": os.path.join(d, hxb), "hxb_sha256": next(fe["sha256"] for fe in m["files"] if fe["kind"] == "hxb"),
                                  "build": m.get("build") or (patch_graph.build_id(m["timestamp"]) if m.get("timestamp") else None),
@@ -398,8 +432,6 @@ def cmd_save(a):
     hxb_sha = next(fe["sha256"] for fe in m["files"] if fe["kind"] == "hxb")
     info = {"hxb_sha256": hxb_sha, "size": os.path.getsize(p), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")}
     meta = os.path.join(a.state, f"{rid}.idents.json")
-    with open(meta, "w") as f:
-        json.dump(info, f)
     print(f"{'[dry-run] would save' if a.dry_run else 'saving'} {os.path.basename(p)} ({publish.human_mb(info['size'])}) "
           f"for hxb {info['hxb_sha256'][:12]} to release {tag}")
     if a.dry_run:
@@ -418,7 +450,9 @@ def cmd_save(a):
     for x in publish.list_assets(a.repo, rel["id"]):
         if x["name"] == f"{rid}.idents.json":
             publish.delete_asset(a.repo, x)
-    publish.gh(["release", "upload", tag, p, "--repo", a.repo, "--clobber"])
+    info |= put_state_file(a.repo, tag, rel, p)
+    with open(meta, "w") as f:
+        json.dump(info, f)
     publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
     print("saved")
     save_osm(a, rel, tag, rid)
@@ -434,26 +468,38 @@ def save_osm(a, rel, tag, rid):
     if os.path.isfile(a.manifest):
         with open(a.manifest) as f:
             m = json.load(f)
-    if m.get("mode") == "anchor":
-        a.pbf = True  # a daily anchor saves the rolled-forward PBF
     if m.get("source_extract") and not a.extract:
         a.extract = m["source_extract"]
     assets = {x["name"]: x for x in publish.list_assets(a.repo, rel["id"])}
     old = None
-    if f"{rid}.osm.pbf.json" in assets and not a.pbf:
+    if f"{rid}.osm.pbf.json" in assets:
         old = json.loads(publish.download_asset(a.repo, assets[f"{rid}.osm.pbf.json"]["id"]))
+    # A daily anchor saves the rolled-forward PBF when there is none, after a new extract, or
+    # when the saved one is older than pbf_save_days (until then the next builds roll the saved
+    # PBF forward with the diffs since: one big upload a week instead of one a day).
+    with open(a.config) as f:
+        pc = patch_cfg(json.load(f))
+    age = None
+    try:
+        age = (now_utc() - publish.parse_time(old.get("saved"))).days if old else None
+    except Exception:
+        pass
+    if m.get("mode") == "anchor" and (old is None or m.get("source_extract") or age is None or age >= pc["pbf_save_days"]):
+        a.pbf = True
     hdr = pbf_header(pbf)
     if a.pbf or old is None:
         info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
                 "sha256": sha256_file(pbf), "size": os.path.getsize(pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
                 **{k: v for k, v in (a.extract or {}).items()}}
+        os.makedirs(a.state, exist_ok=True)
         meta = os.path.join(a.state, f"{rid}.osm.pbf.json")
-        with open(meta, "w") as f:
-            json.dump(info, f)
         print(f"saving the OSM state {os.path.basename(pbf)} ({publish.human_mb(info['size'])}, sequence {info['sequence']})")
         if f"{rid}.osm.pbf.json" in assets:
             publish.delete_asset(a.repo, assets[f"{rid}.osm.pbf.json"])
-        publish.gh(["release", "upload", tag, pbf, "--repo", a.repo, "--clobber"])
+        fe = put_state_file(a.repo, tag, rel, pbf)
+        info["parts"] = fe.get("parts")
+        with open(meta, "w") as f:
+            json.dump(info, f)
         publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
         base_seq = info["sequence"]
     else:
@@ -474,7 +520,14 @@ def save_osm(a, rel, tag, rid):
                         t.add(os.path.join(root, fn), arcname=os.path.normpath(os.path.join(rel_dir, fn)))
                         n += 1
         print(f"saving {n} diff / state files after sequence {base_seq} ({publish.human_mb(os.path.getsize(tp))})")
-        publish.gh(["release", "upload", tag, tp, "--repo", a.repo, "--clobber"])
+        for x in publish.list_assets(a.repo, rel["id"]):
+            if x["name"] == f"{rid}.diffs.json":
+                publish.delete_asset(a.repo, x)
+        fe = put_state_file(a.repo, tag, rel, tp)
+        dm = os.path.join(a.state, f"{rid}.diffs.json")
+        with open(dm, "w") as f:
+            json.dump(fe | {"after": base_seq}, f)
+        publish.gh(["release", "upload", tag, dm, "--repo", a.repo, "--clobber"])
 
 
 def pbf_header(pbf):

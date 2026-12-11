@@ -207,7 +207,7 @@ def region_asset_re(rid):
     """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .coverage.geojson
     .cuts.json (cut set regions) .sha256 .manifest.json, and patches from earlier releases
     (<id>.<tol>.from-<sha12>.patch, <id>.route.from-<sha12>.patch, ...)."""
-    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|cuts\.json|sha256|manifest\.json"
+    return re.compile(rf"^{re.escape(rid)}\.(?:(?:[0-9a-z]+\.hxb|route|areas|search)(?:\.part[0-9]{{3}})?|coverage\.geojson|cuts\.json|sha256|manifest\.json"
                       rf"|(?:[0-9a-z]+|route|areas|search)\.from-[0-9a-f]{{12}}\.patch)$")
 
 
@@ -215,7 +215,9 @@ def region_set(m):
     """The files a region's .sha256 lists: the manifest's four data files, plus its coverage
     polygon when the manifest has `coverage` (newer builds; it is not in `files`, so older
     clients reading `files` as data kinds are unaffected). [{name, size, sha256}]."""
-    out = [{"name": fe["name"], "size": fe["size"], "sha256": fe["sha256"]} for fe in m["files"]]
+    # A file over GitHub's asset limit is published as its parts (scripts/split.py).
+    out = [{"name": x["name"], "size": x["size"], "sha256": x["sha256"]} for fe in m["files"]
+           for x in (fe.get("parts") or [fe])]
     # Patches from earlier releases (files[].patches; rust-maps patch build / builder).
     out += [{"name": p["name"], "size": p["size"], "sha256": p["sha256"]} for fe in m["files"] for p in fe.get("patches") or []]
     c = m.get("coverage")
@@ -337,24 +339,28 @@ def cmd_upload(a):
         if not rel.get("draft"):
             sys.exit(f"release {a.tag} is not a draft any more (published by an earlier attempt?); refusing to upload into it")
         try:
+            # One `gh release upload` for all files, then one listing to verify them; only the
+            # files that did not arrive intact are retried (few API calls: with ~50 regions per
+            # run the GITHUB_TOKEN's hourly request budget matters).
             t0 = time.time()
-            for name, size, digest in plan:
-                for attempt in range(1, len(RETRY_SLEEP) + 2):
-                    t = time.time()
-                    p = gh(["release", "upload", a.tag, os.path.join(a.dir, name), "--repo", a.repo, "--clobber"], check=False)
-                    got = next((x for x in list_assets(a.repo, rel["id"]) if x["name"] == name), None)
-                    why = asset_ok(got, size, digest) if p.returncode == 0 else f"gh exit {p.returncode}: {p.stderr.strip()[-300:]}"
-                    if why is None:
-                        secs = time.time() - t
-                        print(f"  uploaded {name} ({human_mb(size)} in {secs:.0f} s, {size / 1e6 / max(secs, 0.1):.0f} MB/s)", flush=True)
-                        break
-                    if attempt > len(RETRY_SLEEP):
-                        raise RuntimeError(f"upload of {name} failed after {attempt} attempts: {why}")
-                    print(f"  attempt {attempt} for {name} failed ({why}); retrying in {RETRY_SLEEP[attempt - 1]} s", flush=True)
-                    time.sleep(RETRY_SLEEP[attempt - 1])
+            todo = list(plan)
+            for attempt in range(1, len(RETRY_SLEEP) + 2):
+                p = gh(["release", "upload", a.tag, *[os.path.join(a.dir, n) for n, _, _ in todo], "--repo", a.repo, "--clobber"], check=False)
+                have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
+                bad = [(n, s_, d, w) for n, s_, d in todo if (w := asset_ok(have.get(n), s_, d))]
+                if not bad:
+                    break
+                why = "; ".join(f"{n}: {w}" for n, _, _, w in bad) + (f" (gh exit {p.returncode}: {p.stderr.strip()[-300:]})" if p.returncode else "")
+                if attempt > len(RETRY_SLEEP):
+                    raise RuntimeError(f"upload failed after {attempt} attempts: {why}")
+                print(f"  attempt {attempt}: {why}; retrying in {RETRY_SLEEP[attempt - 1]} s", flush=True)
+                time.sleep(RETRY_SLEEP[attempt - 1])
+                todo = [(n, s_, d) for n, s_, d, _ in bad]
+            secs = time.time() - t0
+            print(f"  uploaded {len(plan)} files ({human_mb(total)} in {secs:.0f} s, {total / 1e6 / max(secs, 0.1):.0f} MB/s)", flush=True)
             # Final check of the whole set (a clobbering retry must not have removed anything).
             have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
-            bad = [f"{n}: {w}" for n, s, d in plan if (w := asset_ok(have.get(n), s, d))]
+            bad = [f"{n}: {w}" for n, s_, d in plan if (w := asset_ok(have.get(n), s_, d))]
             if bad:
                 raise RuntimeError("after upload: " + "; ".join(bad))
         except Exception as e:
@@ -760,7 +766,7 @@ def thin_release(a, r, rids, epochs):
         m = json.loads(download_asset(a.repo, ma["id"]))
         if m.get("hxb_epoch") != epochs.get(rid) or not m.get("build"):
             continue
-        names = {fe["name"] for fe in m["files"]}
+        names = {x["name"] for fe in m["files"] for x in (fe.get("parts") or [fe])}
         for x in assets:
             if x["name"] in names:
                 n += 1
