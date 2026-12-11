@@ -11,28 +11,37 @@ This repository holds three things:
 |---|---|
 | **Map data** (ODbL) | releases `data-YYYY-MM-DD-r<run>`, one set of files per region |
 | **`latest.json`** | on `main`: the newest release of every region; read by `rust-maps fetch` / `update` |
-| **Prebuilt binaries** | releases `bin-<version>` (`rust-maps`, `server`, `route_build` for x86_64 and aarch64 Linux) |
+| **Prebuilt binaries** | releases `bin-<version>-<shortsha>` (manual run) or `bin-v<x.y.z>` (version tag): `rust-maps`, `server`, `route_build` for x86_64 and aarch64 Linux |
 | **The map pipeline** | `.github/workflows/build-maps.yml`, `scripts/`, `pipeline/regions.json`; documented in [`pipeline/README.md`](pipeline/README.md) |
 
 The rust-maps source code is in a private repository; only the binaries are published here.
 
 ## Map data
 
-Each `data-…` release contains, per region:
+Each `data-…` release contains, per region (sizes: Sweden, release `data-2026-12-11-r48759051129`):
 
-| File | What |
-|---|---|
-| `<region>.1m.hxb` | All OSM data for the region (nodes, ways, relations, tags, ids), positions within 1 m |
-| `<region>.route` | Routing graph (car / bike / foot, turn restrictions, MLD overlay, ferries), references the `.hxb` |
-| `<region>.areas` | Admin and postal boundaries for reverse geocoding |
-| `<region>.search` | Search index for forward geocoding and type-ahead |
-| `<region>.coverage.geojson` | The area the region covers: the extract polygon of the source used (GeoJSON, never smaller than the extract; newer releases) |
-| `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, coverage, smoke tests) and checksums |
-| `manifest.json`, `SHA256SUMS` | All regions of the release |
+| File | What | Sweden |
+|---|---|---|
+| `<region>.1m.hxb` | All OSM data for the region (nodes, ways, relations, tags, ids), positions within 1 m; HXB v5 (patchable: cells, epochs, block hashes) | 301.2 MB |
+| `<region>.route` | Routing graph v8 (car / bike / foot, turn restrictions, MLD overlay, ferries), references the `.hxb` | 74.1 MB |
+| `<region>.areas` | Admin and postal boundaries for reverse geocoding | 0.1 MB |
+| `<region>.search` | Search index for forward geocoding and type-ahead | 55.9 MB |
+| `<region>.coverage.geojson` | The area the region covers: the extract polygon of the source used (GeoJSON, never smaller than the extract) | 3.3 KB |
+| `<region>.cuts.json` | Only for a region of an enabled cut set (cross-border routing): the cut set file it was built with | |
+| `<region>.manifest.json`, `<region>.sha256` | Build details (OSM data timestamp, sequence, binaries, sizes, HXB epoch, coverage, smoke tests) and checksums | |
+| `manifest.json`, `SHA256SUMS` | All regions of the release | |
+| `<set>.borders`, `<set>.borders.json` | Only when a cut set is enabled: the border graph that joins the set's regions for cross-border routing, and its report (matched / unmatched border chains) | |
 
-The four files of a region belong together (tied by fingerprints): install them as a set.
-[`latest.json`](latest.json) always points at the newest files of every region; its schema is
-in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
+A region's files belong together (the `.route`, `.areas` and `.search` are tied to their `.hxb`
+by fingerprints; the coverage polygon describes the same extract): install them as a set, as
+`rust-maps fetch` does (it installs the four data files and `<region>.coverage.geojson`; Sweden
+is 431 MB in all). [`latest.json`](latest.json) always points at the newest files of every
+region; its schema is in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
+
+**HXB v5 block patches:** `latest.json` lists, per region, `files.hxb.patches`: patches that turn
+an earlier release's `.hxb` of the same epoch into the new one, so `rust-maps update` downloads
+only the changed blocks instead of the whole file. None are published yet (the list is empty);
+`update` then downloads the full `.hxb`.
 
 Install and update with the `rust-maps` binary from a `bin-…` release:
 
@@ -40,8 +49,11 @@ Install and update with the `rust-maps` binary from a `bin-…` release:
 rust-maps fetch --list
 rust-maps fetch sweden --dir /srv/rust-maps            # download, verify (sha256) and install
 rust-maps update --dir /srv/rust-maps                   # fetch only what changed
-server --hxb /srv/rust-maps/sweden/sweden.hxb --route /srv/rust-maps/sweden/sweden.route --port 8090
+server --data-dir /srv/rust-maps --port 8090
 ```
+
+`server --data-dir` serves every region installed in the directory, reloads a region when
+`update` installs a new release, and routes across borders where a border graph is installed.
 
 ## Binaries
 
@@ -63,10 +75,12 @@ newest map data.
 
 ## How releases are made
 
-- **Binaries:** the source repository's workflow `release-binaries.yml` builds and tests them on
-  GitHub-hosted runners and creates the `bin-…` release here, first as a draft; a manual run
-  with `draft` off, or a version tag `v<x.y.z>`, publishes it and sends a `binaries-released`
-  `repository_dispatch` to this repository.
+- **Binaries:** the source repository's workflow `release-binaries.yml` builds them on
+  GitHub-hosted runners, smoke-runs `rust-maps version` (under qemu for aarch64) and creates the
+  `bin-…` release here: `bin-<version>-<shortsha>` for a manual run (a draft unless `draft` is
+  off), `bin-v<x.y.z>` for a version tag `v<x.y.z>`. Publishing it sends a `binaries-released`
+  `repository_dispatch` to this repository. The tests run in the source repository's CI
+  (`ci.yml`), not in the release workflow.
 - **Map data:** `build-maps.yml` here runs every Monday at 04:17 UTC, on a `binaries-released`
   dispatch, and by hand. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before

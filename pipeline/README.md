@@ -221,15 +221,15 @@ needed, redirects to the CDN), then check `size` and `sha256`.
       "built": "2026-12-14T04:58:40Z",
       "formats": { "hxb": 5, "route": 8, "route_mode": "a (exact .osmc-array weights, HXB references)", "areas": 3, "search": 1, "overlay": 2 },
       "files": {
-        "hxb":    { "name": "sweden.1m.hxb", "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.1m.hxb", "size": 291034112, "sha256": "64 hex", "patches": [] },
-        "route":  { "name": "sweden.route",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.route",  "size": 72901234,  "sha256": "64 hex" },
-        "areas":  { "name": "sweden.areas",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.areas",  "size": 101234,    "sha256": "64 hex" },
-        "search": { "name": "sweden.search", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.search", "size": 56012345,  "sha256": "64 hex" }
+        "hxb":    { "name": "sweden.1m.hxb", "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.1m.hxb", "size": 301183600, "sha256": "64 hex", "patches": [] },
+        "route":  { "name": "sweden.route",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.route",  "size": 74064152,  "sha256": "64 hex" },
+        "areas":  { "name": "sweden.areas",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.areas",  "size": 111730,    "sha256": "64 hex" },
+        "search": { "name": "sweden.search", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.search", "size": 55919237,  "sha256": "64 hex" }
       },
       "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.manifest.json",
       "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" },
       "source": { "name": "geofabrik", "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" },
-      "coverage": { "name": "sweden.coverage.geojson", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.coverage.geojson", "size": 3226, "sha256": "64 hex", "bbox": [10.54138, 55.02652, 24.22472, 69.06643], "source": "geofabrik" }
+      "coverage": { "name": "sweden.coverage.geojson", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.coverage.geojson", "size": 3285, "sha256": "64 hex", "bbox": [10.54138, 55.02652, 24.22472, 69.06643], "source": "geofabrik" }
     }
   }
 }
