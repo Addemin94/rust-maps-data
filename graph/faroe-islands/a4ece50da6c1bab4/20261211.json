@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T17:57:24Z",
+   "epoch": "a4ece50da6c1bab4",
+   "epoch_started": "2026-12-11T17:57:24Z",
+   "files": {
+    "areas": {
+     "name": "faroe-islands.areas",
+     "sha256": "2c95513daf00ad489ff7dc4870d567a165a3885166dd9e989d5e25e6f0c0f50e",
+     "size": 16289
+    },
+    "hxb": {
+     "name": "faroe-islands.1m.hxb",
+     "sha256": "45983493357cc85d7fadce5107930d0d4821fb08de811be1b7c92a9b89a45e9d",
+     "size": 2009941
+    },
+    "route": {
+     "name": "faroe-islands.route",
+     "sha256": "d547251238cbf7d34e5fa32b4b2bfc16c2534c484694ded28b0147ec8afe7067",
+     "size": 525056
+    },
+    "search": {
+     "name": "faroe-islands.search",
+     "sha256": "94d60e81b754248dba620546956d37d75e4e86441c0a8c97d09b0bf0dba64a3b",
+     "size": 774320
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "faroe-islands",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "a4ece50da6c1bab4",
+ "region": "faroe-islands",
+ "schema": 1
+}
