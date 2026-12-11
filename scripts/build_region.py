@@ -840,11 +840,6 @@ def main():
                                      | ({"from": from_build[(kind, pe["base_sha256"])]} if from_build.get((kind, pe["base_sha256"])) else {}))
             if fe["patches"]:
                 log(f"patches for {name}: " + ", ".join(f"{pe['name']} {pe['size'] / 1e6:.1f} MB" for pe in fe["patches"]))
-        # Over GitHub's per-asset limit: published as parts (scripts/split.py).
-        parts = split.split(p) if (args.mode != "hourly") else None
-        if parts:
-            fe["parts"] = parts
-            log(f"{name}: {fe['size'] / 1e9:.2f} GB, published as {len(parts)} parts")
         files.append(fe)
     # Nothing changed in the region (planet diffs clipped to nothing here): nothing to publish.
     head_b = next((b for b in bases.get("bases") or [] if b.get("build") == bases.get("head")), None)
@@ -857,6 +852,16 @@ def main():
         sys.exit(f"unexpected file magic: {hxb_magic!r} / {route_magic!r}")
     if hxb_version != fmts.get("hxb") or route_version != fmts.get("route"):
         sys.exit(f"file versions hxb {hxb_version} / route {route_version} differ from what the binaries report ({fmts})")
+    # The full files (not hourly builds: patches only) are published as one bundle,
+    # <id>.tar.zst (scripts/split.py), with the coverage polygon; no raw full files.
+    bundle = None
+    if args.mode != "hourly":
+        t_b = time.time()
+        bundle = split.bundle(args.out, rid, [fe["name"] for fe in files] + ([cov["name"]] if cov else []))
+        run.durations["bundle"] = round(time.time() - t_b, 1)
+        raw = sum(m["size"] for m in bundle["members"])
+        log(f"{bundle['name']}: {bundle['size'] / 1e6:.1f} MB ({100 * bundle['size'] / max(raw, 1):.0f} % of {raw / 1e6:.1f} MB) in {run.durations['bundle']} s"
+            + (f", published as {len(bundle['parts'])} parts" if bundle.get("parts") else ""))
     cut_entry = None
     if cut:
         name = f"{rid}.cuts.json"
@@ -920,6 +925,7 @@ def main():
         **({"builder": {"idents": bool(bases.get("idents")), "route_partition": built.get("route_partition"),
                         "secs": built.get("secs")}} if built else {}),
         "files": files,
+        **({"bundle": bundle} if bundle else {}),
         **({"coverage": cov} if cov else {}),
         **({"cut": cut_entry} if cut_entry else {}),
         "smoke_test": smoke,
@@ -934,7 +940,7 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
-        for fe in [x for fe in files for x in split.assets(fe)] + [pe for fe in files for pe in fe.get("patches") or []] \
+        for fe in (split.assets(bundle) if bundle else []) + [pe for fe in files for pe in fe.get("patches") or []] \
                 + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
             f.write(f"{fe['sha256']}  {fe['name']}\n")
     log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)

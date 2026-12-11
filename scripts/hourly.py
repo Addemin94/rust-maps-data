@@ -51,6 +51,9 @@ def node_from_manifest(m, tag, full, asset_name=lambda n: n):
         "timestamp": m.get("timestamp"), "sequenceNumber": m.get("sequenceNumber"), "built": m.get("built"),
         "stream": m.get("stream"), "epoch": m.get("hxb_epoch"), "epoch_started": m.get("hxb_epoch_started"),
         "files": files, "patches": patches,
+        # A full build's files are in its bundle (newer builds; scripts/split.py).
+        **({"bundle": {k: m["bundle"][k] for k in ("name", "size", "sha256", "parts", "members") if k in m["bundle"]}}
+           if full and m.get("bundle") else {}),
     }
 
 
@@ -69,6 +72,7 @@ def head_of(node, old_head):
         "timestamp": node["timestamp"], "sequenceNumber": node["sequenceNumber"], "built": node["built"],
         "stream": node.get("stream"), "epoch": epoch, "epoch_started": node.get("epoch_started"),
         "files": files, "graph": {"path": patch_graph.graph_dir(node["region"], epoch), "days": sorted(days)},
+        **({"bundle": node["bundle"]} if node.get("bundle") else {}),
     }
 
 

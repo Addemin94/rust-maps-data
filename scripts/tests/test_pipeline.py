@@ -1272,6 +1272,52 @@ class HourlyPublish(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(d, "sweden.1m.hxb")))
 
 
+class Bundles(unittest.TestCase):
+    """Full files published as one <region>.tar.zst (scripts/split.py)."""
+
+    def test_bundle_round_trip_and_parts(self):
+        split = load("split")
+        with tmpdir() as d:
+            blobs = {"sweden.1m.hxb": os.urandom(3000), "sweden.route": b"route" * 4000, "sweden.coverage.geojson": b"{}"}
+            for n, b in blobs.items():
+                open(os.path.join(d, n), "wb").write(b)
+            with mock.patch.object(split, "SPLIT_BYTES", 1000), mock.patch.object(split, "BUNDLE_LEVEL", 3):
+                be = split.bundle(d, "sweden", list(blobs))
+            self.assertEqual(be["name"], "sweden.tar.zst")
+            self.assertEqual([m["name"] for m in be["members"]], list(blobs))
+            self.assertEqual([(m["size"], m["sha256"]) for m in be["members"]], [(len(b), sha(b)) for b in blobs.values()])
+            self.assertTrue(be["parts"] and sum(p["size"] for p in be["parts"]) == be["size"])
+            self.assertEqual([x["name"] for x in split.assets(be)], [p["name"] for p in be["parts"]])
+            self.assertLess(be["size"], sum(map(len, blobs.values())))
+            out = os.path.join(d, "out")
+            os.makedirs(out)
+            got = split.unbundle(os.path.join(d, "sweden.tar.zst"), be, out, ["sweden.route"])
+            self.assertEqual(list(got), ["sweden.route"])
+            self.assertEqual(open(got["sweden.route"], "rb").read(), blobs["sweden.route"])
+            bad = dict(be, members=[dict(m, sha256="0" * 64) for m in be["members"]])
+            with self.assertRaises(RuntimeError):
+                split.unbundle(os.path.join(d, "sweden.tar.zst"), bad, out, ["sweden.1m.hxb"])
+            with self.assertRaises(RuntimeError):
+                split.unbundle(os.path.join(d, "sweden.tar.zst"), be, out, ["sweden.search"])
+
+    def test_assets_latest_and_graph_with_a_bundle(self):
+        b = {"name": "sweden.tar.zst", "size": 5, "sha256": "b" * 64, "members": [{"name": "sweden.route", "size": 2, "sha256": "2" * 64}]}
+        p = {"name": "sweden.route.from-ba9876543210.patch", "size": 6, "sha256": "f" * 64, "base_sha256": "a" * 64}
+        m = {"region": "sweden", "build": "20261211T1700Z", "files": [{"kind": "route", "name": "sweden.route", "size": 2, "sha256": "2" * 64, "patches": [p]}],
+             "bundle": b}
+        self.assertEqual([x["name"] for x in publish.region_set(m)], ["sweden.tar.zst", p["name"]])
+        pat = publish.region_asset_re("sweden")
+        for n in ("sweden.tar.zst", "sweden.tar.zst.part000"):
+            self.assertTrue(pat.match(n), n)
+        e = update_latest.bundle_entry(b, "https://x/dl")
+        self.assertEqual((e["url"], e["members"]), ("https://x/dl/sweden.tar.zst", b["members"]))
+        fe = update_latest.file_entry(m["files"][0], "https://x/dl", True)
+        self.assertNotIn("url", fe)
+        hourly = load("hourly")
+        self.assertEqual(hourly.node_from_manifest(m, "data-x", True)["bundle"], b)
+        self.assertNotIn("bundle", hourly.node_from_manifest(m, "patches-x", False))
+
+
 def argparse_ns(**k):
     import argparse
     return argparse.Namespace(**k)

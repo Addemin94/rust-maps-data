@@ -107,9 +107,11 @@ def entries(d, repo, tag):
             "code_sha": m["code_sha"],
             "built": m["built"],
             "formats": m["formats"],
-            "files": {fe["kind"]: file_entry(fe, dl) for fe in m["files"]},
+            "files": {fe["kind"]: file_entry(fe, dl, bool(m.get("bundle"))) for fe in m["files"]},
             "manifest_url": f"{dl}/{m['region']}.manifest.json",
         }
+        if m.get("bundle"):  # the full files as one asset (newer builds; no raw full files then)
+            out[m["region"]]["bundle"] = bundle_entry(m["bundle"], dl)
         b = m.get("binaries")
         if b:  # optional (added with the prebuilt-binaries pipeline)
             out[m["region"]]["binaries"] = {"tag": b.get("tag"), "version": b.get("version"), "commit": b.get("commit")}
@@ -127,7 +129,18 @@ def entries(d, repo, tag):
     return out
 
 
-def file_entry(fe, dl):
+def bundle_entry(b, dl):
+    """`bundle`: {name, url, size, sha256[, parts], members: [{name, size, sha256}]} (the full
+    files in one `<region>.tar.zst`; scripts/split.py)."""
+    e = {"name": b["name"], "url": f"{dl}/{b['name']}", "size": b["size"], "sha256": b["sha256"]}
+    if b.get("parts"):
+        e["parts"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"]} for p in b["parts"]]
+        del e["url"]
+    e["members"] = [{"name": x["name"], "size": x["size"], "sha256": x["sha256"]} for x in b["members"]]
+    return e
+
+
+def file_entry(fe, dl, bundled=False):
     """`files.<kind>`: {name, url, size, sha256, patches}. `patches`: from earlier releases
     (`rust-maps builder`): for hxb HXB v5 block patches (any earlier release of the same epoch),
     for route / search structured patches and for areas zstd deltas (exactly the base file;
@@ -135,6 +148,8 @@ def file_entry(fe, dl):
     sha256, base_sha256[, epoch]}. hxb always has the list ([] when none); the sidecars only
     when the build made patches."""
     e = {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
+    if bundled:  # in the region's bundle: not an asset of its own
+        del e["url"]
     if fe.get("parts"):  # over GitHub's asset limit: download the parts and concatenate them
         e["parts"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"]} for p in fe["parts"]]
         del e["url"]

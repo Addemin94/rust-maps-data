@@ -67,6 +67,9 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import split  # noqa: E402  (bundles, files over GitHub's asset limit)
+
 ATTRIBUTION = "© OpenStreetMap contributors, ODbL 1.0"
 KINDS = ("hxb", "route", "areas", "search")
 COMBINED = ("manifest.json", "SHA256SUMS")
@@ -207,17 +210,17 @@ def region_asset_re(rid):
     """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .coverage.geojson
     .cuts.json (cut set regions) .sha256 .manifest.json, and patches from earlier releases
     (<id>.<tol>.from-<sha12>.patch, <id>.route.from-<sha12>.patch, ...)."""
-    return re.compile(rf"^{re.escape(rid)}\.(?:(?:[0-9a-z]+\.hxb|route|areas|search)(?:\.part[0-9]{{3}})?|coverage\.geojson|cuts\.json|sha256|manifest\.json"
+    return re.compile(rf"^{re.escape(rid)}\.(?:(?:[0-9a-z]+\.hxb|route|areas|search|tar\.zst)(?:\.part[0-9]{{3}})?|coverage\.geojson|cuts\.json|sha256|manifest\.json"
                       rf"|(?:[0-9a-z]+|route|areas|search)\.from-[0-9a-f]{{12}}\.patch)$")
 
 
 def region_set(m):
-    """The files a region's .sha256 lists: the manifest's four data files, plus its coverage
+    """The files a region's .sha256 lists: the manifest's bundle of its data files (older builds:
+    the four data files themselves), plus its coverage
     polygon when the manifest has `coverage` (newer builds; it is not in `files`, so older
     clients reading `files` as data kinds are unaffected). [{name, size, sha256}]."""
     # A file over GitHub's asset limit is published as its parts (scripts/split.py).
-    out = [{"name": x["name"], "size": x["size"], "sha256": x["sha256"]} for fe in m["files"]
-           for x in (fe.get("parts") or [fe])]
+    out = split.full_assets(m)
     # Patches from earlier releases (files[].patches; rust-maps patch build / builder).
     out += [{"name": p["name"], "size": p["size"], "sha256": p["sha256"]} for fe in m["files"] for p in fe.get("patches") or []]
     c = m.get("coverage")
@@ -371,9 +374,11 @@ def cmd_upload(a):
                 print(f"::warning::cleanup failed ({e2}); the publish job removes incomplete regions", flush=True)
             sys.exit(1)
         print(f"uploaded and verified {len(plan)} files ({human_mb(total)}) in {time.time() - t0:.0f} s")
-    for fe in region_set(m):
-        os.remove(os.path.join(a.dir, fe["name"]))
-    print(f"deleted the local data files ({', '.join(fe['name'] for fe in region_set(m))})")
+    gone = [fe["name"] for fe in region_set(m)] + [fe["name"] for fe in m["files"]]
+    for n in dict.fromkeys(gone):
+        if os.path.exists(os.path.join(a.dir, n)):
+            os.remove(os.path.join(a.dir, n))
+    print(f"deleted the local data files ({', '.join(dict.fromkeys(gone))})")
     step_summary(f"### {a.region}: {'would upload (dry run)' if a.dry_run else 'uploaded to'} `{a.tag}`\n\n| file | bytes |\n|---|---|\n"
                  + "".join(f"| {n} | {s} |\n" for n, s, _ in plan) + "\n")
 
@@ -469,6 +474,13 @@ def notes(tag, ms, repo_code):
             f"| {m['region']} | {m['timestamp']} | {source_name(m)} ({m['sequenceNumber']}) | {cell('hxb')} | {cell('route')} | {cell('areas')} "
             f"| {cell('search')} | {ccell} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
         )
+    bl = [m for m in ms if m.get("bundle")]
+    if bl:
+        lines += ["", "The full files of each region are one bundle, `<region>.tar.zst` (the data files and the coverage polygon "
+                  "in a tar, `zstd -19 --long=27`; members, sizes and sha256 in `<region>.manifest.json` `bundle`): "
+                  + "; ".join(f"{m['region']} {human_mb(m['bundle']['size'])} (of {human_mb(sum(x['size'] for x in m['bundle']['members']))})" for m in bl)
+                  + ". `rust-maps fetch` / `update` download and unpack it; **binaries from before the bundles cannot install this "
+                  "release** (update `rust-maps`)."]
     pl = [(m["region"], fe["kind"], p) for m in ms for fe in m["files"] for p in fe.get("patches") or []]
     if pl:
         lines += ["", "Patches from earlier releases (`rust-maps update` downloads these instead of the whole files): "
@@ -767,7 +779,7 @@ def thin_release(a, r, rids, epochs):
         m = json.loads(download_asset(a.repo, ma["id"]))
         if m.get("hxb_epoch") != epochs.get(rid) or not m.get("build"):
             continue
-        names = {x["name"] for fe in m["files"] for x in (fe.get("parts") or [fe])}
+        names = {x["name"] for x in split.full_assets(m)}
         for x in assets:
             if x["name"] in names:
                 n += 1

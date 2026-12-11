@@ -18,10 +18,15 @@ The rust-maps source code is in a private repository; only the binaries are publ
 
 ## Map data
 
-Each `data-…` release contains, per region (sizes: Sweden, release `data-2026-12-11-r48759051129`):
+Each `data-…` release contains, per region (sizes: Sweden, release `data-2026-12-11-r48759051129`).
+The four data files and the coverage polygon are published as **one bundle**, `<region>.tar.zst`
+(a tar of them, `zstd -19 --long=27`, the `.hxb` at level 3 in a frame of its own; Sweden 435 MB -> 382 MB: the `.hxb` is already
+entropy-coded, the others shrink to 55-65 %); the table describes its members, which are not
+assets of their own (releases before the bundles have them as separate files):
 
 | File | What | Sweden |
 |---|---|---|
+| `<region>.tar.zst` | The bundle: the four data files and the coverage polygon below (`bundle` in the manifest and `latest.json`: name, size, sha256, and each member's name, size, sha256) | 382 MB |
 | `<region>.1m.hxb` | All OSM data for the region (nodes, ways, relations, tags, ids), positions within 1 m; HXB v5 (patchable: cells, epochs, block hashes) | 301.2 MB |
 | `<region>.route` | Routing graph v8 (car / bike / foot, turn restrictions, MLD overlay, ferries), references the `.hxb` | 74.1 MB |
 | `<region>.areas` | Admin and postal boundaries for reverse geocoding | 0.1 MB |
@@ -54,6 +59,11 @@ patch turns which build into which) is in `graph/<region>/<epoch>/<day>.json`. `
 picks the cheapest chain of patches from the installed build (Sweden: a day ~13 MB organic /
 ~50 MB during a bulk import, vs 431 MB) and applies it at once. Files over GitHub's 2 GiB asset
 limit are published as `<name>.partNNN` (`parts` in their entry); `rust-maps` joins them.
+
+**Compatibility:** `rust-maps` binaries from before the bundles (`bin-…` releases older than the
+one that added `<region>.tar.zst`) cannot install a release that has a bundle (its raw full files
+are not published; the download fails with HTTP 404 and nothing is installed). Their patch updates
+of an installed set keep working. Update the binary (`rust-maps` from the newest `bin-…` release).
 
 Install and update with the `rust-maps` binary from a `bin-…` release:
 

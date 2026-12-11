@@ -241,7 +241,7 @@ def rebuild(a, builds, bid, dest, cache):
         sf = by[start]["files"][kind]
         sp = os.path.join(dest, "full", by[start]["release"], sf["name"])
         if sp not in cache:
-            get_release_file(a.repo, by[start]["release"], sf, os.path.dirname(sp))
+            get_release_file(a.repo, by[start]["release"], sf, os.path.dirname(sp), by[start].get("bundle"))
             cache.add(sp)
         if not steps:
             shutil.copyfile(sp, out)
@@ -335,9 +335,23 @@ def get_state_file(repo, tag, fe, d):
     return split.join(d, fe)
 
 
-def get_release_file(repo, tag, fe, d):
-    """A release's file (a manifest / graph entry, maybe in parts) into d, checked."""
+def get_release_file(repo, tag, fe, d, bundle=None):
+    """A release's file (a manifest / graph entry, maybe in parts) into d, checked. With
+    `bundle` (the release's `<id>.tar.zst` entry holding it; newer releases publish no raw full
+    files): unpacked from the bundle, which is downloaded once into d and kept there for the
+    other files (release_files_done removes it)."""
+    if bundle and any(m["name"] == fe["name"] and m["sha256"] == fe["sha256"] for m in bundle["members"]):
+        bp = os.path.join(d, bundle["name"])
+        if not os.path.isfile(bp):
+            get_state_file(repo, tag, {k: bundle[k] for k in ("name", "size", "sha256", "parts") if k in bundle}, d)
+        return split.unbundle(bp, bundle, d, [fe["name"]])[fe["name"]]
     return get_state_file(repo, tag, fe, d)
+
+
+def release_files_done(d, bundle):
+    """Removes a bundle get_release_file kept in d."""
+    if bundle and os.path.isfile(os.path.join(d, bundle["name"])):
+        os.remove(os.path.join(d, bundle["name"]))
 
 
 def cmd_fetch(a):
@@ -367,8 +381,14 @@ def cmd_fetch(a):
         out["why"] = why
         for r, m in bases:
             d = os.path.join(a.dest, "prev", r["tag_name"])
-            for fe in m["files"]:
-                get_release_file(a.repo, r["tag_name"], fe, d)
+            if m.get("bundle"):
+                os.makedirs(d, exist_ok=True)
+                get_state_file(a.repo, r["tag_name"], {k: m["bundle"][k] for k in ("name", "size", "sha256", "parts") if k in m["bundle"]}, d)
+                split.unbundle(os.path.join(d, m["bundle"]["name"]), m["bundle"], d, [fe["name"] for fe in m["files"]])
+                release_files_done(d, m["bundle"])
+            else:
+                for fe in m["files"]:
+                    get_release_file(a.repo, r["tag_name"], fe, d)
             hxb = next(fe["name"] for fe in m["files"] if fe["kind"] == "hxb")
             out["bases"].append({"tag": r["tag_name"], "hxb": os.path.join(d, hxb), "hxb_sha256": next(fe["sha256"] for fe in m["files"] if fe["kind"] == "hxb"),
                                  "build": m.get("build") or (patch_graph.build_id(m["timestamp"]) if m.get("timestamp") else None),
