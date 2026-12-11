@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:09:52Z",
+   "epoch": "a4c207f7eb7e0f46",
+   "epoch_started": "2026-12-11T18:09:52Z",
+   "files": {
+    "areas": {
+     "name": "monaco.areas",
+     "sha256": "98ccf5cf24d720487d53f976fe301df09551d730a08a77927313135ca98af7cf",
+     "size": 772
+    },
+    "hxb": {
+     "name": "monaco.1m.hxb",
+     "sha256": "307795aba923b5916c5e3be0666f6a3cb80452b52485a02f7d97d9dde54cbde4",
+     "size": 478377
+    },
+    "route": {
+     "name": "monaco.route",
+     "sha256": "a22f69f7d5401ed6c3e2cc240f78e1a148942481b6fe8cd6960f47f53f0fb89d",
+     "size": 90008
+    },
+    "search": {
+     "name": "monaco.search",
+     "sha256": "3bb1ff3e0a8767d9a71bdd7ff3923fd32026086d7bb970f8bff6d0d7e7a35ea9",
+     "size": 139930
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "monaco",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "a4c207f7eb7e0f46",
+ "region": "monaco",
+ "schema": 1
+}
