@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:07:09Z",
+   "epoch": "012a5cc7a8ea8820",
+   "epoch_started": "2026-12-11T18:07:09Z",
+   "files": {
+    "areas": {
+     "name": "latvia.areas",
+     "sha256": "0a8f7283892399539c1e28e946406f3520a2bd59dee94bfedf67de85ea30f446",
+     "size": 112079
+    },
+    "hxb": {
+     "name": "latvia.1m.hxb",
+     "sha256": "a53c8166519b13bedb94a80718c137f7ad2ac4c3f54cef19e799bbf27b5e5995",
+     "size": 38635922
+    },
+    "route": {
+     "name": "latvia.route",
+     "sha256": "9b9de83eaed8147c9e8afc98fc7df93d52a38e052f474e85f939bd0c015e78fc",
+     "size": 14939544
+    },
+    "search": {
+     "name": "latvia.search",
+     "sha256": "fa001c9db3ca58eaceb547af26d666b9fe466972944710c1d313b1494425cd5a",
+     "size": 12912696
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "latvia",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "012a5cc7a8ea8820",
+ "region": "latvia",
+ "schema": 1
+}
