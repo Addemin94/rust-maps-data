@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:04:51Z",
+   "epoch": "140297a0bba46a97",
+   "epoch_started": "2026-12-11T18:04:51Z",
+   "files": {
+    "areas": {
+     "name": "liechtenstein.areas",
+     "sha256": "8adaae5d15e06cce9c5bc04a1a9935552157660983753df3dc5b80bcd258cda3",
+     "size": 1403
+    },
+    "hxb": {
+     "name": "liechtenstein.1m.hxb",
+     "sha256": "9e1546f32d18b1b20854f4af76ea8b000b34c82edfade213321796b287f4d78e",
+     "size": 1140491
+    },
+    "route": {
+     "name": "liechtenstein.route",
+     "sha256": "c9ee6e9dc1af0dc6691892cc58c2797c0ad269b0c175e6dd1408323d00a94fe6",
+     "size": 340456
+    },
+    "search": {
+     "name": "liechtenstein.search",
+     "sha256": "a6ddb8f6cd74874eecc0290380c26c6af16611296a09f2229fe1e41810074bf4",
+     "size": 333323
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "liechtenstein",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "140297a0bba46a97",
+ "region": "liechtenstein",
+ "schema": 1
+}
