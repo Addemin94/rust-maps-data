@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:19:18Z",
+   "epoch": "9c1e64784e102f19",
+   "epoch_started": "2026-12-11T18:19:18Z",
+   "files": {
+    "areas": {
+     "name": "italy.areas",
+     "sha256": "af53523d8dc2ef89b5f08bcc25a96ccb24cf75c73d8ce421cb0ef66a35c98f29",
+     "size": 651071
+    },
+    "hxb": {
+     "name": "italy.1m.hxb",
+     "sha256": "1e3f1c59f8fd7ff282ccc6113eefa6a96c23d3ebae31934a07cacbd1ad59a8f9",
+     "size": 577064241
+    },
+    "route": {
+     "name": "italy.route",
+     "sha256": "9f75b7784f557c0386cde8fda10376c8f769eab1d9855c68a7b1a5b279a31cc0",
+     "size": 223441392
+    },
+    "search": {
+     "name": "italy.search",
+     "sha256": "6bd4c250c7d746fab467d8d0ec9681e0dbd7fa21b4f8e4ba20596a767c0ba4f5",
+     "size": 192735092
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "italy",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "9c1e64784e102f19",
+ "region": "italy",
+ "schema": 1
+}
