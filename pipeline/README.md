@@ -371,11 +371,11 @@ the last daily anchor:
   `parts: [{name, size, sha256}]` next to the whole file's `size` and `sha256`. The pipeline
   reassembles and checks them; `rust-maps fetch` / `update` download the parts and concatenate
   them (a data file has not needed it yet: Germany's `.hxb` is ~1.2 GB).
-- **OSM state saves**: with planet diffs (`pbf_save_days` 0) every build saves the rolled-forward
-  PBF (and its clip polygon), so the next build applies only the new diffs; the per-run uploads
-  are the sum of the regions' PBFs (~30 GB for Europe, GitHub to GitHub). With per-region diffs
-  (`pbf_save_days` > 0) a daily anchor saves it only every `pbf_save_days` and each build keeps the
-  diffs since in `<id>.diffs.tar`.
+- **OSM state saves**: with planet diffs each **daily anchor** saves the rolled-forward PBF (and its
+  clip polygon); the builds in between restore it and apply the diffs since the anchor again (≤ 24
+  hourly files from the run's cached download; clipping takes seconds), so the big uploads happen
+  once a day per region. With per-region diffs (no `patches.replication`) a daily anchor saves it
+  every `pbf_save_days` and each build keeps the diffs since in `<id>.diffs.tar`.
 - **Runner disk**: the build job deletes the runner's preinstalled toolchains (~20–30 GB), works
   on the larger of `/` and `/mnt`, and `build_region.py` fails with a clear message when the free
   space is below ~5× the region's PBF.
