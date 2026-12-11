@@ -15,6 +15,10 @@ of preference (default: DEFAULT below, Geofabrik then openstreetmap.fr). Each en
 when the key is missing, the default of a known source name (DEFAULT_POLY) is used, `null` means
 the source has none (no coverage file for builds from it).
 
+`replication` (optional): the source's minute replication directory for the region
+(`https://download.openstreetmap.fr/replication/{path}/minute`): hourly builds (patches.hourly)
+roll the OSM state forward with its diffs; the extract of the same source is the base.
+
 `{path}` is the region's value of `region_key` (e.g. "osmfr": "europe/sweden"), falling back
 to its `geofabrik` path. A region may restrict / reorder its sources with "sources": [names].
 
@@ -63,9 +67,9 @@ def config_sources(cfg):
         s = dict(s)
         if "poly" not in s:
             s["poly"] = default_poly(name, cfg.get("geofabrik_base", "https://download.geofabrik.de"))
-        for k in ("pbf", "state", "md5", "poly"):
+        for k in ("pbf", "state", "md5", "poly", "replication"):
             v = s.get(k)
-            if v is None and k in ("md5", "poly"):
+            if v is None and k in ("md5", "poly", "replication"):
                 continue
             if not isinstance(v, str) or not v.startswith("https://") or "{path}" not in v:
                 raise ValueError(f"source {name}: {k} must be an https:// URL template with {{path}}")
@@ -89,7 +93,7 @@ def region_sources(cfg, region):
             raise ValueError(f"region {region['id']}: bad {name} path {path!r}")
         fill = lambda t: t.replace("{path}", path) if t else None
         out.append({"name": name, "path": path, "pbf": fill(d["pbf"]), "md5": fill(d.get("md5")), "state": fill(d["state"]),
-                    "poly": fill(d.get("poly"))})
+                    "poly": fill(d.get("poly")), "replication": fill(d.get("replication"))})
     return out
 
 

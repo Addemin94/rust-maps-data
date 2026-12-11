@@ -22,6 +22,13 @@ A region is selected when
 pipeline_version changed. --regions limits the run to the named regions (disabled regions may
 be named explicitly).
 
+Hourly builds (pipeline/regions.json patches.hourly, a region source with `replication`): the
+region's minute replication state.txt is read too. A region with newer minute data than its
+published head (latest.json `head`; same stream: sequence, else timestamp) is built in `mode`
+"anchor" when the new data's UTC day differs from the daily anchor's (the legacy entry) or for
+any reason above (a full release), else "hourly" (patches only). The matrix entry then names the
+`replication` URL and the `sequence` / `timestamp` to build up to, with that source first.
+
 Only the sources' small state.txt files and latest.json are fetched. Writes `matrix` (JSON
 for strategy.matrix; each entry names the chosen `source` and the ordered `sources` the build may
 fall back to) and `any` (true/false) to $GITHUB_OUTPUT when set, and a summary table to
@@ -111,6 +118,79 @@ def choose_source(rsrcs, last_used, down, warnings, rid):
     return None, None, notes
 
 
+def norm_url(u):
+    return u.split("://", 1)[-1].replace("/./", "/").rstrip("/") if u else None
+
+
+def day(ts):
+    t = sources.parse_ts(ts)
+    return t.strftime("%Y%m%d") if t else None
+
+
+def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, include):
+    """Hourly builds: decides anchor / hourly / nothing for a region whose source has minute
+    replication. Returns False when the region is not built hourly (the daily logic applies)."""
+    pc = cfg.get("patches") or {}
+    if not pc.get("hourly") or not pc.get("enabled", True):
+        return False
+    only = "" if args.source in ("", "auto") else args.source
+    rep = next((s for s in rsrcs if s.get("replication") and (not only or s["name"] == only)), None)
+    if rep is None:
+        return False
+    rid = r["id"]
+    head = (pub or {}).get("head") or {}
+    try:
+        if args.at_sequence is not None:
+            n = f"{args.at_sequence:09d}"
+            st = parse_state(probe(f"{rep['replication']}/{n[:3]}/{n[3:6]}/{n[6:]}.state.txt").decode("utf-8", "replace"))
+        else:
+            st = parse_state(probe(rep["replication"] + "/state.txt").decode("utf-8", "replace"))
+    except Exception as e:  # no minute data: the daily logic (a fresh extract) applies
+        warnings.append(f"{rid}: minute replication of {rep['name']} unreachable ({e}); daily build logic")
+        return False
+    reasons = []
+    if not pub or pub.get("sequenceNumber") is None:
+        reasons.append("not published yet")
+    if pub and pub.get("pipeline_version") != pv:
+        reasons.append(f"pipeline_version {pub.get('pipeline_version')!r} -> {pv!r}")
+    if pub and pub.get("tolerance_m") is not None and float(pub["tolerance_m"]) != float(r["tolerance"]):
+        reasons.append(f"tolerance {pub['tolerance_m']} -> {r['tolerance']} m")
+    if force:
+        reasons.append("forced")
+    mode = None
+    if args.mode == "pipeline":
+        reasons = [x for x in reasons if x.startswith("pipeline_version")]
+        mode = "anchor" if reasons else None
+    elif reasons:
+        mode = "anchor"
+    else:
+        cur_seq, cur_ts = (head.get("sequenceNumber"), head.get("timestamp")) if head else (None, (pub or {}).get("timestamp"))
+        if head and cur_seq is not None and norm_url(head.get("stream")) == norm_url(rep["replication"]):
+            newer = st["sequenceNumber"] > int(cur_seq)
+        else:  # another stream (a daily build from an extract): by time
+            t_new, t_cur = sources.parse_ts(st["timestamp"]), sources.parse_ts(cur_ts)
+            newer = t_new is not None and (t_cur is None or t_new > t_cur)
+        if newer:
+            anchor_day = day((pub or {}).get("timestamp"))
+            if day(st["timestamp"]) != anchor_day:
+                reasons.append(f"new day ({anchor_day} -> {day(st['timestamp'])}): daily anchor")
+                mode = "anchor"
+            else:
+                reasons.append(f"new minute data ({cur_seq if head else cur_ts} -> {st['sequenceNumber']})")
+                mode = "hourly"
+    cell = f"{rep['name']} minute {st['sequenceNumber']} ({st['timestamp']})"
+    pub_cell = f"head {head.get('build')} seq {head.get('sequenceNumber')}" if head else (f"{sources.published_source(pub)} {pub.get('sequenceNumber')}" if pub else "-")
+    rows.append((rid, rep["name"], cell, pub_cell, ("; ".join(reasons) + f" [{mode}]") if mode else "up to date"))
+    if mode:
+        order = [rep["name"]] + [s["name"] for s in rsrcs if s["name"] != rep["name"] and s["name"] not in down]
+        include.append({
+            "id": rid, "geofabrik": r["geofabrik"], "tolerance": r["tolerance"], "source": rep["name"], "sources": order,
+            "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
+            "mode": mode, "replication": rep["replication"],
+        })
+    return True
+
+
 def load_latest(src):
     if src.startswith(("http://", "https://")):
         sep = "&" if "?" in src else "?"
@@ -139,6 +219,8 @@ def main():
                     help="pipeline: only regions whose pipeline_version changed (new binaries)")
     ap.add_argument("--binaries", default="", help="binary release tag (shown in the summary)")
     ap.add_argument("--source", default="", help="use only this source (empty or 'auto': choose automatically)")
+    ap.add_argument("--at-sequence", type=int, default=None,
+                    help="local dry runs: pretend the minute replication is at this sequence (its own state file is read)")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -175,6 +257,9 @@ def main():
                 warnings.append(f"{rid}: source {only_source} is not one of its sources; skipped")
                 rows.append((rid, "-", "-", pub_cell, f"skipped: no source {only_source}"))
                 continue
+        hourly = hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, include)
+        if hourly:
+            continue
         src, st, notes = choose_source(rsrcs, pub_src, down, warnings, rid)
         if src is None:
             unreachable.append(rid)
@@ -234,6 +319,9 @@ def main():
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"matrix={json.dumps(matrix, separators=(',', ':'))}\n")
             f.write(f"any={any_}\n")
+            anchors = [i for i in include if i.get("mode", "anchor") != "hourly"]
+            f.write(f"anchors={'true' if anchors else 'false'}\n")
+            f.write(f"anchor_matrix={json.dumps({'include': anchors}, separators=(',', ':'))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(f"### Map data check (pipeline_version `{pv}`, binaries `{args.binaries or '?'}`, mode {args.mode})\n\n")

@@ -707,14 +707,70 @@ def cmd_prune(a):
             continue
         delete.append(r)
     print(f"releases: {len(rels)}; kept (newest {a.keep} per region): {sorted(keep)}; referenced by latest.json: {sorted(t for t in pinned if t)}")
+    # Hourly builds: an anchor of a region's current epoch keeps its patches (edges of the patch
+    # graph) for patches.keep_patch_days; only its full files go ("thinned").
+    cfg = {}
+    if getattr(a, "config", None) and os.path.isfile(a.config):
+        with open(a.config) as f:
+            cfg = json.load(f)
+    pc = cfg.get("patches") or {}
+    keep_days = int(pc.get("keep_patch_days", 28))
+    cutoff = now_utc() - dt.timedelta(days=keep_days)
+    epochs = {rid: (e.get("head") or {}).get("epoch") for rid, e in lj.get("regions", {}).items() if e.get("head")}
+    thinned = 0
     for r in delete:
         t = r["tag_name"]
+        hourly_regions = [rid for rid in regions_of[t] if rid in epochs]
+        young = parse_time(r.get("published_at") or r["created_at"]) >= cutoff
+        if hourly_regions and young:
+            thinned += thin_release(a, r, hourly_regions, epochs)
+            continue
         if a.dry_run:
             print(f"[dry-run] would delete release {t} ({', '.join(sorted(regions_of[t]))}) and its tag")
         else:
             delete_release(a.repo, r, "pruned")
-    if not delete and not n_drafts:
+    # The days' patches releases beyond keep_patch_days.
+    n_patch = 0
+    for r in every:
+        m = re.match(r"^patches-(\d{4})-(\d{2})-(\d{2})(?:-\d+)?$", r["tag_name"])
+        if not m or r.get("draft"):
+            continue
+        day = dt.datetime(int(m[1]), int(m[2]), int(m[3]), tzinfo=dt.timezone.utc)
+        if day + dt.timedelta(days=1) < cutoff:
+            n_patch += 1
+            if a.dry_run:
+                print(f"[dry-run] would delete patches release {r['tag_name']}")
+            else:
+                delete_release(a.repo, r, f"patches older than {keep_days} days")
+    if not delete and not n_drafts and not n_patch:
         print("nothing to prune")
+
+
+def thin_release(a, r, rids, epochs):
+    """Deletes the full data files of `rids` from an anchor release whose patches the patch graph
+    still uses; marks the anchors' graph nodes `full: false`. Returns the files deleted."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import hourly
+    n = 0
+    assets = list_assets(a.repo, r["id"])
+    for rid in rids:
+        ma = next((x for x in assets if x["name"] == f"{rid}.manifest.json"), None)
+        if ma is None:
+            continue
+        m = json.loads(download_asset(a.repo, ma["id"]))
+        if m.get("hxb_epoch") != epochs.get(rid) or not m.get("build"):
+            continue
+        names = {fe["name"] for fe in m["files"]}
+        for x in assets:
+            if x["name"] in names:
+                n += 1
+                if a.dry_run:
+                    print(f"[dry-run] would delete {r['tag_name']}/{x['name']} (patches kept)")
+                else:
+                    delete_asset(a.repo, x)
+        if not a.dry_run:
+            hourly.mark_thin(a.repo, rid, m["hxb_epoch"], m["build"])
+    return n
 
 
 def main():

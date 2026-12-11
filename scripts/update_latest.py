@@ -24,7 +24,9 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "cut": {set, hash, name, size, sha256}}},
    "borders": {"<set>": {release, name, url, size, sha256, cut_hash, regions: {<id>: <route sha256>},
                          report: {name, size, sha256}, unmatched}}}
-  (binaries, source, coverage, cut, formats.overlay, borders: optional). borders comes from
+  (binaries, source, coverage, cut, formats.overlay, borders: optional). Regions built hourly
+  (manifest `mode`) also get `head` (scripts/hourly.py: the newest build, here the anchor itself,
+  with the graph's days) and their graph day file (graph/<id>/<epoch>/<day>.json) is written first. borders comes from
   DIR/<set>.borders.entry.json (scripts/borders.py) and is merged by set. sequenceNumber is specific to source.name.
   coverage (the extract polygon, <id>.coverage.geojson) is not in `files`, which always holds
   exactly the four data kinds.
@@ -41,6 +43,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hourly  # noqa: E402  (graph nodes and heads of daily anchors)
 
 PATH = "latest.json"
 
@@ -74,6 +79,17 @@ def get_latest(repo, branch):
         if e.code == 404:
             return {"schema": 1, "regions": {}}, None
         raise RuntimeError(f"read {PATH}: gh failed ({err}); public API HTTP {e.code}")
+
+
+def anchor_nodes(d, tag):
+    """Graph nodes of the daily anchors in DIST (manifests of hourly-built regions, `mode`)."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(d, "*.manifest.json"))):
+        with open(p) as f:
+            m = json.load(f)
+        if m.get("mode") and m.get("build"):
+            out[m["region"]] = hourly.node_from_manifest(m, tag, True)
+    return out
 
 
 def entries(d, repo, tag):
@@ -176,9 +192,17 @@ def main():
     new = entries(a.dir, a.repo, a.tag)
     if not new:
         sys.exit(f"no *.manifest.json in {a.dir}")
+    # Hourly-built regions: the anchor is also the newest node of the patch graph and the head.
+    nodes = anchor_nodes(a.dir, a.tag)
+    for rid, node in nodes.items():
+        hourly.put_graph(a.repo, rid, node, a.dry_run)
     for attempt in range(1, 6):
         cur, sha = get_latest(a.repo, a.branch)
         merged = merge(cur, new, border_entries(a.dir, a.repo))
+        for rid, node in nodes.items():
+            # The previous head's graph days carry over within the epoch.
+            old_head = (cur.get("regions", {}).get(rid) or {}).get("head")
+            merged["regions"][rid]["head"] = hourly.head_of(node, old_head)
         text = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
         kept = sorted(set(cur.get("regions", {})) - set(new))
         print(f"latest.json (blob {sha}): updating {sorted(new)}, keeping {kept}")

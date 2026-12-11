@@ -43,6 +43,19 @@ was actually built), with the source's state.txt (fetched before and after the d
 fallback for headers without them. Sequence numbers are source-specific (Geofabrik daily,
 openstreetmap.fr minutely); the manifest's `source.name` says which one.
 
+Hourly builds (--mode anchor|hourly, patches.hourly; rust-maps docs/patchable-hxb.md "Hourly
+builds"): the OSM data is the builder's state (builder_state.py fetch restores DIR/state/<id>.osm.pbf,
+rolled forward to the last daily anchor, and the minute diffs since): `rust-maps osc-fetch
+<--replication> --dir DIR/diffs --from <seq + 1> --to <--to-seq>` downloads only the diffs not
+there yet, and `rust-maps builder --state DIR/state --diffs DIR/diffs --base-url ... --from ...
+--to ...` rolls the PBF forward, converts against the head's epoch and builds the patches. An
+extract is downloaded only by a daily anchor: when there is no OSM state, or the state's last
+extract is older than patches.resync_days and the source has a newer one (`--pbf` replaces the
+state, then the diffs after it are applied). Hourly mode never downloads an extract (no state:
+exit 3, the next anchor starts one; no element changed since the head's sequence: exit 4, nothing
+built, the diffs are still kept). The manifest gets `build`, `level`, `mode` and per patch
+`from` (the base build); `publish: "patches"` in hourly mode (only the patches are released).
+
 --sources a,b (from the check job's matrix) is the order to try; each source gets one full
 download attempt (re-downloaded, up to 3 times, only when the file was replaced mid-download),
 then the next source is tried.
@@ -366,6 +379,29 @@ def file_magic(path):
     return magic.replace(b"\0", b" ").decode("ascii", "replace"), ver
 
 
+def diff_records(d, a, b):
+    """Elements (nodes, ways, relations) in the osmosis-layout minute diffs a..=b of directory d."""
+    import gzip
+    n = 0
+    for q in range(a, b + 1):
+        x = f"{q:09d}"
+        p = os.path.join(d, x[:3], x[3:6], x[6:] + ".osc.gz")
+        if not os.path.isfile(p):
+            p = os.path.join(d, f"{q}.osc.gz")
+        with gzip.open(p, "rb") as f:
+            t = f.read()
+        n += t.count(b"<node ") + t.count(b"<way ") + t.count(b"<relation ")
+    return n
+
+
+def norm_url(u):
+    """A replication URL for comparing streams: no scheme, no `/./`, no trailing slash."""
+    if not u:
+        return None
+    u = u.split("://", 1)[-1].replace("/./", "/")
+    return u.rstrip("/")
+
+
 def tol_name(t):
     t = float(t)
     if t >= 1 and t == int(t):
@@ -406,6 +442,9 @@ def main():
     ap.add_argument("--pipeline-version", required=True, help="from `binaries.py resolve` (recorded in the manifest)")
     ap.add_argument("--binaries", help="the JSON `binaries.py resolve` wrote (tag, commit, formats); checked against the binary")
     ap.add_argument("--builder-dir", help="patch bases and builder state (scripts/builder_state.py fetch --dest); absent = fresh epoch")
+    ap.add_argument("--mode", default="", choices=("", "anchor", "hourly"), help="hourly builds: a daily anchor or an hourly build (OSM state + minute diffs)")
+    ap.add_argument("--replication", default="", help="minute replication URL of the region (hourly builds)")
+    ap.add_argument("--to-seq", type=int, default=None, help="apply the minute diffs up to this sequence (from the check job)")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -447,7 +486,40 @@ def main():
     # 1. Source PBF
     state_before = state_after = None
     src, failures, dl = None, [], {}
-    if args.pbf:
+    bases = {"bases": []}
+    if args.builder_dir and os.path.isfile(os.path.join(args.builder_dir, "bases.json")):
+        with open(os.path.join(args.builder_dir, "bases.json")) as f:
+            bases = json.load(f)
+    state_pbf = os.path.join(args.builder_dir, "state", f"{rid}.osm.pbf") if args.builder_dir else None
+    pc = {"resync_days": 7} | (cfg.get("patches") or {})
+    use_state = bool(args.mode and bases.get("pbf") and state_pbf and os.path.isfile(state_pbf))
+    extract = None  # a new extract replacing the OSM state: {extract_source, extract_sequence, extract_timestamp}
+    if use_state and args.mode == "anchor" and not args.pbf:
+        # Resync with a newer extract of the same source, at most every resync_days.
+        info = bases["pbf"]
+        last = info.get("extract_timestamp") or info.get("timestamp")
+        s0 = rsrcs.get(info.get("extract_source") or "openstreetmap.fr") or srcs[0]
+        try:
+            age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last.replace("Z", "+00:00"))).days if last else 999
+            if age >= pc["resync_days"]:
+                st = parse_state(fetch_text(s0["state"]))
+                if not last or st["timestamp"] > last:
+                    log(f"OSM state's extract is {age} days old; {s0['name']} has {st['timestamp']}: resyncing")
+                    use_state = False
+                    srcs = [s0] + [x for x in srcs if x is not s0]
+        except Exception as e:  # a resync is optional
+            log(f"::warning::resync check failed ({e}); keeping the OSM state")
+    if args.mode == "hourly" and not use_state:
+        log("::warning::hourly build without OSM state: nothing built (the next daily anchor downloads an extract)")
+        sys.exit(3)
+    if use_state:
+        pbf, downloaded = state_pbf, False
+        info = bases["pbf"]
+        md5, sha256, size = None, info.get("sha256"), info.get("size")
+        md5_status, final_url = "OSM state (rolled-forward PBF of the last daily anchor)", None
+        src = rsrcs.get(info.get("extract_source") or "") if args.mode == "anchor" else None
+        log(f"OSM state: {os.path.basename(pbf)} sequence {info.get('sequence')} ({info.get('timestamp')})")
+    elif args.pbf:
         pbf, downloaded = args.pbf, False
         group(f"local PBF {pbf} (no download)")
         md5, sha256 = file_hash(pbf, "md5"), file_hash(pbf, "sha256")
@@ -465,10 +537,15 @@ def main():
         md5_status, state_before, state_after = dl["integrity"], dl["state_before"], dl["state_after"]
         run.durations["download"] = round(time.time() - t, 1)
         log(f"source {src['name']}: {src['pbf']}")
+        if args.mode:
+            h0 = pbf_header(pbf)
+            extract = {"extract_source": src["name"], "extract_sequence": h0["replication_sequence"], "extract_timestamp": h0["replication_timestamp"]}
 
     # 1b. Coverage polygon of the source used (before the long conversion: fail early)
     cov = None
-    if src is None:
+    if args.mode == "hourly":
+        log("hourly build: no coverage polygon (it belongs to the daily anchor)")
+    elif src is None:
         log("local PBF: no coverage polygon")
     elif not src.get("poly"):
         log(f"source {src['name']} has no polygon URL configured: no coverage file")
@@ -502,14 +579,43 @@ def main():
     cut = cut_of(cfg, rid)
     cut_args = ["--cuts", cut["path"], "--region", rid] if cut else []
     conv_opts = ["--scratch", args.work, "--tolerance", str(tol), "--variant", "greedy", "--route", "--areas", "--search", "--verify"]
-    bases = {"bases": []}
-    if args.builder_dir and os.path.isfile(os.path.join(args.builder_dir, "bases.json")):
-        with open(os.path.join(args.builder_dir, "bases.json")) as f:
-            bases = json.load(f)
     if bases["bases"] and not builder_supported(bins["rust-maps"]):
         log("::warning::the binaries have no `rust-maps builder`: building a fresh epoch, no patches")
         bases["bases"] = []
-    if bases["bases"]:
+    diffs_dir = os.path.join(args.builder_dir, "diffs") if args.builder_dir else None
+    if args.mode:
+        # Hourly builds: the builder keeps the OSM state and applies the minute diffs.
+        log(f"patches: {bases.get('why') or 'fresh epoch'}; identity state {'restored' if bases.get('idents') else 'missing'}; mode {args.mode}")
+        cut_args = ["--cuts", cut["path"]] if cut else []
+        cmd = [bins["rust-maps"], "builder", "--state", os.path.join(args.builder_dir, "state"), "--region", rid, "--out", os.path.join(args.out, rid)]
+        if not use_state:
+            cmd += ["--pbf", pbf]
+        if args.replication:
+            h = pbf_header(pbf)
+            same = h["replication_sequence"] is not None and norm_url(h["replication_url"]) == norm_url(args.replication)
+            fetch = [bins["rust-maps"], "osc-fetch", args.replication, "--dir", diffs_dir, "--delay-ms", "100"]
+            fetch += ["--from", str(h["replication_sequence"] + 1)] if same else ["--after", pbf]
+            if args.to_seq is not None:
+                fetch += ["--to", str(args.to_seq)]
+            os.makedirs(diffs_dir, exist_ok=True)
+            if not (same and args.to_seq is not None and args.to_seq <= h["replication_sequence"]):
+                run.run("osc_fetch", fetch)
+                head_seq = bases.get("head_sequence")
+                if args.mode == "hourly" and same and head_seq is not None and args.to_seq is not None:
+                    n = diff_records(diffs_dir, head_seq + 1, args.to_seq)
+                    if n == 0:
+                        log(f"no changes in the minute diffs {head_seq + 1}..{args.to_seq}: nothing to build")
+                        sys.exit(4)
+                    log(f"{n} changed elements in the minute diffs {head_seq + 1}..{args.to_seq}")
+                cmd += ["--diffs", diffs_dir, "--base-url", args.replication]
+                if same:
+                    cmd += ["--from", str(h["replication_sequence"] + 1)]
+                if args.to_seq is not None:
+                    cmd += ["--to", str(args.to_seq)]
+        for b in bases["bases"]:
+            cmd += ["--patch-from", b["hxb"]]
+        cout = run.run("builder", cmd + conv_opts + cut_args, capture=True)
+    elif bases["bases"]:
         log(f"patches: {bases.get('why')}; identity state {'restored' if bases.get('idents') else 'missing (larger hxb patch once)'}")
         # The builder's region id doubles as convert's --region for a cut set.
         cut_args = ["--cuts", cut["path"]] if cut else []
@@ -616,10 +722,20 @@ def main():
 
     # 7. Manifest + checksums
     built = None
-    if bases["bases"]:
+    if bases["bases"] or args.mode:
         with open(os.path.join(args.out, f"{rid}.build.json")) as f:
             built = json.load(f)
         os.remove(os.path.join(args.out, f"{rid}.build.json"))
+        if args.mode:
+            # What was built: the builder's replication header (the minute diffs applied).
+            rep = built.get("replication") or {}
+            if rep.get("sequence") is not None:
+                seq, ts, seq_src = rep["sequence"], rep["timestamp"], "builder (OSM state + minute diffs)"
+    # Base build of each patch, by the base file's sha256.
+    from_build = {}
+    for b in bases["bases"]:
+        for k, sh in (b.get("files") or {}).items():
+            from_build[(k, sh)] = b.get("build")
     files = []
     for name, kind in ((hxb_name, "hxb"), (route_name, "route"), (areas_name, "areas"), (search_name, "search")):
         p = os.path.join(args.out, name)
@@ -633,7 +749,8 @@ def main():
                 pp = os.path.join(args.out, pe["name"])
                 if os.path.getsize(pp) != pe["size"] or file_hash(pp, "sha256") != pe["sha256"]:
                     sys.exit(f"patch {pe['name']}: size / sha256 differ from the builder's summary")
-                fe["patches"].append({k: pe[k] for k in ("name", "size", "sha256", "base_sha256", "epoch") if k in pe})
+                fe["patches"].append({k: pe[k] for k in ("name", "size", "sha256", "base_sha256", "epoch") if k in pe}
+                                     | ({"from": from_build[(kind, pe["base_sha256"])]} if from_build.get((kind, pe["base_sha256"])) else {}))
             if fe["patches"]:
                 log(f"patches for {name}: " + ", ".join(f"{pe['name']} {pe['size'] / 1e6:.1f} MB" for pe in fe["patches"]))
         files.append(fe)
@@ -690,6 +807,13 @@ def main():
         # patches.epoch_max_days.
         "hxb_epoch_started": (bases.get("epoch_started") if bases["bases"] else None) or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "patch_bases": [b["tag"] for b in bases["bases"]],
+        # Hourly builds: the build id (its data time), its level (0 hourly; the top level is a
+        # daily anchor), and what to publish ("patches": hourly, only the patches are released).
+        **({"build": built.get("build") or bases.get("build"), "level": bases.get("level"), "mode": args.mode, "stream": args.replication or None,
+            "head": bases.get("head"), "publish": "patches" if args.mode == "hourly" else "full",
+            "source_extract": extract or (bases.get("pbf") or {}).get("extract_source") and
+            {k: (bases.get("pbf") or {}).get(k) for k in ("extract_source", "extract_sequence", "extract_timestamp")}}
+           if args.mode else {}),
         # What the builder did (patch builds only): identity state restored, the route partition
         # (fresh, carried or re-partitioned) and its step times.
         **({"builder": {"idents": bool(bases.get("idents")), "route_partition": built.get("route_partition"),

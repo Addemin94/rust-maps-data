@@ -28,6 +28,25 @@ GitHub runners keep nothing between runs. A region's next build needs:
       `patches.state_release` (default `builder-state`; created if missing, a prerelease),
       replacing the region's previous ones. Nothing else goes there: no .epoch, no map data.
 
+Hourly builds (patches.hourly; rust-maps docs/patchable-hxb.md "Hourly builds", scripts/patch_graph.py):
+
+  builder_state.py fetch ... --mode anchor|hourly --timestamp T --root . --bin RUST_MAPS
+      When latest.json (read from --root, the checkout) has the region's `head` of this
+      pipeline_version and epoch, the bases come from the patch graph instead: the previous build
+      (the head), the last anchor of every level and, for a daily anchor, the epoch's first build
+      (patches.epoch_edge). Each base's files are rebuilt from a full file and patches (`rust-maps
+      patch chain`) and checked against the graph; the head's .hxb / .route / .search become the
+      state's epoch source, partition source and search base. The OSM state is restored from the
+      state release: DIR/state/<id>.osm.pbf (rolled forward to the last daily anchor) and the
+      minute diffs since (DIR/diffs/, osmosis layout). bases.json also gets
+      {"mode", "build", "level", "head", "pbf": {sequence, timestamp, base_url, extract_*} | null}.
+
+  builder_state.py save ... --diffs DIR/diffs [--pbf]
+      Also saves the minute diffs after the saved PBF (<id>.diffs.tar, replaced every build) and,
+      with --pbf (daily anchors, a new extract), the rolled-forward PBF (<id>.osm.pbf +
+      <id>.osm.pbf.json; ~1.2 GB for Sweden, once a day). The diffs are only a cache: missing
+      ones are downloaded again (osc-fetch skips the ones present).
+
 Uses `gh` (GH_TOKEN; contents: write for save).
 """
 
@@ -44,9 +63,11 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402  (gh / API helpers)
+import patch_graph  # noqa: E402
 
 STATE_TAG = "builder-state"
-DEFAULTS = {"enabled": True, "bases": 2, "epoch_max_days": 28, "state_release": STATE_TAG}
+DEFAULTS = {"enabled": True, "bases": 2, "epoch_max_days": 28, "state_release": STATE_TAG,
+            "hourly": False, "levels": [24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 7}
 
 
 def patch_cfg(cfg):
@@ -123,6 +144,155 @@ def gh_download(repo, tag, names, dest):
     publish.gh(args)
 
 
+def read_latest(root, repo):
+    p = os.path.join(root, "latest.json") if root else None
+    if p and os.path.isfile(p):
+        with open(p) as f:
+            return json.load(f)
+    return publish.latest_json(repo) or {"regions": {}}
+
+
+def restore_idents(a, pc, state, rid, hxb_sha):
+    """The identity state saved for the .hxb with this sha256 -> state/<id>.idents. True if restored."""
+    rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
+    names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
+    meta = names.get(f"{rid}.idents.json")
+    ident = next((x for n, x in names.items() if n.startswith(f"{rid}.") and n.endswith(".idents")), None)
+    if not (meta and ident):
+        print("::notice::no identity state saved; building without it (larger hxb patch once)")
+        return False, names
+    info = json.loads(publish.download_asset(a.repo, meta["id"]))
+    if info.get("hxb_sha256") != hxb_sha:
+        print(f"::warning::identity state belongs to another build ({info.get('hxb_sha256', '')[:12]}); building without it (larger hxb patch once)")
+        return False, names
+    gh_download(a.repo, pc["state_release"], [ident["name"]], state)
+    os.replace(os.path.join(state, ident["name"]), os.path.join(state, f"{rid}.idents"))
+    if os.path.getsize(os.path.join(state, f"{rid}.idents")) != info.get("size"):
+        os.remove(os.path.join(state, f"{rid}.idents"))
+        print("::warning::identity state has the wrong size; building without it")
+        return False, names
+    return True, names
+
+
+def restore_osm(a, pc, names, dest, rid):
+    """The OSM state: the rolled-forward PBF and the minute diffs after it. Returns the PBF's
+    info ({sequence, timestamp, base_url, sha256, size, extract_*}) or None."""
+    meta, pbf = names.get(f"{rid}.osm.pbf.json"), names.get(f"{rid}.osm.pbf")
+    info = None
+    if meta and pbf:
+        info = json.loads(publish.download_asset(a.repo, meta["id"]))
+        state = os.path.join(dest, "state")
+        gh_download(a.repo, pc["state_release"], [pbf["name"]], state)
+        p = os.path.join(state, pbf["name"])
+        if os.path.getsize(p) != info.get("size") or sha256_file(p) != info.get("sha256"):
+            os.remove(p)
+            print("::warning::the saved OSM state does not match its metadata; ignoring it")
+            info = None
+    tar = names.get(f"{rid}.diffs.tar")
+    if info and tar:
+        import tarfile
+        d = os.path.join(dest, "diffs")
+        os.makedirs(d, exist_ok=True)
+        gh_download(a.repo, pc["state_release"], [tar["name"]], dest)
+        tp = os.path.join(dest, tar["name"])
+        with tarfile.open(tp) as t:
+            members = [m for m in t.getmembers() if m.isfile() and all(c.isdigit() or c in "/." or c.isalpha() for c in m.name)
+                       and not m.name.startswith("/") and ".." not in m.name and (m.name.endswith(".osc.gz") or m.name.endswith(".state.txt"))]
+            t.extractall(d, members=members, filter="data")
+        os.remove(tp)
+        print(f"restored {len(members)} diff / state files after sequence {info.get('sequence')}")
+    return info
+
+
+def rebuild(a, builds, bid, dest, cache):
+    """The files of build `bid` in DIR/prev/<bid>/: its full files, or a full file plus patches
+    (patch_graph.best_path), checked against the graph."""
+    by = {b["build"]: b for b in builds}
+    node = by[bid]
+    d = os.path.join(dest, "prev", bid)
+    os.makedirs(d, exist_ok=True)
+    for kind, fe in node["files"].items():
+        out = os.path.join(d, fe["name"])
+        if os.path.isfile(out) and sha256_file(out) == fe["sha256"]:
+            continue
+        path = patch_graph.best_path(builds, kind, [], bid)
+        if path is None:
+            raise RuntimeError(f"build {bid}: no full file and patches lead to its {kind}")
+        start, _, steps = path
+        sf = by[start]["files"][kind]
+        sp = os.path.join(dest, "full", by[start]["release"], sf["name"])
+        if sp not in cache:
+            gh_download(a.repo, by[start]["release"], [sf["name"]], os.path.dirname(sp))
+            if sha256_file(sp) != sf["sha256"]:
+                raise RuntimeError(f"{by[start]['release']}/{sf['name']}: sha256 differs from the graph")
+            cache.add(sp)
+        if not steps:
+            shutil.copyfile(sp, out)
+        else:
+            pd = os.path.join(dest, "patches")
+            ps = []
+            for tb, p in steps:
+                pp = os.path.join(pd, p["name"])
+                if not os.path.isfile(pp):
+                    gh_download(a.repo, by[tb]["release"], [p["name"]], pd)
+                ps.append(pp)
+            subprocess.run([a.bin, "patch", "chain", kind, sp, *ps, "-o", out], check=True, stdout=subprocess.DEVNULL)
+        if sha256_file(out) != fe["sha256"]:
+            raise RuntimeError(f"rebuilt {out}: sha256 differs from the graph")
+    return d
+
+
+def fetch_graph(a, pc, entry, rid):
+    """Bases and state from the patch graph (hourly builds). None when it does not apply."""
+    head = entry.get("head")
+    if not (pc["hourly"] and head and a.mode in ("anchor", "hourly") and a.timestamp):
+        return None
+    if entry.get("pipeline_version") != a.pipeline_version:
+        print(f"pipeline_version {entry.get('pipeline_version')} -> {a.pipeline_version}: fresh epoch")
+        return {"epoch": None, "epoch_started": None, "bases": [], "idents": False, "why": "pipeline_version changed: fresh epoch",
+                "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None, "pbf": None}
+    epoch, started = head.get("epoch"), head.get("epoch_started")
+    try:
+        age = (now_utc() - publish.parse_time(started)).days
+    except Exception:
+        age = None
+    if not epoch or age is None or age >= pc["epoch_max_days"]:
+        return {"epoch": None, "epoch_started": None, "bases": [], "idents": False,
+                "why": f"epoch {epoch} started {started} ({age} days, limit {pc['epoch_max_days']}): fresh epoch",
+                "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None, "pbf": None}
+    builds = patch_graph.load_days(a.root, rid, epoch, (head.get("graph") or {}).get("days") or [])
+    if not builds or builds[-1]["build"] != head["build"]:
+        print(f"::warning::the patch graph does not end at the head {head['build']}; using the release bases")
+        return None
+    bid = patch_graph.build_id(a.timestamp)
+    levels = pc["levels"]
+    level = len(levels) if a.mode == "anchor" else patch_graph.level_of(bid, head["build"], levels)
+    level = min(level, len(levels) - 1) if a.mode == "hourly" else level
+    base_ids = patch_graph.bases_for(builds, levels, level == len(levels), pc["epoch_edge"])
+    by = {b["build"]: b for b in builds}
+    out = {"epoch": epoch, "epoch_started": started, "bases": [], "idents": False, "mode": a.mode, "build": bid, "level": level,
+           "head": head["build"], "head_sequence": head.get("sequenceNumber") if (head.get("stream") or "").rstrip("/") else None,
+           "pbf": None, "why": f"epoch {epoch} (started {started}); bases {', '.join(base_ids)}"}
+    cache = set()
+    for b in base_ids:
+        d = rebuild(a, builds, b, a.dest, cache)
+        hxb = next(fe["name"] for k, fe in by[b]["files"].items() if k == "hxb")
+        out["bases"].append({"tag": by[b]["release"], "build": b, "hxb": os.path.join(d, hxb), "hxb_sha256": by[b]["files"]["hxb"]["sha256"],
+                             "files": {k: fe["sha256"] for k, fe in by[b]["files"].items()}})
+    shutil.rmtree(os.path.join(a.dest, "full"), ignore_errors=True)
+    shutil.rmtree(os.path.join(a.dest, "patches"), ignore_errors=True)
+    # The state: the head is the epoch source, partition source and search base.
+    state = os.path.join(a.dest, "state")
+    os.makedirs(state, exist_ok=True)
+    hd = os.path.join(a.dest, "prev", head["build"])
+    for kind, ext in (("hxb", "hxb"), ("route", "route"), ("search", "search")):
+        if kind in by[head["build"]]["files"]:
+            shutil.copyfile(os.path.join(hd, by[head["build"]]["files"][kind]["name"]), os.path.join(state, f"{rid}.{ext}"))
+    out["idents"], names = restore_idents(a, pc, state, rid, by[head["build"]]["files"]["hxb"]["sha256"])
+    out["pbf"] = restore_osm(a, pc, names, a.dest, rid)
+    return out
+
+
 def cmd_fetch(a):
     with open(a.config) as f:
         cfg = json.load(f)
@@ -130,6 +300,21 @@ def cmd_fetch(a):
     rid = a.region
     os.makedirs(a.dest, exist_ok=True)
     out = {"epoch": None, "epoch_started": None, "bases": [], "idents": False, "why": ""}
+    try:
+        entry = (read_latest(a.root, a.repo).get("regions") or {}).get(rid) or {}
+        g = fetch_graph(a, pc, entry, rid)
+        if g is not None:
+            out = g
+            with open(os.path.join(a.dest, "bases.json"), "w") as f:
+                json.dump(out, f, indent=2)
+                f.write("\n")
+            print(f"{rid}: {out['why']}; identity state: {'yes' if out['idents'] else 'no'}; OSM state: "
+                  f"{('sequence ' + str(out['pbf'].get('sequence'))) if out.get('pbf') else 'none'}")
+            return
+    except Exception as e:
+        print(f"::warning::{rid}: patch graph bases failed ({e}); trying the release bases")
+        for x in ("prev", "state", "diffs", "full", "patches"):
+            shutil.rmtree(os.path.join(a.dest, x), ignore_errors=True)
     try:
         bases, epoch, started, why = pick_bases(region_manifests(a.repo, rid), a.pipeline_version, pc)
         out["why"] = why
@@ -142,7 +327,9 @@ def cmd_fetch(a):
                 if os.path.getsize(p) != fe["size"] or sha256_file(p) != fe["sha256"]:
                     raise RuntimeError(f"{r['tag_name']}/{fe['name']}: size / sha256 differ from its manifest")
             hxb = next(fe["name"] for fe in m["files"] if fe["kind"] == "hxb")
-            out["bases"].append({"tag": r["tag_name"], "hxb": os.path.join(d, hxb), "hxb_sha256": next(fe["sha256"] for fe in m["files"] if fe["kind"] == "hxb")})
+            out["bases"].append({"tag": r["tag_name"], "hxb": os.path.join(d, hxb), "hxb_sha256": next(fe["sha256"] for fe in m["files"] if fe["kind"] == "hxb"),
+                                 "build": m.get("build") or (patch_graph.build_id(m["timestamp"]) if m.get("timestamp") else None),
+                                 "files": {fe["kind"]: fe["sha256"] for fe in m["files"]}})
         if out["bases"]:
             out["epoch"], out["epoch_started"] = epoch, started
             state = os.path.join(a.dest, "state")
@@ -167,6 +354,14 @@ def cmd_fetch(a):
                     print(f"::warning::identity state belongs to another build ({info.get('hxb_sha256', '')[:12]}); building without it (larger hxb patch once)")
             else:
                 print("::notice::no identity state saved; building without it (larger hxb patch once)")
+        if a.mode in ("anchor", "hourly") and pc["hourly"] and pc["state_release"]:
+            rel = state_release(a.repo, pc["state_release"])
+            names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
+            out["pbf"] = restore_osm(a, pc, names, a.dest, rid)
+            out["mode"] = "anchor"
+            out["build"] = patch_graph.build_id(a.timestamp) if a.timestamp else None
+            out["level"] = len(pc["levels"])
+            out["head"] = None
     except Exception as e:
         print(f"::warning::{rid}: no patch bases ({e}); building a fresh epoch")
         shutil.rmtree(os.path.join(a.dest, "prev"), ignore_errors=True)
@@ -184,6 +379,14 @@ def cmd_save(a):
         tag = patch_cfg(json.load(f))["state_release"]
     if not tag:
         print("patches.state_release is empty: no identity state is kept (stateless builds)")
+        return
+    if not os.path.isfile(a.manifest):
+        # Nothing built (no changes): only the minute diffs, for the next build.
+        if a.dry_run or not a.diffs:
+            return
+        rel = state_release(a.repo, tag)
+        if rel is not None:
+            save_osm(a, rel, tag, rid)
         return
     idents = glob.glob(os.path.join(a.state, f"{rid}.*.idents"))
     if len(idents) != 1:
@@ -217,6 +420,66 @@ def cmd_save(a):
     publish.gh(["release", "upload", tag, p, "--repo", a.repo, "--clobber"])
     publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
     print("saved")
+    save_osm(a, rel, tag, rid)
+
+
+def save_osm(a, rel, tag, rid):
+    """The OSM state of an hourly-built region: the PBF (--pbf: daily anchors and new extracts)
+    and the minute diffs after the saved PBF."""
+    pbf = os.path.join(a.osm_state or a.state, f"{rid}.osm.pbf")
+    if not os.path.isfile(pbf):
+        return
+    m = {}
+    if os.path.isfile(a.manifest):
+        with open(a.manifest) as f:
+            m = json.load(f)
+    if m.get("mode") == "anchor":
+        a.pbf = True  # a daily anchor saves the rolled-forward PBF
+    if m.get("source_extract") and not a.extract:
+        a.extract = m["source_extract"]
+    assets = {x["name"]: x for x in publish.list_assets(a.repo, rel["id"])}
+    old = None
+    if f"{rid}.osm.pbf.json" in assets and not a.pbf:
+        old = json.loads(publish.download_asset(a.repo, assets[f"{rid}.osm.pbf.json"]["id"]))
+    hdr = pbf_header(pbf)
+    if a.pbf or old is None:
+        info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
+                "sha256": sha256_file(pbf), "size": os.path.getsize(pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                **{k: v for k, v in (a.extract or {}).items()}}
+        meta = os.path.join(a.state, f"{rid}.osm.pbf.json")
+        with open(meta, "w") as f:
+            json.dump(info, f)
+        print(f"saving the OSM state {os.path.basename(pbf)} ({publish.human_mb(info['size'])}, sequence {info['sequence']})")
+        if f"{rid}.osm.pbf.json" in assets:
+            publish.delete_asset(a.repo, assets[f"{rid}.osm.pbf.json"])
+        publish.gh(["release", "upload", tag, pbf, "--repo", a.repo, "--clobber"])
+        publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
+        base_seq = info["sequence"]
+    else:
+        base_seq = old.get("sequence")
+    # The diffs after the saved PBF (a cache for the next builds).
+    if a.diffs and os.path.isdir(a.diffs) and base_seq is not None:
+        import tarfile
+        tp = os.path.join(a.state, f"{rid}.diffs.tar")
+        n = 0
+        with tarfile.open(tp, "w") as t:
+            for root, _, files in os.walk(a.diffs):
+                for fn in sorted(files):
+                    stem = fn.split(".")[0]
+                    rel_dir = os.path.relpath(root, a.diffs)
+                    seq = int((rel_dir.replace("/", "") if rel_dir != "." else "") + stem) if stem.isdigit() else None
+                    if seq is not None and seq > base_seq and (fn.endswith(".osc.gz") or fn.endswith(".state.txt")):
+                        t.add(os.path.join(root, fn), arcname=os.path.normpath(os.path.join(rel_dir, fn)))
+                        n += 1
+        print(f"saving {n} diff / state files after sequence {base_seq} ({publish.human_mb(os.path.getsize(tp))})")
+        publish.gh(["release", "upload", tag, tp, "--repo", a.repo, "--clobber"])
+
+
+def pbf_header(pbf):
+    """{sequence, timestamp, base_url} of a PBF (its OSMHeader, build_region.pbf_header)."""
+    import build_region
+    h = build_region.pbf_header(pbf)
+    return {"sequence": h.get("replication_sequence"), "timestamp": h.get("replication_timestamp"), "base_url": h.get("replication_url")}
 
 
 def main():
@@ -228,12 +491,20 @@ def main():
     f.add_argument("--region", required=True)
     f.add_argument("--pipeline-version", required=True)
     f.add_argument("--dest", required=True)
+    f.add_argument("--mode", default="", help="anchor | hourly (patch graph bases); empty: the release bases")
+    f.add_argument("--timestamp", default="", help="replication timestamp of the data to build (its build id)")
+    f.add_argument("--root", default=".", help="the data repo checkout (latest.json, graph/)")
+    f.add_argument("--bin", default="rust-maps", help="rust-maps (patch chain)")
     s = sub.add_parser("save")
     s.add_argument("--config", default="pipeline/regions.json")
     s.add_argument("--repo", default=os.environ.get("DATA_REPO", "Addemin94/rust-maps-data"))
     s.add_argument("--region", required=True)
     s.add_argument("--state", required=True, help="the build's builder-state directory (<work>/builder-state)")
     s.add_argument("--manifest", required=True, help="the build's <id>.manifest.json (the .hxb the identity state belongs to)")
+    s.add_argument("--diffs", help="the minute diffs (osmosis layout) to keep for the next builds")
+    s.add_argument("--osm-state", help="the directory holding <id>.osm.pbf (builder_state fetch --dest DIR: DIR/state)")
+    s.add_argument("--pbf", action="store_true", help="also save the rolled-forward PBF (daily anchors)")
+    s.add_argument("--extract", type=json.loads, default=None, help="JSON {extract_sequence, extract_timestamp, ...} of a new extract")
     s.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     {"fetch": cmd_fetch, "save": cmd_save}[a.cmd](a)

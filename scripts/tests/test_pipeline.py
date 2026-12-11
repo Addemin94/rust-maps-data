@@ -1094,3 +1094,157 @@ class Patches(unittest.TestCase):
         e = update_latest.file_entry(m["files"][1], "https://x")
         self.assertEqual(e["patches"], [{"name": p2["name"], "url": f"https://x/{p2['name']}", "size": 6, "sha256": "f" * 64, "base_sha256": "a" * 64}])
         self.assertNotIn("patches", update_latest.file_entry({"kind": "search", "name": "s", "size": 1, "sha256": "3" * 64}, "https://x"))
+
+
+patch_graph = load("patch_graph")
+hourly = load("hourly")
+REP = "https://download.openstreetmap.fr/replication/europe/sweden/minute"
+REP_STATE = REP + "/state.txt"
+
+
+def node(bid, files, patches=None, full=False, level=0, release="patches-x"):
+    return {"build": bid, "release": release, "full": full, "level": level,
+            "files": {k: {"name": f"s.{k}", "size": sz, "sha256": sh} for k, (sh, sz) in files.items()},
+            "patches": {k: [{"from": f, "name": n, "size": sz, "sha256": "e" * 64, "base_sha256": b} for f, n, sz, b in ps]
+                        for k, ps in (patches or {}).items()}}
+
+
+class PatchGraph(unittest.TestCase):
+    """scripts/patch_graph.py: build ids, levels, bases, cheapest paths."""
+
+    def test_ids_levels_bases(self):
+        self.assertEqual(patch_graph.build_id("2026-12-11T14:00:36Z"), "20261211T1400Z")
+        self.assertEqual(patch_graph.build_id("2026-12-11T14\\:00\\:36Z"), "20261211T1400Z")
+        lv = [6, 24]
+        self.assertEqual(patch_graph.level_of("20261211T0105Z", None, lv), 2)
+        self.assertEqual(patch_graph.level_of("20261211T0105Z", "20261211T0010Z", lv), 0)
+        self.assertEqual(patch_graph.level_of("20261211T0605Z", "20261211T0510Z", lv), 1)
+        self.assertEqual(patch_graph.level_of("20261212T0005Z", "20261211T2310Z", lv), 2)
+        builds = [{"build": "a", "level": 2}, {"build": "b", "level": 0}, {"build": "c", "level": 1}, {"build": "d", "level": 0}]
+        self.assertEqual(patch_graph.bases_for(builds, lv, False, True), ["d", "c", "a"])
+        self.assertEqual(patch_graph.bases_for(builds[:2], lv, True, True), ["b", "a"])
+        self.assertEqual(patch_graph.bases_for(builds, [24], True, True), ["d", "c", "a"])  # c: a daily anchor in a [24] scheme
+        self.assertEqual(patch_graph.bases_for([], lv, True, True), [])
+        self.assertEqual(patch_graph.patch_asset("sweden", "20261211T1400Z", "sweden.1m.from-0123456789ab.patch"),
+                         "sweden.20261211T1400Z.1m.from-0123456789ab.patch")
+
+    def test_best_path(self):
+        A, B, C, D = ("a" * 64, "b" * 64, "c" * 64, "d" * 64)
+        g = [node("b0", {"hxb": (A, 1000)}, full=True, level=2),
+             node("b1", {"hxb": (B, 1000)}, {"hxb": [("b0", "p01", 5, A)]}),
+             node("b2", {"hxb": (C, 1000)}, {"hxb": [("b1", "p12", 5, B), ("b0", "p02", 12, A)]}),
+             node("b3", {"hxb": (D, 1000)}, {"hxb": [("b2", "p23", 5, C)]})]
+        start, full, steps = patch_graph.best_path(g, "hxb", [], "b3")
+        self.assertEqual((start, full, [p["name"] for _, p in steps]), ("b0", True, ["p01", "p12", "p23"]))  # 15 < 17
+        start, full, steps = patch_graph.best_path(g, "hxb", ["b2"], "b3")
+        self.assertEqual((start, full, [p["name"] for _, p in steps]), ("b2", False, ["p23"]))
+        self.assertEqual(patch_graph.best_path(g, "hxb", [], "b0")[2], [])
+        self.assertIsNone(patch_graph.best_path(g, "hxb", [], "zz"))
+
+    def test_day_files(self):
+        with tmpdir() as d:
+            patch_graph.add_build(d, "sweden", "e" * 16, {"build": "20261211T0100Z", "files": {}})
+            patch_graph.add_build(d, "sweden", "e" * 16, {"build": "20261211T0000Z", "files": {}})
+            patch_graph.add_build(d, "sweden", "e" * 16, {"build": "20261211T0100Z", "files": {}, "x": 1})
+            b = patch_graph.load_days(d, "sweden", "e" * 16, ["20261211", "20261210"])
+            self.assertEqual([x["build"] for x in b], ["20261211T0000Z", "20261211T0100Z"])
+            self.assertEqual(b[1].get("x"), 1)
+
+
+class HourlyCheck(CheckUpdates):
+    """check_updates.py with patches.hourly: anchor / hourly / nothing per region."""
+
+    def run_h(self, latest, rep_seq, rep_ts, **kw):
+        srcs = [dict(s) for s in sources.default_sources()]
+        for s in srcs:
+            if s["name"] == "openstreetmap.fr":
+                s["replication"] = "https://download.openstreetmap.fr/replication/{path}/minute"
+        states = {GF_STATE: state_txt(5000, "2026-12-10T20:21:52Z"), FR_STATE: state_txt(7407125, "2026-12-09T02:46:48Z"),
+                  REP_STATE: state_txt(rep_seq, rep_ts)}
+        with mock.patch.object(sys.modules[__name__], "CFG_SOURCES", srcs):
+            orig = json.dump
+
+            def dump(obj, fp, *a, **k):
+                if isinstance(obj, dict) and "regions" in obj and "data_repo" in obj:
+                    obj = dict(obj) | {"patches": {"hourly": True}}
+                return orig(obj, fp, *a, **k)
+            with mock.patch.object(json, "dump", dump):
+                return self.run_check(latest, states=states, **kw)
+
+    def head(self, seq, ts, anchor_ts):
+        e = self.pub(5000, ts=anchor_ts)
+        e["regions"]["sweden"]["head"] = {"build": patch_graph.build_id(ts), "sequenceNumber": seq, "timestamp": ts, "stream": REP}
+        return e
+
+    def test_modes(self):
+        # Legacy Geofabrik entry from yesterday, minute data of today: the first anchor.
+        ids, _, inc, _ = self.run_h(self.pub(5000, ts="2026-12-10T20:21:52Z"), 7410621, "2026-12-11T14:02:36Z")
+        self.assertEqual((ids, inc[0]["mode"], inc[0]["sequence"], inc[0]["replication"]), (["sweden"], "anchor", 7410621, REP))
+        self.assertEqual(inc[0]["sources"][0], "openstreetmap.fr")
+        # Head of today, newer minute data today: hourly.
+        lj = self.head(7410500, "2026-12-11T12:00:00Z", "2026-12-11T00:10:00Z")
+        ids, _, inc, _ = self.run_h(lj, 7410621, "2026-12-11T14:02:36Z")
+        self.assertEqual(inc[0]["mode"], "hourly")
+        # Nothing new: nothing built.
+        self.assertEqual(self.run_h(lj, 7410500, "2026-12-11T12:00:00Z")[:2], ([], "false"))
+        # A new UTC day: anchor.
+        self.assertEqual(self.run_h(lj, 7411900, "2026-12-12T00:20:00Z")[2][0]["mode"], "anchor")
+        # A new pipeline version: anchor even without new data.
+        self.assertEqual(self.run_h(lj, 7410500, "2026-12-11T12:00:00Z", pv="other")[2][0]["mode"], "anchor")
+
+
+class HourlyPublish(unittest.TestCase):
+    """hourly.py: graph nodes, latest.json heads, uploads into the day's patches release."""
+
+    def manifest(self):
+        return {"region": "sweden", "build": "20261211T1400Z", "level": 0, "mode": "hourly", "publish": "patches",
+                "timestamp": "2026-12-11T14:00:36Z", "sequenceNumber": 7410621, "built": "x", "stream": REP,
+                "hxb_epoch": "e" * 16, "hxb_epoch_started": "2026-12-10T00:00:00Z",
+                "files": [{"kind": "hxb", "name": "sweden.1m.hxb", "size": 10, "sha256": "a" * 64,
+                           "patches": [{"name": "sweden.1m.from-bbbbbbbbbbbb.patch", "size": 3, "sha256": sha(b"pat"), "base_sha256": "b" * 64,
+                                        "from": "20261211T1300Z"}]},
+                          {"kind": "areas", "name": "sweden.areas", "size": 5, "sha256": "c" * 64}]}
+
+    def test_node_and_head(self):
+        m = self.manifest()
+        n = hourly.node_from_manifest(m, "patches-2026-12-11", False, lambda x: patch_graph.patch_asset("sweden", m["build"], x))
+        self.assertEqual(n["patches"]["hxb"][0]["name"], "sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch")
+        self.assertEqual(n["patches"]["hxb"][0]["from"], "20261211T1300Z")
+        self.assertNotIn("areas", n["patches"])
+        lj = {"schema": 1, "regions": {"sweden": {"release": "data-x", "files": {}, "head": {"epoch": "e" * 16, "graph": {"days": ["20261210"]}}}}}
+        j = hourly.set_head(lj, "sweden", n)
+        h = j["regions"]["sweden"]["head"]
+        self.assertEqual((h["build"], h["release"], h["full"], h["stream"]), ("20261211T1400Z", "patches-2026-12-11", False, REP))
+        self.assertEqual(h["graph"], {"path": "graph/sweden/" + "e" * 16, "days": ["20261210", "20261211"]})
+        self.assertEqual(h["files"]["hxb"]["patches"][0]["base_sha256"], "b" * 64)
+        self.assertEqual(j["regions"]["sweden"]["release"], "data-x")  # the anchor stays
+        # Another epoch: the days start again.
+        lj["regions"]["sweden"]["head"]["epoch"] = "f" * 16
+        self.assertEqual(hourly.set_head(lj, "sweden", n)["regions"]["sweden"]["head"]["graph"]["days"], ["20261211"])
+
+    def test_upload(self):
+        m = self.manifest()
+        with tmpdir() as d:
+            json.dump(m, open(os.path.join(d, "sweden.manifest.json"), "w"))
+            open(os.path.join(d, "sweden.1m.from-bbbbbbbbbbbb.patch"), "wb").write(b"pat")
+            open(os.path.join(d, "sweden.1m.hxb"), "wb").write(b"0123456789")
+            uploaded = []
+
+            def gh(args, input_=None, check=True):
+                uploaded.append(os.path.basename(args[3]))
+                return mock.Mock(returncode=0, stdout="", stderr="")
+            assets = [{"name": "sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch", "size": 3, "state": "uploaded", "digest": "sha256:" + sha(b"pat")}]
+            with mock.patch.object(hourly.publish, "gh", gh), \
+                    mock.patch.object(hourly.publish, "api_get", lambda p: {"id": 7, "tag_name": "patches-2026-12-11"}), \
+                    mock.patch.object(hourly.publish, "list_assets", lambda r, i: assets), \
+                    mock.patch.object(hourly.publish, "step_summary", lambda t: None), contextlib.redirect_stdout(io.StringIO()):
+                hourly.cmd_upload(argparse_ns(region="sweden", dir=d, repo="o/r", dry_run=False))
+            self.assertEqual(uploaded, ["sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch"])
+            n = json.load(open(os.path.join(d, "sweden.node.json")))
+            self.assertEqual((n["release"], n["full"]), ("patches-2026-12-11", False))
+            self.assertFalse(os.path.exists(os.path.join(d, "sweden.1m.hxb")))
+
+
+def argparse_ns(**k):
+    import argparse
+    return argparse.Namespace(**k)

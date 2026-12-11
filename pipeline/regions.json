@@ -18,7 +18,8 @@
       "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
       "md5": null,
       "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
-      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly"
+      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly",
+      "replication": "https://download.openstreetmap.fr/replication/{path}/minute"
     }
   ],
   "keep_releases_per_region": 4,
@@ -27,6 +28,11 @@
     "bases": 2,
     "epoch_max_days": 28,
     "state_release": "builder-state",
+    "hourly": false,
+    "levels": [24],
+    "epoch_edge": false,
+    "keep_patch_days": 28,
+    "resync_days": 7,
     "note": "rust-maps builder: each build is encoded against the newest release's HXB epoch and ships patches from the newest `bases` releases of that epoch (hxb block patches, structured route and search patches, a zstd delta of the areas); a fresh epoch (full download for clients) after epoch_max_days or a pipeline_version change. Identity state between runs: assets of the release `state_release` (\"\" = none: stateless, the hxb patch ~36 % larger)."
   },
   "keep_binary_releases": 5,

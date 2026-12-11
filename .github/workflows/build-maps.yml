@@ -15,6 +15,15 @@
 # pipeline_version changed. With nothing selected every later job is skipped and the run ends
 # green; with no source reachable the check fails (nothing built, no draft). See pipeline/README.md.
 #
+# Hourly builds (pipeline/regions.json patches.hourly; regions whose source has `replication`):
+# the run is hourly. `check` reads the minute replication state.txt; per region the matrix entry has
+# `mode` "anchor" (the first build of a UTC day, or any full-rebuild reason: a data release with full
+# files and patches, through prepare / upload / publish as before) or "hourly" (patches only: the
+# build job uploads them to the day's `patches-YYYY-MM-DD` release and writes the graph day file
+# and latest.json `head` itself; scripts/hourly.py). The builder's OSM state (the PBF rolled
+# forward to the last anchor, the minute diffs since) and identity state live in the
+# `builder-state` release (scripts/builder_state.py); only anchors may download an extract.
+#
 # Security: no secrets. GITHUB_TOKEN is read-only except in the jobs that write releases or
 # latest.json (prepare, build's upload, publish) and in `binaries` (to see draft binary releases),
 # and only the steps that need it get it.
@@ -23,9 +32,10 @@ name: Build maps
 
 on:
   schedule:
-    # Daily: Geofabrik publishes new extracts daily; a region is rebuilt only when its data is
+    # Hourly: regions with minute replication (patches.hourly) get an hourly build (patches only)
+    # and a daily anchor (full files) per UTC day; the others are rebuilt when their (daily) data is
     # newer. Builds of one epoch ship patches (rust-maps builder; scripts/builder_state.py).
-    - cron: "17 4 * * *" # 04:17 UTC
+    - cron: "17 * * * *" # every hour at :17 UTC
   workflow_dispatch:
     inputs:
       force:
@@ -138,6 +148,8 @@ jobs:
     outputs:
       matrix: ${{ steps.check.outputs.matrix }}
       any: ${{ steps.check.outputs.any }}
+      anchors: ${{ steps.check.outputs.anchors }}
+      anchor_matrix: ${{ steps.check.outputs.anchor_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,7 +174,7 @@ jobs:
   prepare:
     name: Create draft release
     needs: [binaries, check]
-    if: needs.check.outputs.any == 'true'
+    if: needs.check.outputs.anchors == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -186,8 +198,10 @@ jobs:
         run: python3 -I scripts/publish.py prepare --repo "$DATA_REPO" --run-id "$RUN_ID" --attempt "$ATTEMPT" $DRY_FLAG
 
   build:
-    name: Build ${{ matrix.id }}
+    name: Build ${{ matrix.id }} (${{ matrix.mode || 'daily' }})
     needs: [binaries, check, prepare]
+    # prepare is skipped when only hourly builds run (no data release).
+    if: always() && needs.check.outputs.any == 'true' && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
@@ -200,9 +214,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # cone mode: the root files (latest.json) come along; graph/ is the patch graph.
           sparse-checkout: |
             pipeline
             scripts
+            graph
 
       - name: Download and verify the binaries (sha256 before extracting)
         id: bin
@@ -237,26 +253,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REGION: ${{ matrix.id }}
           PV: ${{ needs.binaries.outputs.pipeline_version }}
+          MODE: ${{ matrix.mode || '' }}
+          TS: ${{ matrix.timestamp || '' }}
+          BIN_DIR: ${{ steps.bin.outputs.bin_dir }}
         run: |
           python3 -I scripts/builder_state.py fetch --config pipeline/regions.json --repo "$DATA_REPO" --region "$REGION" \
-            --pipeline-version "$PV" --dest "$RUNNER_TEMP/builder"
-          cat "$RUNNER_TEMP/builder/bases.json"
+            --pipeline-version "$PV" --dest "$RUNNER_TEMP/builder" --mode "$MODE" --timestamp "$TS" --root . --bin "$BIN_DIR/rust-maps"
+          python3 -I -c 'import json,sys; b=json.load(open(sys.argv[1])); b.pop("bases", None); print(json.dumps(b, indent=1))' "$RUNNER_TEMP/builder/bases.json"
 
       - name: Download, convert, verify, smoke-test ${{ matrix.id }}
+        id: convert
         timeout-minutes: 150
         env:
           REGION: ${{ matrix.id }}
           BIN_DIR: ${{ steps.bin.outputs.bin_dir }}
           PV: ${{ needs.binaries.outputs.pipeline_version }}
           SOURCES: ${{ join(matrix.sources, ',') }} # chosen by check, then fallbacks; validated by the script
+          MODE: ${{ matrix.mode || '' }}
+          REPLICATION: ${{ matrix.replication || '' }}
+          TO_SEQ: ${{ matrix.sequence || '' }}
         run: |
+          hourly_args=()
+          if [ -n "$MODE" ]; then
+            [[ "$REPLICATION" =~ ^https://[A-Za-z0-9./_-]+$ ]] || { echo "::error::bad replication URL"; exit 1; }
+            [[ "$TO_SEQ" =~ ^[0-9]+$ ]] || { echo "::error::bad sequence"; exit 1; }
+            hourly_args=(--mode "$MODE" --replication "$REPLICATION" --to-seq "$TO_SEQ")
+          fi
+          rc=0
           python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" --sources "$SOURCES" \
             --bin-dir "$BIN_DIR" --pipeline-version "$PV" --binaries "$RUNNER_TEMP/binaries.json" \
-            --work "$WORK_DIR" --out "$RUNNER_TEMP/out" --builder-dir "$RUNNER_TEMP/builder"
-          rm -rf "$RUNNER_TEMP/builder/prev"  # the bases (up to ~2x the region's files)
+            --work "$WORK_DIR" --out "$RUNNER_TEMP/out" --builder-dir "$RUNNER_TEMP/builder" "${hourly_args[@]}" || rc=$?
+          if [ "$rc" = 3 ]; then echo "skipped=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$rc" = 4 ]; then echo "skipped=true" >> "$GITHUB_OUTPUT"; echo "unchanged=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" = 0 ] || exit "$rc"
+          rm -rf "$RUNNER_TEMP/builder/prev"  # the bases (up to ~3x the region's files)
           ls -la "$RUNNER_TEMP/out"; df -h "$WORK_DIR"
 
       - name: Upload ${{ matrix.id }} to the draft release
+        if: matrix.mode != 'hourly' && steps.convert.outputs.skipped != 'true'
         env:
           GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
           REGION: ${{ matrix.id }}
@@ -266,16 +300,34 @@ jobs:
       # The identity state of this build, for the next one (builder side, not map data). Saved
       # before publish: if this release is never published, the next build's base is another
       # release and builder_state.py ignores the mismatching state (hxb sha256 recorded).
+      - name: Upload ${{ matrix.id }}'s patches (hourly build)
+        if: matrix.mode == 'hourly' && steps.convert.outputs.skipped != 'true'
+        env:
+          GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
+          REGION: ${{ matrix.id }}
+        run: python3 -I scripts/hourly.py upload --repo "$DATA_REPO" --region "$REGION" --dir "$RUNNER_TEMP/out" $DRY_FLAG
+
       - name: Save the builder state of ${{ matrix.id }}
+        if: steps.convert.outputs.skipped != 'true' || steps.convert.outputs.unchanged == 'true'
         env:
           GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
           REGION: ${{ matrix.id }}
         run: |
           python3 -I scripts/builder_state.py save --config pipeline/regions.json --repo "$DATA_REPO" --region "$REGION" --state "$WORK_DIR/builder-state" \
+            --osm-state "$RUNNER_TEMP/builder/state" --diffs "$RUNNER_TEMP/builder/diffs" \
             --manifest "$RUNNER_TEMP/out/$REGION.manifest.json" $DRY_FLAG || echo "::warning::builder state not saved: the next build's hxb patch is larger once"
 
+      # Hourly builds publish themselves: the graph day file, then latest.json's head (contents
+      # API, retried on conflicts with other regions' jobs).
+      - name: Publish ${{ matrix.id }}'s hourly build
+        if: matrix.mode == 'hourly' && steps.convert.outputs.skipped != 'true'
+        env:
+          GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
+          REGION: ${{ matrix.id }}
+        run: python3 -I scripts/hourly.py publish --repo "$DATA_REPO" --region "$REGION" --node "$RUNNER_TEMP/out/$REGION.node.json" $DRY_FLAG
+
       - name: Dry run - keep the manifest for the publish preview (a few KB)
-        if: env.DRY_RUN == 'true'
+        if: env.DRY_RUN == 'true' && matrix.mode != 'hourly'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dryrun-manifest-${{ matrix.id }}
@@ -286,7 +338,7 @@ jobs:
           if-no-files-found: error
 
       - name: Remove ${{ matrix.id }}'s partial assets from the draft
-        if: (failure() || cancelled()) && env.DRY_RUN != 'true'
+        if: (failure() || cancelled()) && env.DRY_RUN != 'true' && matrix.mode != 'hourly'
         env:
           GH_TOKEN: ${{ github.token }}
           REGION: ${{ matrix.id }}
@@ -336,7 +388,7 @@ jobs:
         if: "!cancelled()"
         env:
           GH_TOKEN: ${{ github.token }}
-          MATRIX: ${{ needs.check.outputs.matrix }}
+          MATRIX: ${{ needs.check.outputs.anchor_matrix || needs.check.outputs.matrix }}
         run: |
           from=""; if [ "$DRY_RUN" = "true" ]; then from="--from dryrun"; mkdir -p dryrun; fi
           python3 -I scripts/publish.py finalize --repo "$DATA_REPO" --tag "$TAG" --matrix "$MATRIX" --out dist $from $DRY_FLAG
