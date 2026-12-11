@@ -12,8 +12,8 @@ the day's `patches-YYYY-MM-DD` release.
 **Regions** (49: the European countries; Russia is its own top-level region, Turkey and Georgia
 are included), each on its own, all from **openstreetmap.fr** (no other provider):
 - **25 from their own osm.fr extract** (`osmfr` path; the extract's `.poly` is the clip and
-  coverage polygon): `andorra`, `austria`, `belgium`, `czech-republic`, `denmark`, `finland`, `france`, `germany`, `guernsey`, `ireland`, `italy`, `jersey`, `luxembourg`, `monaco`, `netherlands`, `norway`, `poland`, `portugal`, `slovakia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. `ireland` is the island (osm.fr's
-  `ireland`), `guernsey` and `jersey` are osm.fr's `guernesey` and `jersey`.
+  coverage polygon): `andorra`, `austria`, `belgium`, `czech-republic`, `denmark`, `finland`, `france`, `germany`, `guernsey`, `ireland-and-northern-ireland`, `italy`, `jersey`, `luxembourg`, `monaco`, `netherlands`, `norway`, `poland`, `portugal`, `slovakia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. `ireland-and-northern-ireland` is osm.fr's
+  `ireland` (the whole island), `guernsey` and `jersey` are osm.fr's `guernesey` and `jersey`.
 - **24 cut from osm.fr's europe extract** (`osmfr_parent: europe`), because osm.fr has no
   extract of them: `albania`, `belarus`, `bosnia-herzegovina`, `bulgaria`, `croatia`, `cyprus`, `estonia`, `faroe-islands`, `georgia`, `greece`, `hungary`, `iceland`, `isle-of-man`, `kosovo`, `latvia`, `liechtenstein`, `lithuania`, `macedonia`, `malta`, `moldova`, `montenegro`, `romania`, `serbia`, `slovenia`. Their polygon is the country's
   admin_level=2 boundary (one OSM API request each, `scripts/admin_poly.py`, covering-simplified by
@@ -614,8 +614,9 @@ release assets are limited to 2 GiB per file.
 
 - One provider: openstreetmap.fr (extracts) and the planet (diffs). A country without an osm.fr
   extract is cut from its 41 GB europe extract (`bases.yml`, by hand), so its resync is manual.
-- Regions first built from Geofabrik extracts on 2026-12-11 keep that base (rolled forward with the
-  planet diffs) until `bases.yml` reseeds them from osm.fr with their own polygon.
+- Regions first built from Geofabrik extracts on 2026-12-11 switch once: those with an osm.fr
+  extract (Ukraine, Ireland) resync from it at their next daily anchor; the others were reseeded
+  by `bases.yml` (osm.fr europe cut, admin polygon).
 - When the planet replication is unreachable no build runs; the next run catches up.
 - `latest.json` is rewritten (one commit, plus one for the graph day file) by every build between
   anchors: up to 6 small commits a day per region (two per build: the graph file, then latest.json).

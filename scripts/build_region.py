@@ -524,7 +524,13 @@ def main():
         log("OSM state marked for a resync (an incomplete edge) or without its clip polygon: starting from a fresh extract")
         use_state, resync = False, True
     extract = None  # a new extract replacing the OSM state: {extract_source, extract_sequence, extract_timestamp}
-    if use_state and args.mode == "anchor" and not args.pbf and not parent:
+    if use_state and args.mode == "anchor" and not args.pbf and not parent and bases["pbf"].get("extract_source") \
+            and bases["pbf"]["extract_source"] not in rsrcs:
+        # Its extract came from a provider no longer configured (Geofabrik, before 2026-12-12): one
+        # resync to the region's source, so the clip and coverage polygon are that source's.
+        log(f"OSM state from {bases['pbf']['extract_source']}, no longer a source of {rid}: resyncing from {srcs[0]['name']}")
+        use_state, resync = False, True
+    elif use_state and args.mode == "anchor" and not args.pbf and not parent:
         # Resync with a newer extract of the same source, at most every resync_days.
         info = bases["pbf"]
         last = info.get("extract_timestamp") or info.get("timestamp")

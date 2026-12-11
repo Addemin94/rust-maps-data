@@ -252,7 +252,7 @@
       "tolerance": 1
     },
     {
-      "id": "ireland",
+      "id": "ireland-and-northern-ireland",
       "osmfr": "europe/ireland",
       "sources": [
         "openstreetmap.fr"
