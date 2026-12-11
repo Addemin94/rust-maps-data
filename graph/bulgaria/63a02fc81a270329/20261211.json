@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T17:56:10Z",
+   "epoch": "63a02fc81a270329",
+   "epoch_started": "2026-12-11T17:56:10Z",
+   "files": {
+    "areas": {
+     "name": "bulgaria.areas",
+     "sha256": "4e540dcba183f24ab5ca57816f22e79425a78f0a80cad5cf01b361e3eb36c8d6",
+     "size": 152909
+    },
+    "hxb": {
+     "name": "bulgaria.1m.hxb",
+     "sha256": "a4301a39ef9301f42c3bc47b4f584f3979228f41ca17ea089e07cacf9c90f5e7",
+     "size": 50439692
+    },
+    "route": {
+     "name": "bulgaria.route",
+     "sha256": "ace00faedbd518eaf89d665a330f1533d7f0e01af47e29e7f62d5899538899e5",
+     "size": 19348584
+    },
+    "search": {
+     "name": "bulgaria.search",
+     "sha256": "02cbc205351c4ae4bd7d273cdd9e10bdc6fadd9216928d7793b2941990a123eb",
+     "size": 12500759
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "bulgaria",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "63a02fc81a270329",
+ "region": "bulgaria",
+ "schema": 1
+}
