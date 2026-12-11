@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:10:48Z",
+   "epoch": "bc622e6e1ea696c7",
+   "epoch_started": "2026-12-11T18:10:48Z",
+   "files": {
+    "areas": {
+     "name": "montenegro.areas",
+     "sha256": "38c6eb31c3aa59f4091484439365daf2264235773bde486a5c3cdb3c9754fbd9",
+     "size": 19539
+    },
+    "hxb": {
+     "name": "montenegro.1m.hxb",
+     "sha256": "3e680676b020bf2b468b17ebdbfa76f4fd39962281ba70a9c37ff74ae2374053",
+     "size": 8956665
+    },
+    "route": {
+     "name": "montenegro.route",
+     "sha256": "dea04689d5f111aaf49a520144392ee4df01dbe5d2559e4b6f4089cc6f5532fe",
+     "size": 2043288
+    },
+    "search": {
+     "name": "montenegro.search",
+     "sha256": "24119c7a2c0e6c6e6eb9b69f474f0617492751fefaacb1a1ac3658b52a24535f",
+     "size": 2364543
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "montenegro",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "bc622e6e1ea696c7",
+ "region": "montenegro",
+ "schema": 1
+}
