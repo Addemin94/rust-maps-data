@@ -1,6 +1,6 @@
 {
   "binaries": "latest",
-  "pipeline_suffix": "",
+  "pipeline_suffix": "r2",
   "data_repo": "Addemin94/rust-maps-data",
   "sources": [
     {

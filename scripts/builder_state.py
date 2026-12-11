@@ -264,19 +264,24 @@ def fetch_graph(a, pc, entry, rid):
     head = entry.get("head")
     if not (pc["hourly"] and head and a.mode in ("anchor", "hourly") and a.timestamp):
         return None
+    def fresh(why):
+        # A fresh epoch (no bases), but the OSM state carries over: the region keeps rolling
+        # forward (a cut region has no extract to download; others resync only by resync_days).
+        rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
+        names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
+        return {"epoch": None, "epoch_started": None, "bases": [], "idents": False, "why": why,
+                "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None,
+                "pbf": restore_osm(a, pc, names, a.dest, rid)}
     if entry.get("pipeline_version") != a.pipeline_version:
         print(f"pipeline_version {entry.get('pipeline_version')} -> {a.pipeline_version}: fresh epoch")
-        return {"epoch": None, "epoch_started": None, "bases": [], "idents": False, "why": "pipeline_version changed: fresh epoch",
-                "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None, "pbf": None}
+        return fresh("pipeline_version changed: fresh epoch")
     epoch, started = head.get("epoch"), head.get("epoch_started")
     try:
         age = (now_utc() - publish.parse_time(started)).days
     except Exception:
         age = None
     if not epoch or age is None or age >= pc["epoch_max_days"]:
-        return {"epoch": None, "epoch_started": None, "bases": [], "idents": False,
-                "why": f"epoch {epoch} started {started} ({age} days, limit {pc['epoch_max_days']}): fresh epoch",
-                "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None, "pbf": None}
+        return fresh(f"epoch {epoch} started {started} ({age} days, limit {pc['epoch_max_days']}): fresh epoch")
     builds = patch_graph.load_days(a.root, rid, epoch, (head.get("graph") or {}).get("days") or [])
     if not builds or builds[-1]["build"] != head["build"]:
         print(f"::warning::the patch graph does not end at the head {head['build']}; using the release bases")
