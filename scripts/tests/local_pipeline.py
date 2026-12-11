@@ -97,6 +97,11 @@ def main():
     if not matrix:
         print("nothing to build")
         return
+    # The run's shared planet diffs (the `diffs` job).
+    planet = None
+    if kv.get("diffs_from"):
+        planet = os.path.join(w, "planet-diffs")
+        run(py + [s("planet_diffs.py"), "--url", kv["diffs_url"], "--from", kv["diffs_from"], "--to", kv["diffs_to"], "--dir", planet], env)
     tag = None
     if kv.get("anchors") == "true":
         po = os.path.join(rd, "prepare.out")
@@ -110,10 +115,14 @@ def main():
         run(py + [s("builder_state.py"), "fetch", "--config", cp, "--repo", REPO, "--region", rid, "--pipeline-version", pv,
                   "--dest", bdir, "--mode", mode, "--timestamp", m.get("timestamp", ""), "--root", checkout,
                   "--bin", os.path.join(bins, "rust-maps")], env)
+        if planet:
+            shutil.copytree(planet, os.path.join(bdir, "diffs"), dirs_exist_ok=True)
         cmd = py + [s("build_region.py"), "--config", cp, "--region", rid, "--sources", ",".join(m["sources"]), "--bin-dir", bins,
                     "--pipeline-version", pv, "--work", work, "--out", odir, "--builder-dir", bdir, "--wrap", a.wrap]
         if mode:
-            cmd += ["--mode", mode, "--replication", m["replication"], "--to-seq", str(m["sequence"])]
+            cmd += ["--mode", mode, "--replication", m["replication"], "--to-seq", str(m["sequence"]), "--api-budget", kv.get("api_budget", "20")]
+            if planet:
+                cmd += ["--diffs-provided"]
         p = run(cmd, env, check=False)
         if p.returncode == 3:
             print(f"{rid}: skipped (no OSM state for an hourly build)")

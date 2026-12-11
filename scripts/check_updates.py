@@ -49,6 +49,12 @@ import urllib.request
 
 UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
 
+# IPv4 first: runners may resolve IPv6 addresses they have no route to.
+import socket  # noqa: E402
+
+_getaddrinfo = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: sorted(_getaddrinfo(*a, **k), key=lambda r: r[0] != socket.AF_INET)
+
 
 def _load_sources():
     spec = importlib.util.spec_from_file_location("rm_sources", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.py"))
@@ -203,7 +209,11 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
     # The first diff this region needs (for the run's shared diffs download).
     start = None
     if mode:
-        if head and head.get("sequenceNumber") is not None and norm_url(head.get("stream")) == norm_url(rep["replication"]):
+        if head and pc.get("replication") and pub.get("timestamp"):
+            # The OSM state is the daily anchor's PBF (the legacy entry): every build of the day
+            # applies the diffs since its data time again.
+            start = seq_at(st, pub["timestamp"])
+        elif head and head.get("sequenceNumber") is not None and norm_url(head.get("stream")) == norm_url(rep["replication"]):
             start = int(head["sequenceNumber"]) + 1
         else:
             base_ts = (head or {}).get("timestamp") or (pub or {}).get("timestamp")
@@ -219,9 +229,11 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
     pub_cell = f"head {head.get('build')} seq {head.get('sequenceNumber')}" if head else (f"{sources.published_source(pub)} {pub.get('sequenceNumber')}" if pub else "-")
     rows.append((rid, rep["name"], cell, pub_cell, ("; ".join(reasons) + f" [{mode}]") if mode else "up to date"))
     if mode:
-        order = [rep["name"]] + [s["name"] for s in rsrcs if s["name"] != rep["name"] and s["name"] not in down]
+        # The extract sources in order (the diffs stream is not one of them with planet diffs).
+        order = [x["name"] for x in rsrcs if x["name"] not in down] if pc.get("replication") else \
+            [rep["name"]] + [x["name"] for x in rsrcs if x["name"] != rep["name"] and x["name"] not in down]
         include.append({
-            "id": rid, "geofabrik": r["geofabrik"], "tolerance": r["tolerance"], "source": rep["name"], "sources": order,
+            "id": rid, "geofabrik": r["geofabrik"], "tolerance": r["tolerance"], "source": order[0] if order else rep["name"], "sources": order,
             "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
             "mode": mode, "replication": rep["replication"], "diffs_from": start,
         })

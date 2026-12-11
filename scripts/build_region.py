@@ -880,8 +880,8 @@ def main():
             "head": bases.get("head"), "publish": "patches" if args.mode == "hourly" else "full",
             "resync": bool(((built.get("diffs") or {}).get("clip") or {}).get("incomplete")),
             "clip": (built.get("diffs") or {}).get("clip"),
-            "source_extract": extract or (bases.get("pbf") or {}).get("extract_source") and
-            {k: (bases.get("pbf") or {}).get(k) for k in ("extract_source", "extract_sequence", "extract_timestamp")}}
+            # A new extract this build (its source and time; the OSM state's otherwise carries over).
+            "source_extract": extract}
            if args.mode else {}),
         # What the builder did (patch builds only): identity state restored, the route partition
         # (fresh, carried or re-partitioned) and its step times.

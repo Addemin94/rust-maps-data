@@ -68,7 +68,8 @@ import split  # noqa: E402  (files over GitHub's asset limit)
 
 STATE_TAG = "builder-state"
 DEFAULTS = {"enabled": True, "bases": 2, "epoch_max_days": 28, "state_release": STATE_TAG,
-            "hourly": False, "levels": [24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 28, "pbf_save_days": 7}
+            "hourly": False, "levels": [24], "epoch_edge": False, "keep_patch_days": 28, "resync_days": 28, "pbf_save_days": 7,
+            "replication": None}
 
 
 def patch_cfg(cfg):
@@ -489,13 +490,18 @@ def save_osm(a, rel, tag, rid):
         pass
     if m.get("mode") == "anchor" and (old is None or m.get("source_extract") or age is None or age >= pc["pbf_save_days"]):
         a.pbf = True
-    if pc["pbf_save_days"] == 0:
-        a.pbf = True  # world-wide diffs (planet): the state is saved every build, no diffs kept
+    planet = bool(pc.get("replication"))
+    if planet:
+        # World-wide diffs (planet): the PBF is saved by each daily anchor (and after a new
+        # extract); the builds in between restore it and re-apply the run's cached planet diffs
+        # since (seconds to clip), so no diffs are kept here.
+        a.pbf = m.get("mode") == "anchor" or bool(m.get("source_extract")) or old is None
     hdr = pbf_header(pbf)
     if a.pbf or old is None:
+        carry = {k: v for k, v in (old or {}).items() if k.startswith("extract_")}
         info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
                 "sha256": sha256_file(pbf), "size": os.path.getsize(pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
-                **{k: v for k, v in (a.extract or {}).items()}}
+                **(a.extract or carry)}
         os.makedirs(a.state, exist_ok=True)
         meta = os.path.join(a.state, f"{rid}.osm.pbf.json")
         print(f"saving the OSM state {os.path.basename(pbf)} ({publish.human_mb(info['size'])}, sequence {info['sequence']})")
@@ -514,8 +520,8 @@ def save_osm(a, rel, tag, rid):
         base_seq = info["sequence"]
     else:
         base_seq = old.get("sequence")
-    # The diffs after the saved PBF (a cache for the next builds).
-    if a.diffs and os.path.isdir(a.diffs) and base_seq is not None:
+    # The diffs after the saved PBF (a cache for the next builds; not for planet diffs).
+    if a.diffs and os.path.isdir(a.diffs) and base_seq is not None and not planet:
         import tarfile
         os.makedirs(a.state, exist_ok=True)
         tp = os.path.join(a.state, f"{rid}.diffs.tar")
