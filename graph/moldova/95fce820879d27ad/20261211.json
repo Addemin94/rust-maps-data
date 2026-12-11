@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:10:48Z",
+   "epoch": "95fce820879d27ad",
+   "epoch_started": "2026-12-11T18:10:48Z",
+   "files": {
+    "areas": {
+     "name": "moldova.areas",
+     "sha256": "f1fa94501624e751eb968e2557d3401986d06b0d05d593b935444db1fadfa4ed",
+     "size": 129187
+    },
+    "hxb": {
+     "name": "moldova.1m.hxb",
+     "sha256": "898ab9fa83fc8e1d3914d55bc96008e5fcc7509c1f6bd0c0768e58c6786b1f45",
+     "size": 30154438
+    },
+    "route": {
+     "name": "moldova.route",
+     "sha256": "a4d420836a247840749332d920dc9f258eeac1f8d10071a92266e6e75c1376bd",
+     "size": 8917984
+    },
+    "search": {
+     "name": "moldova.search",
+     "sha256": "8b75058d1a61fbf14d5978891f7014afb81a48ee26096a6a2d0e4b58684de057",
+     "size": 18044476
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "moldova",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "95fce820879d27ad",
+ "region": "moldova",
+ "schema": 1
+}
