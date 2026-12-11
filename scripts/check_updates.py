@@ -137,6 +137,31 @@ def day(ts):
 
 
 STATE_CACHE = {}
+OSM_STATE = {}
+
+
+def osm_state(cfg, rid):
+    """The region's saved OSM state (builder-state `<id>.osm.pbf.json`: sequence, timestamp,
+    base_url), or None. One asset listing per run."""
+    if "assets" not in OSM_STATE:
+        OSM_STATE["assets"] = {}
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import publish
+            OSM_STATE["publish"] = publish
+            tag = ((cfg.get("patches") or {}).get("state_release")) or "builder-state"
+            rel = publish.api_get(f"repos/{cfg['data_repo']}/releases/tags/{tag}")
+            if rel and rel.get("id"):
+                OSM_STATE["assets"] = {x["name"]: x for x in publish.list_assets(cfg["data_repo"], rel["id"])}
+        except Exception as e:  # no state known: the extract's time is used
+            print(f"::warning::builder state unreadable ({e})")
+    a = OSM_STATE["assets"].get(f"{rid}.osm.pbf.json")
+    if not a:
+        return None
+    try:
+        return json.loads(OSM_STATE["publish"].download_asset(cfg["data_repo"], a["id"]))
+    except Exception:
+        return None
 
 
 def seq_at(st, ts, hours=1):
@@ -164,6 +189,10 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
         return False
     rid = r["id"]
     head = (pub or {}).get("head") or {}
+    if r.get("osmfr_parent") and pc.get("replication") and osm_state(cfg, rid) is None:
+        # Its base is cut from the parent extract by the bases workflow; nothing to build before.
+        rows.append((rid, "-", "-", "-", f"waiting for its base (bases.yml: the {r['osmfr_parent']} extract clipped)"))
+        return True
     try:
         key = (rep["replication"], args.at_sequence)
         if key not in STATE_CACHE:
@@ -208,7 +237,14 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
                 mode = "hourly"
     # The first diff this region needs (for the run's shared diffs download).
     start = None
-    if mode:
+    info = osm_state(cfg, rid) if mode and pc.get("replication") else None
+    if mode and info and info.get("timestamp"):
+        # The saved OSM state: the diffs after it (the same stream: by sequence, else by time).
+        if norm_url(info.get("base_url")) == norm_url(rep["replication"]) and info.get("sequence") is not None:
+            start = int(info["sequence"]) + 1
+        else:
+            start = seq_at(st, info["timestamp"])
+    elif mode:
         if head and pc.get("replication") and pub.get("timestamp"):
             # The OSM state is the daily anchor's PBF (the legacy entry): every build of the day
             # applies the diffs since its data time again.
@@ -233,7 +269,7 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
         order = [x["name"] for x in rsrcs if x["name"] not in down] if pc.get("replication") else \
             [rep["name"]] + [x["name"] for x in rsrcs if x["name"] != rep["name"] and x["name"] not in down]
         include.append({
-            "id": rid, "geofabrik": r["geofabrik"], "tolerance": r["tolerance"], "source": order[0] if order else rep["name"], "sources": order,
+            "id": rid, "tolerance": r["tolerance"], "source": order[0] if order else rep["name"], "sources": order,
             "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
             "mode": mode, "replication": rep["replication"], "diffs_from": start,
         })
@@ -289,6 +325,7 @@ def main():
     regions = [by_id[w] for w in wanted] if wanted else [r for r in cfg["regions"] if r.get("enabled")]
 
     STATE_CACHE.clear()
+    OSM_STATE.clear()
     latest = load_latest(latest_src)
     published = latest["regions"]
 
@@ -345,7 +382,6 @@ def main():
             fallback = [src["name"]] + [s["name"] for s in rsrcs if s["name"] != src["name"] and s["name"] not in down]
             include.append({
                 "id": rid,
-                "geofabrik": r["geofabrik"],
                 "tolerance": r["tolerance"],
                 "source": src["name"],
                 "sources": fallback,

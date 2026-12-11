@@ -9,9 +9,18 @@ now runs on the 6-hour schedule): a **daily anchor** (the first build of each UT
 full files and patches as a `data-…` release, any later build of the day **patches only** into
 the day's `patches-YYYY-MM-DD` release.
 
-**Regions** (48, every country Geofabrik lists under `europe/`, without its groupings `alps`,
-`dach`, `britain-and-ireland`, `great-britain` and the Portuguese `azores`; Russia is not under
-`europe/`; Turkey and Georgia are): `albania`, `andorra`, `austria`, `belarus`, `belgium`, `bosnia-herzegovina`, `bulgaria`, `croatia`, `cyprus`, `czech-republic`, `denmark`, `estonia`, `faroe-islands`, `finland`, `france`, `georgia`, `germany`, `greece`, `guernsey-jersey`, `hungary`, `iceland`, `ireland-and-northern-ireland`, `isle-of-man`, `italy`, `kosovo`, `latvia`, `liechtenstein`, `lithuania`, `luxembourg`, `macedonia`, `malta`, `moldova`, `monaco`, `montenegro`, `netherlands`, `norway`, `poland`, `portugal`, `romania`, `serbia`, `slovakia`, `slovenia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. Each is built on its own (no cut set). `ireland-and-northern-ireland` is the whole island (Geofabrik has no Ireland-only extract); it overlaps `united-kingdom` in Northern Ireland, and `--data-dir` servers route each request to one region.
+**Regions** (49: the European countries; Russia is its own top-level region, Turkey and Georgia
+are included), each on its own, all from **openstreetmap.fr** (no other provider):
+- **25 from their own osm.fr extract** (`osmfr` path; the extract's `.poly` is the clip and
+  coverage polygon): `andorra`, `austria`, `belgium`, `czech-republic`, `denmark`, `finland`, `france`, `germany`, `guernsey`, `ireland`, `italy`, `jersey`, `luxembourg`, `monaco`, `netherlands`, `norway`, `poland`, `portugal`, `slovakia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. `ireland` is the island (osm.fr's
+  `ireland`), `guernsey` and `jersey` are osm.fr's `guernesey` and `jersey`.
+- **24 cut from osm.fr's europe extract** (`osmfr_parent: europe`), because osm.fr has no
+  extract of them: `albania`, `belarus`, `bosnia-herzegovina`, `bulgaria`, `croatia`, `cyprus`, `estonia`, `faroe-islands`, `georgia`, `greece`, `hungary`, `iceland`, `isle-of-man`, `kosovo`, `latvia`, `liechtenstein`, `lithuania`, `macedonia`, `malta`, `moldova`, `montenegro`, `romania`, `serbia`, `slovenia`. Their polygon is the country's
+  admin_level=2 boundary (one OSM API request each, `scripts/admin_poly.py`, covering-simplified by
+  `coverage.py`, committed as `pipeline/polys/<id>.geojson`); `.github/workflows/bases.yml`
+  downloads the europe extract once (~41 GB), cuts them all with `rust-maps extract` (complete
+  ways) and stores each as the region's OSM state. The map builds never download for them; a
+  resync means running `bases.yml` again.
 
 **Diffs and how gentle:** every region rolls forward with the **planet's hourly diffs**
 (`patches.replication`: https://planet.openstreetmap.org/replication/hour), downloaded **once per
@@ -24,8 +33,8 @@ missing nodes of such ways come from the OSM API (batched, one request at a time
 identifying User-Agent, at most `patches.api_budget_per_run` (300) requests per run shared by the
 regions, ≤ 20 per region, no retries; a region whose edge stays incomplete starts its next build
 from a fresh extract). All regions roll to the same cut-off (the newest planet hour at the check).
-The **base extract** is openstreetmap.fr's where it has the country (22 regions), else
-Geofabrik's, downloaded only for the first build, every `patches.resync_days` (28) or a resync;
+The **base extract** is openstreetmap.fr's (or, for the regions above, cut from its europe
+extract), downloaded only for the first build, every `patches.resync_days` (28) or a resync;
 a fresh extract also gets the missing nodes of ways crossing its polygon's edge (osm.fr extracts
 leave them out). The extract polygon (exact, unsimplified) is the clip polygon and the published
 coverage polygon, kept with the OSM state. Hourly instead of 6-hourly is a cron change only.
@@ -169,40 +178,27 @@ and cleanup steps) and `publish`. Within those jobs only the steps that call the
 
 ### Download sources
 
-`sources` in `pipeline/regions.json` lists where extracts come from, in order of preference
-(`scripts/sources.py`; without the key: Geofabrik, then openstreetmap.fr):
+`sources` in `pipeline/regions.json` (`scripts/sources.py`):
 
-| Source | PBF | `.md5` | `state.txt` | sequence | extract polygon (`poly`) |
-|---|---|---|---|---|---|
-| `geofabrik` | `https://download.geofabrik.de/<geofabrik>-latest.osm.pbf` (Sweden ≈ 1.09 GB) | yes | `<geofabrik>-updates/state.txt` | daily | `https://download.geofabrik.de/<geofabrik>.poly` (redirects to `<geofabrik>/<name>.poly`) |
-| `openstreetmap.fr` | `https://download.openstreetmap.fr/extracts/<osmfr>-latest.osm.pbf` (Sweden ≈ 1.19 GB, a slightly different extract polygon) | no | `<osmfr>.state.txt` | minutely | `https://download.openstreetmap.fr/polygons/<osmfr>.poly` |
+| Source | PBF | `state.txt` | extract polygon (`poly`) |
+|---|---|---|---|
+| `openstreetmap.fr` | `https://download.openstreetmap.fr/extracts/<osmfr>-latest.osm.pbf` (Sweden ≈ 1.19 GB) | `<osmfr>.state.txt` | `https://download.openstreetmap.fr/polygons/<osmfr>.poly` |
+| `openstreetmap.fr-europe` | its europe extract (`<osmfr_parent>` = `europe`, ~41 GB), only for `bases.yml` | `europe.state.txt` | the region's `poly` file |
 
-`<geofabrik>` / `<osmfr>` are the region's `geofabrik` and `osmfr` paths (`osmfr` defaults to
-the `geofabrik` path). A region can restrict or reorder its sources with `"sources": [names]`.
+Extracts are needed only to start a region (or resync it); the diffs are the planet's
+(`patches.replication`). Downloads prefer IPv4 (runners resolve IPv6 addresses they cannot reach).
+Geofabrik is not used: since 2026-12-09 `download.geofabrik.de` refuses many connections from
+GitHub-hosted runners, and one provider keeps every region's polygon consistent.
 
-How a source is chosen (check job), gently on the mirrors:
-
-- The source the **published** build came from (`latest.json` `source.name`; entries without it
-  were built from Geofabrik) is tried first, then the others in configured order, so the source
-  does not flip back and forth between runs. To go back to the first-listed source after a
-  fallback, run once with the `source` input (e.g. `geofabrik`); later runs then stick to it.
-- The probe is the `state.txt` GET itself (10 s timeout, 2 tries); the first source that answers
-  is used and the rest are not contacted. A source whose host does not answer is not probed again
-  in the same run (also not for other regions), and the build job does not fall back to it.
-  Since 2026-12-09 `download.geofabrik.de` refuses connections from GitHub-hosted runners, so the
-  pipeline currently runs on openstreetmap.fr.
-- The build job tries the chosen source, then the fallbacks the check passed on (`sources` in the
-  matrix), **one full download per source**; a source that fails (network error, short read,
-  failed check) is skipped for the next one. If none delivers, the region fails clearly (its
-  draft assets are removed as for any failed build).
+- The build job downloads the region's extract (one full download; retried only when the file
+  was replaced during the download). If it fails, the region fails clearly (its draft assets are
+  removed as for any failed build) and the next run tries again.
 
 ### What "built" means (the download race)
 
-The sources replace the PBF and `state.txt` (Geofabrik also the `.md5`) daily, possibly while the
-job is downloading. The build records what it actually converted:
+The source replaces the PBF and `state.txt` from time to time, possibly while the job is
+downloading. The build records what it actually converted:
 
-- **with `.md5`** (Geofabrik): md5 of the downloaded bytes, compared with the `.md5` fetched right
-  after the download; a mismatch (file replaced mid-download) retries the download, up to 3 times;
 - **without `.md5`** (openstreetmap.fr): the bytes received must equal `Content-Length` (a
   response without it is refused), and the file must not have been replaced during the download:
   `ETag` / `Last-Modified` / `Content-Length` of the download response are compared with a `HEAD`
@@ -252,7 +248,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
       },
       "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.manifest.json",
       "binaries": { "tag": "bin-0.1.0-b4d3baf", "version": "0.1.0-b4d3baf", "commit": "b4d3baf0c2…(40 hex)" },
-      "source": { "name": "geofabrik", "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" },
+      "source": { "name": "openstreetmap.fr", "url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf", "sha256": "64 hex", "size": 1090123456, "timestamp": "2026-12-13T20:21:52Z" },
       "coverage": { "name": "sweden.coverage.geojson", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.coverage.geojson", "size": 3285, "sha256": "64 hex", "bbox": [10.54138, 55.02652, 24.22472, 69.06643], "source": "geofabrik" }
     }
   }
@@ -277,7 +273,7 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
 | `.head` | optional (regions built hourly): the region's newest build, which may be newer than the release above (the daily anchor). `build` (id `YYYYMMDDTHHMMZ`, its data time), `release` (the release holding its patches: `patches-YYYY-MM-DD`, or the anchor's `data-…`), `full` (whether that release holds its full files), `level` (0 a build between anchors; the top level, 1 with `levels` `[24]`, a daily anchor), `timestamp`, `sequenceNumber` (of the replication `stream`), `built`, `stream` (the replication URL), `epoch`, `epoch_started`, `files.<kind>` (`name`, `size`, `sha256`, and `patches`: `[{name, size, sha256, base_sha256}]` into this build) and `graph` (`path` of the graph day files next to latest.json, `days` with builds in this epoch). Clients that know `head` install it ([patch graph](#hourly-builds-and-the-patch-graph)); older clients ignore it and follow the daily anchor. |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
-| `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
+| `.source` | optional (newer entries; absent = Geofabrik, the provider of the first releases): the extract that was built: `name` (`openstreetmap.fr`, `openstreetmap.fr-europe`; older entries `geofabrik`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
 | `.coverage` | optional (newer entries; absent when the release has no coverage file): the region's [coverage polygon](#coverage-polygon) `<id>.coverage.geojson`: `name`, `url`, `size`, `sha256`, `bbox` (`[min_lon, min_lat, max_lon, max_lat]`) and the `source` whose extract polygon it is. Not one of `files` (those stay the four data kinds) |
 
 | `.cut` | optional: the region was built for [cross-border routing](#cut-sets-and-border-graphs): its cut `set`, the cut file's `hash`, and the set file itself published with the region (`<id>.cuts.json`: `name`, `url`, `size`, `sha256`) |
@@ -336,8 +332,7 @@ the last daily anchor:
   A build restores both, `rust-maps osc-fetch` downloads only the diffs not there yet (each minute
   diff is downloaded from openstreetmap.fr once), and `rust-maps builder --state ... --diffs ...`
   rolls the PBF forward and converts. An **extract** is downloaded only by a daily anchor: when
-  there is no OSM state (first build, lost state; the region's sources in order, openstreetmap.fr
-  first, Geofabrik as the fallback: a provider switch is one bigger patch), or when the state's
+  there is no OSM state (first build, lost state), or when the state's
   last extract is older than `patches.resync_days` and the source has a newer one. An hourly
   build without OSM state does nothing (exit 3); one whose minute diffs changed no element since
   the head publishes nothing (exit 4) and only keeps the diffs.
@@ -380,8 +375,7 @@ the last daily anchor:
   on the larger of `/` and `/mnt`, and `build_region.py` fails with a clear message when the free
   space is below ~5× the region's PBF.
 - **Asset counts** (GitHub: 1,000 per release): a daily `data-…` release holds per region its 4
-  files, coverage, `.sha256`, manifest and its patches (4 per base; Geofabrik-daily regions have
-  one base, the previous anchor): ~11–15 assets, ~550 for 48 regions; a `patches-YYYY-MM-DD`
+  files, coverage, `.sha256`, manifest and its patches (4 per base): ~11–15 assets, ~550 for 48 regions; a `patches-YYYY-MM-DD`
   release spills over into `-2`, `-3`, ... past 900.
 
 ## Cut sets and border graphs
@@ -450,24 +444,21 @@ the region's manifest and `latest.json` entry then have no `coverage`.
   "binaries": "latest",
   "pipeline_suffix": "",
   "data_repo": "Addemin94/rust-maps-data",
-  "geofabrik_base": "https://download.geofabrik.de",
   "sources": [
-    { "name": "geofabrik", "region_key": "geofabrik",
-      "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
-      "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
-      "state": "https://download.geofabrik.de/{path}-updates/state.txt",
-      "poly": "https://download.geofabrik.de/{path}.poly" },
     { "name": "openstreetmap.fr", "region_key": "osmfr",
       "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf", "md5": null,
       "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
-      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly" }
+      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly" },
+    { "name": "openstreetmap.fr-europe", "region_key": "osmfr_parent",
+      "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf", "md5": null,
+      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt", "poly": null }
   ],
-  "keep_releases_per_region": 4,
-  "keep_binary_releases": 5,
+  "patches": { "hourly": true, "levels": [24], "replication": "https://planet.openstreetmap.org/replication/hour", "...": "..." },
   "regions": [
-    { "id": "sweden", "geofabrik": "europe/sweden", "osmfr": "europe/sweden", "enabled": true, "tolerance": 1,
-      "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" },
-      "test_search": { "q": "Drottninggatan Stockholm", "expect_kind": "street", "expect_city": "Stockholm" } }
+    { "id": "sweden", "osmfr": "europe/sweden", "sources": ["openstreetmap.fr"], "enabled": true, "tolerance": 1,
+      "test_route": { "from": [57.7089, 11.9746], "to": [59.3326, 18.0649], "profile": "car" } },
+    { "id": "greece", "osmfr_parent": "europe", "poly": "pipeline/polys/greece.geojson",
+      "sources": ["openstreetmap.fr-europe"], "enabled": true, "tolerance": 1 }
   ]
 }
 ```
@@ -477,26 +468,25 @@ the region's manifest and `latest.json` entry then have no `coverage`.
 | `binaries` | `"latest"` (newest published `bin-…` release) or a `bin-…` tag to pin the binaries |
 | `pipeline_suffix` | optional, letters/digits/`.` (e.g. `r1`); appended to the derived `pipeline_version` |
 | `keep_releases_per_region`, `keep_binary_releases` | pruning (see publish above) |
-| `sources` | download sources in order of preference: `name`, `region_key` (the region field holding its path), URL templates `pbf`, `md5` (or `null`), `state`, `poly` (the extract polygon; `null` = none; missing = the default for `geofabrik` / `openstreetmap.fr`, none for other names) with `{path}`; https only. Without it: Geofabrik (at `geofabrik_base`), then openstreetmap.fr |
-| `regions[]` | `id` (lowercase, used in file names), `geofabrik` path, optional `osmfr` path (default: the `geofabrik` path), optional `sources` (names, to restrict / reorder), `enabled`, `tolerance` (m), `test_route`, optional `test_search` |
+| `sources` | download sources: `name`, `region_key` (the region field holding its path), URL templates `pbf`, `md5` (or `null`), `state`, `poly` (the extract polygon; `null` = the region's `poly` file) with `{path}`; https only |
+| `patches` | patch builds: `hourly` (builds from diffs), `levels`, `replication` (the planet's hourly diffs), `api_budget_per_run`, `resync_days`, `epoch_max_days`, `keep_patch_days`, `state_release`, … (see the sections above) |
+| `regions[]` | `id` (lowercase, used in file names), `osmfr` (its osm.fr extract) or `osmfr_parent` + `poly` (cut from that extract by `bases.yml`), `sources`, `enabled`, `tolerance` (m), optional `test_route`, `test_search` |
 
 ### Add a region
 
-1. Find its path on <https://download.geofabrik.de/> (the part before `-latest.osm.pbf`, e.g.
-   `europe/norway`, `europe/germany/bayern`). Check that `<path>-updates/state.txt` exists. Find
-   the same on <https://download.openstreetmap.fr/extracts/> (`<path>.state.txt` must exist); set
-   `osmfr` if its path differs, or `"sources": ["geofabrik"]` if it has no such extract. Check that
-   both polygons exist (`https://download.geofabrik.de/<path>.poly`,
-   `https://download.openstreetmap.fr/polygons/<osmfr>.poly`): a missing one fails the build.
-2. Add an entry: `id` (lowercase, used in file names), `geofabrik`, `osmfr`, `enabled`, `tolerance`
-   (metres), and a `test_route` between two points on roads inside the region
-   (`[lat, lon]`, profile `car`/`bike`/`foot`) roughly 50–500 km apart. Optionally a
-   `test_search`: a query (`q`) and what must be among its top 3 results (`expect_kind`:
-   `address`/`street`/`place`/`poi`, `expect_city`: the result's city or a part of its label),
-   e.g. a well-known street and its city.
+1. If openstreetmap.fr has an extract of it (<https://download.openstreetmap.fr/extracts/>, with
+   `<path>.state.txt` and `polygons/<path>.poly`): an entry with `osmfr: <path>` and
+   `"sources": ["openstreetmap.fr"]`. Else: its admin_level=2 polygon (`scripts/admin_poly.py
+   --relation <id> …`, then `coverage.py` into `pipeline/polys/<id>.geojson`), an entry with
+   `osmfr_parent` (the osm.fr extract that contains it), `poly` and
+   `"sources": ["openstreetmap.fr-europe"]`, and a run of `bases.yml` for it.
+2. `id` (lowercase, used in file names), `enabled`, `tolerance` (metres); optionally a
+   `test_route` between two points on roads inside the region (`[lat, lon]`, profile
+   `car`/`bike`/`foot`) and a `test_search` (a query `q` and what must be among its top 3:
+   `expect_kind`, `expect_city`).
 3. Try it without publishing: run the workflow manually with `regions=<id>`, `publish=false`
    (and `force=true`).
-4. Set `enabled: true` and commit; the next daily run builds it (never published yet).
+4. Set `enabled: true` and commit; the next run builds it.
 
 Sizing: a hosted runner has 2 vCPUs, ~7 GB RAM and ~14 GB free on `/` (plus a larger `/mnt`
 scratch disk that the job uses when present). Regions up to roughly 2–3× Sweden fit; much larger
@@ -555,7 +545,7 @@ gh run watch --repo Addemin94/rust-maps-data
 Inputs: `force` (rebuild regardless of data state), `regions` (comma list; empty = all enabled;
 disabled regions may be named explicitly), `publish` (default on; off = dry run), `binaries`
 (empty = `regions.json`; `latest` or a `bin-…` tag), `source` (`auto` = the source used last,
-else the first that answers; or a source name to use only that one, e.g. to return to Geofabrik).
+else the first that answers; or a source name to use only that one).
 
 ### Running the scripts locally
 
@@ -593,7 +583,7 @@ python3 -I scripts/publish.py prune-binaries --dry-run
 ## Cost (runner minutes)
 
 This repository is public, so its standard GitHub-hosted runners cost nothing (no minute quota).
-A Sweden build job took ~24 minutes on a 2-vCPU runner (download from Geofabrik ~16, convert ~5,
+A Sweden build job took ~24 minutes on a 2-vCPU runner (the extract download ~16, convert ~5,
 the rest ~3; convert 311 s = map 79 + hxb 118 + route+verify 96 + areas 2 + search 17, peak
 memory 5.4 GB) when it still compiled the converter; with prebuilt binaries there is no cargo
 build any more. Regions up to roughly 2–3× Sweden fit a standard runner (~14 GB free disk, plus a
@@ -622,15 +612,11 @@ release assets are limited to 2 GiB per file.
 
 ## Known limitations
 
-- Builds from different sources are not identical for the same day: openstreetmap.fr's Sweden
-  extract polygon differs slightly from Geofabrik's (1.19 vs 1.09 GB PBF), so a
-  source switch changes the files beyond the OSM edits.
-- The source sticks: after a fallback the pipeline stays on openstreetmap.fr even once Geofabrik
-  answers again, until a run with `source=geofabrik`.
-- Daily-only regions are rebuilt when their source has newer data (Geofabrik: once a day); when
-  Geofabrik stalls, nothing is rebuilt. Hourly regions depend on the openstreetmap.fr minute
-  diffs; while those are unreachable, no hourly build runs (a daily anchor falls back to an
-  extract).
+- One provider: openstreetmap.fr (extracts) and the planet (diffs). A country without an osm.fr
+  extract is cut from its 41 GB europe extract (`bases.yml`, by hand), so its resync is manual.
+- Regions first built from Geofabrik extracts on 2026-12-11 keep that base (rolled forward with the
+  planet diffs) until `bases.yml` reseeds them from osm.fr with their own polygon.
+- When the planet replication is unreachable no build runs; the next run catches up.
 - `latest.json` is rewritten (one commit, plus one for the graph day file) by every build between
   anchors: up to 6 small commits a day per region (two per build: the graph file, then latest.json).
 - `raw.githubusercontent.com` caches `latest.json` for a few minutes; the check job may see a

@@ -558,6 +558,40 @@ def pbf_header(pbf):
     return {"sequence": h.get("replication_sequence"), "timestamp": h.get("replication_timestamp"), "base_url": h.get("replication_url")}
 
 
+def cmd_seed(a):
+    """A region's base cut from a larger extract (bases.yml): its OSM state (PBF, clip polygon)."""
+    rid = a.region
+    with open(a.config) as f:
+        tag = patch_cfg(json.load(f))["state_release"]
+    rel = state_release(a.repo, tag)
+    if rel is None:
+        made = publish.api_write("POST", f"repos/{a.repo}/releases", {
+            "tag_name": tag, "name": "Builder state (not map data)", "prerelease": True,
+            "body": "Identity state of the last build per region (rust-maps patches). Not map data; replaced by every build."}, check=False)
+        rel = made if made and made.get("id") else state_release(a.repo, tag, tries=6)
+    hdr = pbf_header(a.pbf)
+    info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
+            "sha256": sha256_file(a.pbf), "size": os.path.getsize(a.pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "extract_source": a.source, "extract_sequence": hdr.get("sequence"), "extract_timestamp": hdr.get("timestamp")}
+    for x in publish.list_assets(a.repo, rel["id"]):
+        if x["name"] == f"{rid}.osm.pbf.json":
+            publish.delete_asset(a.repo, x)
+    d = os.path.dirname(os.path.abspath(a.pbf))
+    target = os.path.join(d, f"{rid}.osm.pbf")
+    if os.path.abspath(a.pbf) != target:
+        os.replace(a.pbf, target)
+    info["parts"] = put_state_file(a.repo, tag, rel, target).get("parts")
+    cov = os.path.join(d, f"{rid}.coverage.geojson")
+    if os.path.abspath(a.coverage) != cov:
+        shutil.copyfile(a.coverage, cov)
+    put_state_file(a.repo, tag, rel, cov)
+    meta = os.path.join(d, f"{rid}.osm.pbf.json")
+    with open(meta, "w") as f:
+        json.dump(info, f)
+    publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
+    print(f"{rid}: base seeded ({publish.human_mb(info['size'])}, {info['timestamp']}, from {a.source})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -582,8 +616,15 @@ def main():
     s.add_argument("--pbf", action="store_true", help="also save the rolled-forward PBF (daily anchors)")
     s.add_argument("--extract", type=json.loads, default=None, help="JSON {extract_sequence, extract_timestamp, ...} of a new extract")
     s.add_argument("--dry-run", action="store_true")
+    sd = sub.add_parser("seed")
+    sd.add_argument("--config", default="pipeline/regions.json")
+    sd.add_argument("--repo", default=os.environ.get("DATA_REPO", "Addemin94/rust-maps-data"))
+    sd.add_argument("--region", required=True)
+    sd.add_argument("--pbf", required=True)
+    sd.add_argument("--coverage", required=True)
+    sd.add_argument("--source", default="openstreetmap.fr-europe")
     a = ap.parse_args()
-    {"fetch": cmd_fetch, "save": cmd_save}[a.cmd](a)
+    {"fetch": cmd_fetch, "save": cmd_save, "seed": cmd_seed}[a.cmd](a)
 
 
 if __name__ == "__main__":

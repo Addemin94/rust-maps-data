@@ -472,7 +472,7 @@ def main():
     region = next((r for r in cfg["regions"] if r["id"] == args.region), None)
     if region is None:
         sys.exit(f"region {args.region!r} not in {args.config}")
-    rid, gpath, tol = region["id"], region["geofabrik"], region["tolerance"]
+    rid, gpath, tol = region["id"], region.get("osmfr") or region.get("osmfr_parent") or region.get("geofabrik"), region["tolerance"]
     rsrcs = {s["name"]: s for s in sources.region_sources(cfg, region)}
     order = [n.strip() for n in args.sources.split(",") if n.strip()] or list(rsrcs)
     bad = [n for n in order if n not in rsrcs]
@@ -535,6 +535,9 @@ def main():
                     srcs = [s0] + [x for x in srcs if x is not s0]
         except Exception as e:  # a resync is optional
             log(f"::warning::resync check failed ({e}); keeping the OSM state")
+    if not use_state and args.mode and region.get("osmfr_parent"):
+        sys.exit(f"{rid} has no extract of its own: its base is cut from the {region['osmfr_parent']} extract by the bases workflow "
+                 f"(.github/workflows/bases.yml); run it for {rid} first")
     if args.mode == "hourly" and not use_state and not resync:
         log("::warning::hourly build without OSM state: nothing built (the next daily anchor downloads an extract)")
         sys.exit(3)
@@ -836,7 +839,7 @@ def main():
     manifest = {
         "schema": 1,
         "region": rid,
-        "geofabrik": gpath,
+        "path": gpath,
         "source": {
             "name": src["name"] if src else None,
             "url": src["pbf"] if src else None,

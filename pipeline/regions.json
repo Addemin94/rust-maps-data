@@ -2,16 +2,7 @@
   "binaries": "latest",
   "pipeline_suffix": "",
   "data_repo": "Addemin94/rust-maps-data",
-  "geofabrik_base": "https://download.geofabrik.de",
   "sources": [
-    {
-      "name": "geofabrik",
-      "region_key": "geofabrik",
-      "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
-      "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
-      "state": "https://download.geofabrik.de/{path}-updates/state.txt",
-      "poly": "https://download.geofabrik.de/{path}.poly"
-    },
     {
       "name": "openstreetmap.fr",
       "region_key": "osmfr",
@@ -19,6 +10,14 @@
       "md5": null,
       "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
       "poly": "https://download.openstreetmap.fr/polygons/{path}.poly"
+    },
+    {
+      "name": "openstreetmap.fr-europe",
+      "region_key": "osmfr_parent",
+      "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
+      "md5": null,
+      "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+      "poly": null
     }
   ],
   "keep_releases_per_region": 2,
@@ -53,281 +52,287 @@
   "regions": [
     {
       "id": "albania",
-      "geofabrik": "europe/albania",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/albania.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "andorra",
-      "geofabrik": "europe/andorra",
       "osmfr": "europe/andorra",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "austria",
-      "geofabrik": "europe/austria",
       "osmfr": "europe/austria",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "belarus",
-      "geofabrik": "europe/belarus",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/belarus.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "belgium",
-      "geofabrik": "europe/belgium",
       "osmfr": "europe/belgium",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "bosnia-herzegovina",
-      "geofabrik": "europe/bosnia-herzegovina",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/bosnia-herzegovina.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "bulgaria",
-      "geofabrik": "europe/bulgaria",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/bulgaria.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "croatia",
-      "geofabrik": "europe/croatia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/croatia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "cyprus",
-      "geofabrik": "europe/cyprus",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/cyprus.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "czech-republic",
-      "geofabrik": "europe/czech-republic",
       "osmfr": "europe/czech_republic",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "denmark",
-      "geofabrik": "europe/denmark",
       "osmfr": "europe/denmark",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "estonia",
-      "geofabrik": "europe/estonia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/estonia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "faroe-islands",
-      "geofabrik": "europe/faroe-islands",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/faroe-islands.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "finland",
-      "geofabrik": "europe/finland",
       "osmfr": "europe/finland",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "france",
-      "geofabrik": "europe/france",
       "osmfr": "europe/france",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "georgia",
-      "geofabrik": "europe/georgia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/georgia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "germany",
-      "geofabrik": "europe/germany",
       "osmfr": "europe/germany",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "greece",
-      "geofabrik": "europe/greece",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/greece.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
-      "id": "guernsey-jersey",
-      "geofabrik": "europe/guernsey-jersey",
+      "id": "guernsey",
+      "osmfr": "europe/guernesey",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "hungary",
-      "geofabrik": "europe/hungary",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/hungary.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "iceland",
-      "geofabrik": "europe/iceland",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/iceland.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
-      "id": "ireland-and-northern-ireland",
-      "geofabrik": "europe/ireland-and-northern-ireland",
+      "id": "ireland",
+      "osmfr": "europe/ireland",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "isle-of-man",
-      "geofabrik": "europe/isle-of-man",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/isle-of-man.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "italy",
-      "geofabrik": "europe/italy",
       "osmfr": "europe/italy",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
+      ],
+      "enabled": true,
+      "tolerance": 1
+    },
+    {
+      "id": "jersey",
+      "osmfr": "europe/jersey",
+      "sources": [
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "kosovo",
-      "geofabrik": "europe/kosovo",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/kosovo.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "latvia",
-      "geofabrik": "europe/latvia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/latvia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "liechtenstein",
-      "geofabrik": "europe/liechtenstein",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/liechtenstein.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "lithuania",
-      "geofabrik": "europe/lithuania",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/lithuania.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "luxembourg",
-      "geofabrik": "europe/luxembourg",
       "osmfr": "europe/luxembourg",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1,
@@ -350,151 +355,142 @@
     },
     {
       "id": "macedonia",
-      "geofabrik": "europe/macedonia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/macedonia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "malta",
-      "geofabrik": "europe/malta",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/malta.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "moldova",
-      "geofabrik": "europe/moldova",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/moldova.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "monaco",
-      "geofabrik": "europe/monaco",
       "osmfr": "europe/monaco",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "montenegro",
-      "geofabrik": "europe/montenegro",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/montenegro.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "netherlands",
-      "geofabrik": "europe/netherlands",
       "osmfr": "europe/netherlands",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "norway",
-      "geofabrik": "europe/norway",
       "osmfr": "europe/norway",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "poland",
-      "geofabrik": "europe/poland",
       "osmfr": "europe/poland",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "portugal",
-      "geofabrik": "europe/portugal",
       "osmfr": "europe/portugal",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "romania",
-      "geofabrik": "europe/romania",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/romania.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "serbia",
-      "geofabrik": "europe/serbia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/serbia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "slovakia",
-      "geofabrik": "europe/slovakia",
       "osmfr": "europe/slovakia",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "slovenia",
-      "geofabrik": "europe/slovenia",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/slovenia.geojson",
       "sources": [
-        "geofabrik"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "spain",
-      "geofabrik": "europe/spain",
       "osmfr": "europe/spain",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "sweden",
-      "geofabrik": "europe/sweden",
       "osmfr": "europe/sweden",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1,
@@ -517,44 +513,36 @@
     },
     {
       "id": "switzerland",
-      "geofabrik": "europe/switzerland",
       "osmfr": "europe/switzerland",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "turkey",
-      "geofabrik": "europe/turkey",
       "osmfr": "europe/turkey",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "ukraine",
-      "geofabrik": "europe/ukraine",
       "osmfr": "europe/ukraine",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1
     },
     {
       "id": "united-kingdom",
-      "geofabrik": "europe/united-kingdom",
       "osmfr": "europe/united_kingdom",
       "sources": [
-        "openstreetmap.fr",
-        "geofabrik"
+        "openstreetmap.fr"
       ],
       "enabled": true,
       "tolerance": 1

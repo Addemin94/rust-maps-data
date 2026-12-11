@@ -1,4 +1,4 @@
-# Map data build: OSM extract (Geofabrik, fallback openstreetmap.fr) -> `rust-maps convert` (HXB,
+# Map data build: OSM extract (openstreetmap.fr) + planet diffs -> `rust-maps builder` / `convert` (HXB,
 # routing graph, admin areas, search index, verify) -> smoke route + search -> GitHub Release
 # `data-…` in this repo + latest.json on main. The converter is not compiled here: it comes from a
 # prebuilt `bin-*` release of this repo (published by the source repo's release workflow),
@@ -59,7 +59,7 @@ on:
       source:
         description: "Download source: auto (the one used last, else the first reachable) or only this one"
         type: choice
-        options: [auto, geofabrik, openstreetmap.fr]
+        options: [auto, openstreetmap.fr]
         default: auto
   repository_dispatch:
     types: [binaries-released]
@@ -167,6 +167,7 @@ jobs:
       - name: Probe the sources, compare their state and pipeline_version with latest.json
         id: check
         env:
+          GH_TOKEN: ${{ github.token }} # read-only: the builder state's OSM state per region
           SOURCE: ${{ inputs.source || 'auto' }}
           FORCE: ${{ inputs.force || false }}
           REGIONS: ${{ inputs.regions || '' }}

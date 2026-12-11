@@ -39,12 +39,13 @@ by fingerprints; the coverage polygon describes the same extract): install them 
 is 431 MB in all). [`latest.json`](latest.json) always points at the newest files of every
 region; its schema is in [`pipeline/README.md`](pipeline/README.md#latestjson-schema).
 
-**Regions:** every country Geofabrik lists under `europe/` (48; the list is in
-[`pipeline/README.md`](pipeline/README.md)), each on its own.
+**Regions:** the European countries (49; the list is in [`pipeline/README.md`](pipeline/README.md)),
+each on its own, all from openstreetmap.fr: its country extract, or for 24 countries without one
+a cut of its europe extract with the country's boundary.
 
 **Builds every 6 hours and patches:** regions are kept current with the OSM planet's hourly diffs,
 downloaded once per run and clipped to each region's extract polygon (base extracts from
-openstreetmap.fr, else Geofabrik, only for a region's first build or a resync). The pipeline runs every 6 hours; a build
+openstreetmap.fr, only for a region's first build or a resync). The pipeline runs every 6 hours; a build
 between anchors publishes patches only (release `patches-YYYY-MM-DD`: HXB block patches,
 structured route and search patches, an `.areas` delta), and the first build of each UTC day is a
 daily anchor with full files (a `data-…` release). `latest.json` points the region at its daily
@@ -98,7 +99,7 @@ newest map data.
   `patches-YYYY-MM-DD` releases; the first build of each UTC day is a daily anchor going through
   the release flow below. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
-  extracting, converts the OSM extracts (Geofabrik, fallback openstreetmap.fr) that changed, verifies and smoke-tests the
+  extracting, rolls the regions' OSM data forward with the planet's hourly diffs, verifies and smoke-tests the
   results (a build of the current HXB epoch also ships patches from the previous releases, so
   `rust-maps update` downloads only what changed), uploads them into a draft `data-…` release, publishes it only when every region in it
   is complete, and updates `latest.json`. Its `pipeline_version` is derived from the binaries'
@@ -133,6 +134,6 @@ newest map data.
 
 The data is © OpenStreetMap contributors and available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-See [LICENSE-DATA](LICENSE-DATA). Source extracts: [Geofabrik](https://download.geofabrik.de/), fallback [openstreetmap.fr](https://download.openstreetmap.fr/extracts/).
+See [LICENSE-DATA](LICENSE-DATA). Source extracts: [openstreetmap.fr](https://download.openstreetmap.fr/extracts/).
 The rust-maps binaries in the `bin-…` releases are licensed under the MIT License (`LICENSE`
 in each archive); third-party components are listed in the archive's `THIRD-PARTY-LICENSES.txt`.

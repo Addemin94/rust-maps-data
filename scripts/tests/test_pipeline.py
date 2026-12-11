@@ -506,7 +506,9 @@ class Sources(unittest.TestCase):
             # Every region resolves; Geofabrik daily diffs first, except Sweden (osm.fr minute diffs).
             # openstreetmap.fr's extract where it has the country, else Geofabrik's; the diffs are the
             # planet's (patches.replication), clipped per region.
-            want = ["openstreetmap.fr", "geofabrik"] if r.get("osmfr") else ["geofabrik"]
+            want = ["openstreetmap.fr"] if r.get("osmfr") else ["openstreetmap.fr-europe"]
+            if r.get("osmfr_parent"):
+                self.assertTrue(os.path.isfile(os.path.join(SCRIPTS, "..", r["poly"])), r["id"])
             self.assertEqual(names, want, r["id"])
         self.assertTrue(cfg["patches"]["replication"].startswith("https://planet.openstreetmap.org/"))
 
@@ -922,8 +924,7 @@ class Coverage(unittest.TestCase):
         with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
             cfg = json.load(f)
         r = next(r for r in cfg["regions"] if r["id"] == "sweden")
-        self.assertEqual([x["poly"] for x in sources.region_sources(cfg, r)],
-                         ["https://download.openstreetmap.fr/polygons/europe/sweden.poly", "https://download.geofabrik.de/europe/sweden.poly"])
+        self.assertEqual([x["poly"] for x in sources.region_sources(cfg, r)], ["https://download.openstreetmap.fr/polygons/europe/sweden.poly"])
 
 
 def with_coverage(m, data=b'{"type":"FeatureCollection"}\n'):
