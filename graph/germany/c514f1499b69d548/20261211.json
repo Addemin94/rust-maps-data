@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:53:38Z",
+   "epoch": "c514f1499b69d548",
+   "epoch_started": "2026-12-11T18:53:37Z",
+   "files": {
+    "areas": {
+     "name": "germany.areas",
+     "sha256": "9715957fdcb9b4219b4586abb08517ef76f2a59579cf8817e7ee628604e91f36",
+     "size": 3117046
+    },
+    "hxb": {
+     "name": "germany.1m.hxb",
+     "sha256": "a3fca1ac36ce5d1d907d8f6e85a1bdefce9d2f555576d1be09126c889ab6b39e",
+     "size": 1288549789
+    },
+    "route": {
+     "name": "germany.route",
+     "sha256": "c69450e3945f3cd0286b20de3403128c6cb7033f29dd2ed94cc194359ec9456f",
+     "size": 589948624
+    },
+    "search": {
+     "name": "germany.search",
+     "sha256": "01296cda48cdecb9ac0218a96c3adf2b42d0a23d7b82793f2a1e793444fbc6c7",
+     "size": 484268517
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "germany",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "c514f1499b69d548",
+ "region": "germany",
+ "schema": 1
+}
