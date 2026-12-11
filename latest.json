@@ -2,13 +2,13 @@
   "schema": 1,
   "regions": {
     "sweden": {
-      "release": "data-2026-12-11-r48792397158",
-      "timestamp": "2026-12-10T21:21:06Z",
-      "sequenceNumber": 4997,
+      "release": "data-2026-12-11-r48827274400",
+      "timestamp": "2026-12-11T16:37:02Z",
+      "sequenceNumber": 7410773,
       "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
       "tolerance_m": 1,
-      "code_sha": "256c62354528d50b6021d268cc8ebc2aac434025",
-      "built": "2026-12-11T13:34:58Z",
+      "code_sha": "8dd7611165b84b19d747806545c22652fb115ed1",
+      "built": "2026-12-11T16:45:52Z",
       "formats": {
         "hxb": 5,
         "route": 8,
@@ -20,58 +20,166 @@
       "files": {
         "hxb": {
           "name": "sweden.1m.hxb",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.1m.hxb",
-          "size": 301183600,
-          "sha256": "75f32ac5da78aeb668d7deb4a3f307d40930f1e6c0055f225c29f344efd25fcd",
-          "patches": []
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.1m.hxb",
+          "size": 304365987,
+          "sha256": "c8ad4696cd1781fe3dd10749505153f120dacc35b51ac5015472bae16ea79da0",
+          "patches": [
+            {
+              "name": "sweden.1m.from-75f32ac5da78.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.1m.from-75f32ac5da78.patch",
+              "size": 194320284,
+              "sha256": "c79482fe94513d6180a40dc9e74e3f40064a11fab2071c8393cd7b346d356aab",
+              "base_sha256": "75f32ac5da78aeb668d7deb4a3f307d40930f1e6c0055f225c29f344efd25fcd",
+              "epoch": "266dd7497e93e323"
+            }
+          ]
         },
         "route": {
           "name": "sweden.route",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.route",
-          "size": 74064152,
-          "sha256": "6fc228cc1150a5cfd3951dd6d59f8b9ddbd041e851480ee72c794cb7f46ec8ca"
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.route",
+          "size": 74530272,
+          "sha256": "1e1edf532b581f217ab7f3653dc137c702ad9712290dc146e7f12fdcf24f4b97",
+          "patches": [
+            {
+              "name": "sweden.route.from-6fc228cc1150.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.route.from-6fc228cc1150.patch",
+              "size": 14624333,
+              "sha256": "727a1e577570834b9f9c268cf2f11d7cf7650d9cd27b91c7a522d256b6df0e4b",
+              "base_sha256": "6fc228cc1150a5cfd3951dd6d59f8b9ddbd041e851480ee72c794cb7f46ec8ca"
+            }
+          ]
         },
         "areas": {
           "name": "sweden.areas",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.areas",
-          "size": 111730,
-          "sha256": "521d31d2d5c87f471443486d656e460c498d6ac22e0fbe9004b2eb950b23636e"
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.areas",
+          "size": 111974,
+          "sha256": "d2ebda940dd340418f55408967299ab34bdcb0a2574043fee1f81f055d6db76c",
+          "patches": [
+            {
+              "name": "sweden.areas.from-521d31d2d5c8.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.areas.from-521d31d2d5c8.patch",
+              "size": 16507,
+              "sha256": "7cd79d4b7f94060d92adabb3fd817c1f01949d36d5635b29549d484ed37816cd",
+              "base_sha256": "521d31d2d5c87f471443486d656e460c498d6ac22e0fbe9004b2eb950b23636e"
+            }
+          ]
         },
         "search": {
           "name": "sweden.search",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.search",
-          "size": 55986964,
-          "sha256": "abead327c6064210c18b2c4927b2644e0db3ea9f0ee2bf49602ca32560f257a2"
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.search",
+          "size": 56470506,
+          "sha256": "8c8d0513e81ede8494f42f27c42c07d3a54c1ba25d0fc5949c0cfacfa8f5cd0d",
+          "patches": [
+            {
+              "name": "sweden.search.from-abead327c606.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.search.from-abead327c606.patch",
+              "size": 293264,
+              "sha256": "486566116a4a23e9a2b08631e6fa83f51fe03b4c74dd33479f65475a2a964232",
+              "base_sha256": "abead327c6064210c18b2c4927b2644e0db3ea9f0ee2bf49602ca32560f257a2"
+            }
+          ]
         }
       },
-      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.manifest.json",
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.manifest.json",
       "binaries": {
-        "tag": "bin-0.1.0-256c623",
-        "version": "0.1.0-256c623",
-        "commit": "256c62354528d50b6021d268cc8ebc2aac434025"
+        "tag": "bin-0.1.0-8dd7611",
+        "version": "0.1.0-8dd7611",
+        "commit": "8dd7611165b84b19d747806545c22652fb115ed1"
       },
       "source": {
-        "name": "geofabrik",
-        "url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf",
-        "sha256": "7f85a73d6ef6cef806a511ec47d352df08b6defee97d7ae8435061d7cff4c021",
-        "size": 1119314773,
-        "timestamp": "2026-12-10T21:21:06Z"
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+        "sha256": "622264df2ad3951b2d8cc76417737735ebb0e3b5b7c210ad6e3134fd02ffa6d5",
+        "size": 1191475014,
+        "timestamp": "2026-12-11T16:37:02Z"
       },
       "coverage": {
         "name": "sweden.coverage.geojson",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48792397158/sweden.coverage.geojson",
-        "size": 3285,
-        "sha256": "ad9ca413bce7b868d281c308f2df813fb621535e92abe009a5b8b8b995a0d511",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48827274400/sweden.coverage.geojson",
+        "size": 5691,
+        "sha256": "deccc355237e4ecafa5d7942859578205ed3c9caa2418641febf449f34f6977f",
         "bbox": [
-          10.54138,
-          55.02652,
-          24.22472,
-          69.06643
+          10.55,
+          55.09,
+          24.22,
+          69.1
         ],
-        "source": "geofabrik"
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1637Z",
+        "release": "data-2026-12-11-r48827274400",
+        "full": true,
+        "level": 2,
+        "timestamp": "2026-12-11T16:37:02Z",
+        "sequenceNumber": 7410773,
+        "built": "2026-12-11T16:45:52Z",
+        "stream": "https://download.openstreetmap.fr/replication/europe/sweden/minute",
+        "epoch": "266dd7497e93e323",
+        "epoch_started": "2026-12-11T13:34:58Z",
+        "files": {
+          "hxb": {
+            "name": "sweden.1m.hxb",
+            "size": 304365987,
+            "sha256": "c8ad4696cd1781fe3dd10749505153f120dacc35b51ac5015472bae16ea79da0",
+            "patches": [
+              {
+                "name": "sweden.1m.from-75f32ac5da78.patch",
+                "size": 194320284,
+                "sha256": "c79482fe94513d6180a40dc9e74e3f40064a11fab2071c8393cd7b346d356aab",
+                "base_sha256": "75f32ac5da78aeb668d7deb4a3f307d40930f1e6c0055f225c29f344efd25fcd"
+              }
+            ]
+          },
+          "route": {
+            "name": "sweden.route",
+            "size": 74530272,
+            "sha256": "1e1edf532b581f217ab7f3653dc137c702ad9712290dc146e7f12fdcf24f4b97",
+            "patches": [
+              {
+                "name": "sweden.route.from-6fc228cc1150.patch",
+                "size": 14624333,
+                "sha256": "727a1e577570834b9f9c268cf2f11d7cf7650d9cd27b91c7a522d256b6df0e4b",
+                "base_sha256": "6fc228cc1150a5cfd3951dd6d59f8b9ddbd041e851480ee72c794cb7f46ec8ca"
+              }
+            ]
+          },
+          "areas": {
+            "name": "sweden.areas",
+            "size": 111974,
+            "sha256": "d2ebda940dd340418f55408967299ab34bdcb0a2574043fee1f81f055d6db76c",
+            "patches": [
+              {
+                "name": "sweden.areas.from-521d31d2d5c8.patch",
+                "size": 16507,
+                "sha256": "7cd79d4b7f94060d92adabb3fd817c1f01949d36d5635b29549d484ed37816cd",
+                "base_sha256": "521d31d2d5c87f471443486d656e460c498d6ac22e0fbe9004b2eb950b23636e"
+              }
+            ]
+          },
+          "search": {
+            "name": "sweden.search",
+            "size": 56470506,
+            "sha256": "8c8d0513e81ede8494f42f27c42c07d3a54c1ba25d0fc5949c0cfacfa8f5cd0d",
+            "patches": [
+              {
+                "name": "sweden.search.from-abead327c606.patch",
+                "size": 293264,
+                "sha256": "486566116a4a23e9a2b08631e6fa83f51fe03b4c74dd33479f65475a2a964232",
+                "base_sha256": "abead327c6064210c18b2c4927b2644e0db3ea9f0ee2bf49602ca32560f257a2"
+              }
+            ]
+          }
+        },
+        "graph": {
+          "path": "graph/sweden/266dd7497e93e323",
+          "days": [
+            "20261211"
+          ]
+        }
       }
     }
   },
-  "updated": "2026-12-11T13:35:51Z",
+  "updated": "2026-12-11T16:48:36Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
