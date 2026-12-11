@@ -598,12 +598,31 @@ def cmd_finalize(a):
         missing = [n for n in keep if n not in have]
         if missing:
             sys.exit(f"assets disappeared before publishing: {missing}")
-        api_write("PATCH", f"repos/{a.repo}/releases/{rel['id']}", {"name": title, "body": body})
-        api_write("PATCH", f"repos/{a.repo}/releases/{rel['id']}", {"draft": False, "make_latest": "true"})
+        publish_draft(a.repo, rel, a.tag, title, body)
         print(f"published release {a.tag}: https://github.com/{a.repo}/releases/tag/{a.tag}")
     gh_output(published="true")
     step_summary(f"### Release `{a.tag}`{' (dry run, not published)' if a.dry_run else ''}\n\n"
                  + "".join(f"- {r}: {s}\n" for r, s in rows) + f"\n{body}\n")
+
+
+def publish_draft(repo, rel, tag, title, body):
+    """Sets the title and notes and un-drafts the release. Every PATCH names tag_name and
+    target_commitish: a PATCH of a draft without them can publish it under GitHub's placeholder
+    tag `untagged-<hash>` (the first real publish did), so every download URL 404s. Checks the
+    published tag and repairs it once; fails if it is still wrong."""
+    path = f"repos/{repo}/releases/{rel['id']}"
+    keep = {"tag_name": tag, "target_commitish": "main"}
+    api_write("PATCH", path, keep | {"name": title, "body": body})
+    r = api_write("PATCH", path, keep | {"draft": False, "make_latest": "true"})
+    if not r or r.get("tag_name") != tag or r.get("draft"):
+        got = r.get("tag_name") if r else None
+        print(f"::warning::release {rel['id']} published as tag {got!r}, not {tag}; setting the tag again", flush=True)
+        r = api_write("PATCH", path, keep)
+        if not r or r.get("tag_name") != tag or r.get("draft"):
+            sys.exit(f"release {rel['id']}: published with tag {r.get('tag_name') if r else None!r}, expected {tag}")
+        if got and got.startswith("untagged-"):
+            api_write("DELETE", f"repos/{repo}/git/refs/tags/{got}", check=False)
+    return r
 
 
 def cmd_discard(a):

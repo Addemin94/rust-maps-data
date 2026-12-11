@@ -565,6 +565,36 @@ class UpdateLatest(unittest.TestCase):
         self.assertIsNone(update_latest.source_entry({"source": {"url": None, "local_file": "x.pbf"}}))
 
 
+class PublishDraft(unittest.TestCase):
+    def run_publish(self, replies):
+        calls = []
+
+        def fake(method, path, body=None, check=True):
+            calls.append((method, path, body))
+            return replies.pop(0) if replies else None
+        with mock.patch.object(publish, "api_write", fake), contextlib.redirect_stdout(io.StringIO()):
+            r = publish.publish_draft("o/r", {"id": 7}, "data-x", "T", "B")
+        return r, calls
+
+    def test_every_patch_names_the_tag(self):
+        r, calls = self.run_publish([{"tag_name": "data-x", "draft": True}, {"tag_name": "data-x", "draft": False}])
+        self.assertEqual(r["tag_name"], "data-x")
+        self.assertEqual(len(calls), 2)
+        for method, path, body in calls:
+            self.assertEqual((method, path, body["tag_name"], body["target_commitish"]), ("PATCH", "repos/o/r/releases/7", "data-x", "main"))
+        self.assertIs(calls[1][2]["draft"], False)
+
+    def test_untagged_publish_is_repaired(self):
+        r, calls = self.run_publish([{}, {"tag_name": "untagged-abc", "draft": False}, {"tag_name": "data-x", "draft": False}, None])
+        self.assertEqual(r["tag_name"], "data-x")
+        self.assertEqual(calls[2][2], {"tag_name": "data-x", "target_commitish": "main"})
+        self.assertEqual(calls[3][:2], ("DELETE", "repos/o/r/git/refs/tags/untagged-abc"))
+
+    def test_still_wrong_fails(self):
+        with self.assertRaises(SystemExit):
+            self.run_publish([{}, {"tag_name": "untagged-abc", "draft": False}, {"tag_name": "untagged-abc", "draft": False}])
+
+
 class PruneBinaries(unittest.TestCase):
     def test_keeps_newest_used_and_pinned(self):
         rels = [{"id": i, "tag_name": f"bin-{i}", "draft": False, "created_at": f"2026-11-{i:02d}T00:00:00Z",
