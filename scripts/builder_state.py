@@ -199,6 +199,10 @@ def restore_osm(a, pc, names, dest, rid):
     cov = names.get(f"{rid}.coverage.geojson")
     if info and cov:
         gh_download(a.repo, pc["state_release"], [cov["name"]], os.path.join(dest, "state"))
+    if info and info.get("pending_nodes") and getattr(a, "mode", "") == "anchor":
+        # Nodes the saved PBF still lacks at its edge (API budget): the anchor asks again.
+        with open(os.path.join(dest, "state", f"{rid}.pending-nodes"), "w") as f:
+            f.write("".join(f"{i}\n" for i in info["pending_nodes"]))
     dmeta, tar = names.get(f"{rid}.diffs.json"), names.get(f"{rid}.diffs.tar")
     if dmeta or tar:
         # (Also without a PBF: diffs seeded for a first build from an extract.)
@@ -509,7 +513,9 @@ def save_osm(a, rel, tag, rid):
             publish.delete_asset(a.repo, assets[f"{rid}.osm.pbf.json"])
         fe = put_state_file(a.repo, tag, rel, pbf)
         info["parts"] = fe.get("parts")
-        info["resync"] = bool(m.get("resync"))
+        # Nodes still missing at the edge (the builder's list): asked for by the next anchors.
+        pn = os.path.join(os.path.dirname(pbf), f"{rid}.pending-nodes")
+        info["pending_nodes"] = [int(x) for x in open(pn).read().split()] if os.path.isfile(pn) else []
         # The clip polygon (the region's coverage polygon) goes with the PBF.
         cov = os.path.join(os.path.dirname(pbf), f"{rid}.coverage.geojson")
         if os.path.isfile(cov):
@@ -572,7 +578,8 @@ def cmd_seed(a):
     hdr = pbf_header(a.pbf)
     info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
             "sha256": sha256_file(a.pbf), "size": os.path.getsize(a.pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "extract_source": a.source, "extract_sequence": hdr.get("sequence"), "extract_timestamp": hdr.get("timestamp")}
+            "extract_source": a.source, "extract_sequence": hdr.get("sequence"), "extract_timestamp": hdr.get("timestamp"),
+            "pending_nodes": []}  # cut with complete ways: nothing missing at the edge
     for x in publish.list_assets(a.repo, rel["id"]):
         if x["name"] == f"{rid}.osm.pbf.json":
             publish.delete_asset(a.repo, x)

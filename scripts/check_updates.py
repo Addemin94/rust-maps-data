@@ -272,8 +272,42 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
             "id": rid, "tolerance": r["tolerance"], "source": order[0] if order else rep["name"], "sources": order,
             "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
             "mode": mode, "replication": rep["replication"], "diffs_from": start,
+            "api_pending": pending_want(info, mode, r),
         })
     return True
+
+
+PENDING_BATCH = 600      # node ids per /nodes request (src/osc_clip.rs API_BATCH)
+PENDING_MAX = 60         # requests per region and anchor for its pending edge nodes
+
+
+def pending_want(info, mode, r):
+    """API requests a region's anchor would like for the nodes still missing at its edge: its
+    pending list (saved with the OSM state), else the most (a fresh extract, or a state saved
+    before pending lists: an edge scan). Hourly builds ask for none."""
+    if mode != "anchor":
+        return 0
+    if info and "pending_nodes" in info:
+        return min(PENDING_MAX, -(-len(info["pending_nodes"]) // PENDING_BATCH))
+    if r.get("osmfr_parent") and info is not None:
+        return 0  # cut with complete ways (bases.yml)
+    return PENDING_MAX
+
+
+def api_budgets(cfg, include):
+    """The run's OSM API budget: a small fixed share per region for completing the diffs' ways
+    (`api_budget`), the rest of `patches.api_budget_per_run` for pending edge nodes, given to the
+    anchors by need (`api_pending` per matrix item, scaled down when the rest does not cover it)."""
+    pc = cfg.get("patches") or {}
+    n = max(1, len(include))
+    total = int(pc.get("api_budget_per_run", 300))
+    per = int(pc.get("api_budget_per_region") or max(2, min(20, total // n)))
+    rest = max(0, total - per * n)
+    want = sum(i.get("api_pending", 0) for i in include)
+    if want > rest:
+        for i in include:
+            i["api_pending"] = i.get("api_pending", 0) * rest // want
+    return per
 
 
 def load_latest(src):
@@ -390,6 +424,7 @@ def main():
                 "reason": "; ".join(reasons),
             })
 
+    api_per_region = api_budgets(cfg, include)
     matrix = {"include": include}
     any_ = "true" if include else "false"
     for w in warnings:
@@ -414,9 +449,7 @@ def main():
                 f.write(f"diffs_url={include[0]['replication']}\n")
                 f.write(f"diffs_from={min(starts)}\n")
                 f.write(f"diffs_to={max(tos)}\n")
-            n = max(1, len(include))
-            budget = int((cfg.get("patches") or {}).get("api_budget_per_run", 300))
-            f.write(f"api_budget={max(2, min(20, budget // n))}\n")
+            f.write(f"api_budget={api_per_region}\n")
             f.write(f"anchors={'true' if anchors else 'false'}\n")
             f.write(f"anchor_matrix={json.dumps({'include': anchors}, separators=(',', ':'))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):

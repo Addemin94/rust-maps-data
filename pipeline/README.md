@@ -30,11 +30,16 @@ Each region clips them to its extract polygon (`rust-maps builder --poly`, rust-
 `src/osc_clip.rs`): changes to elements the region has are kept, new nodes inside the polygon,
 new ways with a node inside (with all their nodes) and relations with a member in the region;
 missing nodes of such ways come from the OSM API (batched, one request at a time with a pause, an
-identifying User-Agent, at most `patches.api_budget_per_run` (300) requests per run shared by the
-regions, ≤ 20 per region, no retries; a region whose edge stays incomplete starts its next build
-from a fresh extract). All regions roll to the same cut-off (the newest planet hour at the check).
+identifying User-Agent, no retries; at most `patches.api_budget_per_run` (500) requests per run:
+`api_budget_per_region` (6) per region for the diffs' ways, the rest for the edge). Nodes missing
+at the edge (a fresh osm.fr extract leaves out the outside nodes of crossing ways; whatever a
+budget leaves out) are kept as pending with the OSM state (`pending_nodes` in
+`<id>.osm.pbf.json`), and each daily anchor asks for them with its own budget (`api_pending` in
+the matrix: ≤ 60 requests of 600 ids, by need, within the run's rest; `builder --pending
+--pending-budget`); an incomplete edge never causes a new extract download. All regions roll
+to the same cut-off (the newest planet hour at the check).
 The **base extract** is openstreetmap.fr's (or, for the regions above, cut from its europe
-extract), downloaded only for the first build, every `patches.resync_days` (28) or a resync;
+extract), downloaded only for the first build, or every `patches.resync_days` (35) when the source has a newer one;
 a fresh extract also gets the missing nodes of ways crossing its polygon's edge (osm.fr extracts
 leave them out). The extract polygon (exact, unsimplified) is the clip polygon and the published
 coverage polygon, kept with the OSM state. Hourly instead of 6-hourly is a cron change only.
@@ -612,6 +617,9 @@ release assets are limited to 2 GiB per file.
 
 ## Known limitations
 
+- A fresh osm.fr extract can lack tens of thousands of edge nodes (Norway 33,105, Finland 24,156):
+  until its anchors have fetched them (one or two), some ways crossing the polygon's edge lack
+  their outside nodes.
 - One provider: openstreetmap.fr (extracts) and the planet (diffs). A country without an osm.fr
   extract is cut from its 41 GB europe extract (`bases.yml`, by hand), so its resync is manual.
 - Regions first built from Geofabrik extracts on 2026-12-11 switch once: those with an osm.fr

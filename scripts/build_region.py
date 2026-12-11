@@ -220,6 +220,9 @@ def head(url):
         return validators(r.headers)
 
 
+RETRY_PAUSE_S = int(os.environ.get("RUST_MAPS_RETRY_PAUSE_S") or 300)
+
+
 class SourceFailed(RuntimeError):
     """This source could not deliver a verified PBF; the caller tries the next one."""
 
@@ -465,6 +468,8 @@ def main():
     ap.add_argument("--to-seq", type=int, default=None, help="apply the minute diffs up to this sequence (from the check job)")
     ap.add_argument("--diffs-provided", action="store_true", help="the diffs are in <builder-dir>/diffs already (the run's shared download): no osc-fetch")
     ap.add_argument("--api-budget", type=int, default=20, help="OSM API requests at most for completing ways at the polygon's edge")
+    ap.add_argument("--api-pending-budget", type=int, default=0, help="OSM API requests at most for the nodes still missing at the edge "
+                    "(pending from earlier builds, a fresh extract's edge)")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -517,11 +522,10 @@ def main():
     clip = bool(args.mode and (cfg.get("patches") or {}).get("replication"))
     resync = False
     parent = region.get("osmfr_parent")
-    if use_state and parent and bases["pbf"].get("resync"):
-        # Cut from a big extract by bases.yml: never re-downloaded automatically.
-        log(f"::warning::{rid}: OSM state marked for a resync (an incomplete edge); keeping it (a resync means running bases.yml)")
-    elif use_state and (bases["pbf"].get("resync") or (clip and not os.path.isfile(state_cov))):
-        log("OSM state marked for a resync (an incomplete edge) or without its clip polygon: starting from a fresh extract")
+    # An incomplete edge (`resync` in older states) is completed from the OSM API by later builds
+    # (pending nodes), never by downloading the extract again.
+    if use_state and not parent and clip and not os.path.isfile(state_cov):
+        log("OSM state without its clip polygon: starting from a fresh extract")
         use_state, resync = False, True
     extract = None  # a new extract replacing the OSM state: {extract_source, extract_sequence, extract_timestamp}
     if use_state and args.mode == "anchor" and not args.pbf and not parent and bases["pbf"].get("extract_source") \
@@ -571,7 +575,14 @@ def main():
         try:
             src, dl, failures = fetch_any(srcs, pbf)
         except SourceFailed as e:
-            sys.exit(str(e))
+            # One more try after a pause (a transient refusal; extracts are downloaded rarely:
+            # the first build and a resync), then the region fails and the next run tries again.
+            log(f"::warning::{e}; one more try in {RETRY_PAUSE_S // 60} minutes")
+            time.sleep(RETRY_PAUSE_S)
+            try:
+                src, dl, failures = fetch_any(srcs, pbf)
+            except SourceFailed as e2:
+                sys.exit(f"{e2} (after one retry)")
         md5, sha256, size, final_url = dl["md5"], dl["sha256"], dl["size"], dl["final_url"]
         md5_status, state_before, state_after = dl["integrity"], dl["state_before"], dl["state_after"]
         run.durations["download"] = round(time.time() - t, 1)
@@ -673,7 +684,13 @@ def main():
                     log(f"{n} changed elements in the minute diffs {head_seq + 1}..{args.to_seq}")
                 cmd += ["--diffs", diffs_dir, "--base-url", args.replication]
                 if clip:
-                    cmd += ["--poly", state_cov, "--api-budget", str(args.api_budget)]
+                    cmd += ["--poly", state_cov, "--api-budget", str(args.api_budget), "--pending-budget", str(args.api_pending_budget)]
+                    if use_state and args.mode == "anchor":
+                        # The nodes earlier builds could not get (saved with the OSM state).
+                        cmd += ["--pending"]
+                        if bases["pbf"].get("resync") and "pending_nodes" not in bases["pbf"] and not parent:
+                            # A state flagged before pending nodes were kept: find its edge gaps once.
+                            cmd += ["--edge-scan"]
                 if same:
                     cmd += ["--from", str(h["replication_sequence"] + 1)]
                 if args.to_seq is not None:
@@ -891,7 +908,9 @@ def main():
         # daily anchor), and what to publish ("patches": hourly, only the patches are released).
         **({"build": built.get("build") or bases.get("build"), "level": bases.get("level"), "mode": args.mode, "stream": args.replication or None,
             "head": bases.get("head"), "publish": "patches" if args.mode == "hourly" else "full",
-            "resync": bool(((built.get("diffs") or {}).get("clip") or {}).get("incomplete")),
+            # Edge gaps are not a reason to download an extract again: the nodes not fetched
+            # stay pending (state/<id>.pending-nodes) and later anchors ask for them.
+            "resync": False,
             "clip": (built.get("diffs") or {}).get("clip"),
             # A new extract this build (its source and time; the OSM state's otherwise carries over).
             "source_extract": extract}

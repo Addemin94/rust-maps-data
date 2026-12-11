@@ -32,10 +32,11 @@
     ],
     "epoch_edge": false,
     "keep_patch_days": 28,
-    "resync_days": 28,
-    "note": "rust-maps builder: every build of an epoch is encoded against the previous build's epoch and ships patches from the previous build and the last daily anchor (levels [24]: the first build of each UTC day is a daily anchor with full files); a fresh epoch after epoch_max_days or a pipeline_version change. hourly: every run (6 h cron) rolls each region forward with the planet's hourly diffs (`replication`, downloaded once per run), clipped to the region's extract polygon (builder --poly); the OSM state (the PBF, saved by each daily anchor; the builds in between re-apply the run's cached planet diffs since) lives in `state_release`; an extract (openstreetmap.fr, else Geofabrik) only for the first build, a resync every resync_days, or an edge left incomplete.",
+    "resync_days": 35,
+    "note": "rust-maps builder: every build of an epoch is encoded against the previous build's epoch and ships patches from the previous build and the last daily anchor (levels [24]: the first build of each UTC day is a daily anchor with full files); a fresh epoch after epoch_max_days or a pipeline_version change. hourly: every run (6 h cron) rolls each region forward with the planet's hourly diffs (`replication`, downloaded once per run), clipped to the region's extract polygon (builder --poly); the OSM state (the PBF, saved by each daily anchor; the builds in between re-apply the run's cached planet diffs since) lives in `state_release`; an extract (openstreetmap.fr) only for the first build or a resync every resync_days (35); nodes the OSM API budget left out at the edge stay pending and later anchors ask for them; regions without an osm.fr extract are cut from its europe extract by bases.yml (never re-downloaded automatically).",
     "replication": "https://planet.openstreetmap.org/replication/hour",
-    "api_budget_per_run": 300
+    "api_budget_per_run": 500,
+    "api_budget_per_region": 6
   },
   "keep_binary_releases": 5,
   "cut_sets": {

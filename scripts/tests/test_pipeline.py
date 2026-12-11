@@ -1024,6 +1024,23 @@ class CoveragePublish(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(d)), ["sweden.manifest.json", "sweden.sha256"])
 
 
+class ApiBudgets(unittest.TestCase):
+    def test_pending_split(self):
+        import check_updates as cu
+        self.assertEqual(cu.pending_want({"pending_nodes": list(range(33105))}, "anchor", {}), 56)
+        self.assertEqual(cu.pending_want({"pending_nodes": []}, "anchor", {}), 0)
+        self.assertEqual(cu.pending_want({"pending_nodes": [1]}, "hourly", {}), 0)
+        self.assertEqual(cu.pending_want({"resync": True}, "anchor", {}), 60)            # before pending lists: edge scan
+        self.assertEqual(cu.pending_want({}, "anchor", {"osmfr_parent": "europe"}), 0)   # cut with complete ways
+        cfg = {"patches": {"api_budget_per_run": 500, "api_budget_per_region": 6}}
+        inc = [{"api_pending": 60}, {"api_pending": 56}] + [{"api_pending": 0}] * 47
+        self.assertEqual(cu.api_budgets(cfg, inc), 6)
+        self.assertEqual([i["api_pending"] for i in inc[:2]], [60, 56])                 # 500 - 6 * 49 = 206 covers it
+        inc = [{"api_pending": 60} for _ in range(49)]
+        cu.api_budgets(cfg, inc)
+        self.assertLessEqual(sum(i["api_pending"] for i in inc) + 6 * 49, 500)
+
+
 if __name__ == "__main__":
     unittest.main()
 

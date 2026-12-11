@@ -125,7 +125,8 @@ def main():
         cmd = py + [s("build_region.py"), "--config", cp, "--region", rid, "--sources", ",".join(m["sources"]), "--bin-dir", bins,
                     "--pipeline-version", pv, "--work", work, "--out", odir, "--builder-dir", bdir, "--wrap", a.wrap]
         if mode:
-            cmd += ["--mode", mode, "--replication", m["replication"], "--to-seq", str(m["sequence"]), "--api-budget", kv.get("api_budget", "20")]
+            cmd += ["--mode", mode, "--replication", m["replication"], "--to-seq", str(m["sequence"]), "--api-budget", kv.get("api_budget", "20"),
+                    "--api-pending-budget", str(m.get("api_pending", 0))]
             if planet:
                 cmd += ["--diffs-provided"]
         p = run(cmd, env, check=False)

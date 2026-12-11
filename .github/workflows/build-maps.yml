@@ -349,13 +349,14 @@ jobs:
           TO_SEQ: ${{ matrix.sequence || '' }}
           PROVIDED: ${{ needs.diffs.result == 'success' && '--diffs-provided' || '' }}
           API_BUDGET: ${{ needs.check.outputs.api_budget || '20' }}
+          API_PENDING: ${{ matrix.api_pending || '0' }}
         run: |
           hourly_args=()
           if [ -n "$MODE" ]; then
             [[ "$REPLICATION" =~ ^https://[A-Za-z0-9./_-]+$ ]] || { echo "::error::bad replication URL"; exit 1; }
             [[ "$TO_SEQ" =~ ^[0-9]+$ ]] || { echo "::error::bad sequence"; exit 1; }
-            [[ "$API_BUDGET" =~ ^[0-9]+$ ]] || { echo "::error::bad api budget"; exit 1; }
-            hourly_args=(--mode "$MODE" --replication "$REPLICATION" --to-seq "$TO_SEQ" --api-budget "$API_BUDGET" $PROVIDED)
+            [[ "$API_BUDGET" =~ ^[0-9]+$ && "$API_PENDING" =~ ^[0-9]+$ ]] || { echo "::error::bad api budget"; exit 1; }
+            hourly_args=(--mode "$MODE" --replication "$REPLICATION" --to-seq "$TO_SEQ" --api-budget "$API_BUDGET" --api-pending-budget "$API_PENDING" $PROVIDED)
           fi
           rc=0
           python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" --sources "$SOURCES" \
