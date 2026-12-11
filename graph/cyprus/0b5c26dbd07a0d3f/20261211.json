@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T17:57:22Z",
+   "epoch": "0b5c26dbd07a0d3f",
+   "epoch_started": "2026-12-11T17:57:22Z",
+   "files": {
+    "areas": {
+     "name": "cyprus.areas",
+     "sha256": "dd2701dc7143f350f6cea287c708188518c316e2c20d5d3c2da9380919ba8b19",
+     "size": 64478
+    },
+    "hxb": {
+     "name": "cyprus.1m.hxb",
+     "sha256": "78b4e26f2d7cc695132a95e88c823166c3739bdb6161abd6b35a3294f92335e9",
+     "size": 11038274
+    },
+    "route": {
+     "name": "cyprus.route",
+     "sha256": "a797e6f1af62538c53e6f263ff67c39c61db62d1ce2597903ac025225855d33a",
+     "size": 5737240
+    },
+    "search": {
+     "name": "cyprus.search",
+     "sha256": "54b4dbb96b788e68f8b5b4e6864c28b1d9e4c981bf9d90da303dd8d3fee52b34",
+     "size": 4491991
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "cyprus",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "0b5c26dbd07a0d3f",
+ "region": "cyprus",
+ "schema": 1
+}
