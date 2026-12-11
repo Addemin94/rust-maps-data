@@ -1,6 +1,3996 @@
 {
   "schema": 1,
   "regions": {
+    "andorra": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:54:11Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "andorra.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.1m.hxb",
+          "size": 1140813,
+          "sha256": "41acbd81c21f5edf62f67a50b996ddc418975a2e5ab78aa3f740164a5c8a9bbb",
+          "patches": []
+        },
+        "route": {
+          "name": "andorra.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.route",
+          "size": 208472,
+          "sha256": "dc850b6526c0e1475234e4f05d53dd8141782eb2c1f47e21c00153d95ced7741"
+        },
+        "areas": {
+          "name": "andorra.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.areas",
+          "size": 1289,
+          "sha256": "94e416efa9e2300b8ed47451b9b3a778c229621e820b7da4352e627b0fb83144"
+        },
+        "search": {
+          "name": "andorra.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.search",
+          "size": 258986,
+          "sha256": "cd82811efc5b0d2f5fcf06703606ec6311eb55c7338d2016b806b2ded0848319"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/andorra-latest.osm.pbf",
+        "sha256": "945c050ccea356852e4b60ec18b2db45286b4749e2ad14b2405fbae48a4b9402",
+        "size": 3987227,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "andorra.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/andorra.coverage.geojson",
+        "size": 3227,
+        "sha256": "d407c44abc1dce3f6b0f98f59674a04075ebcd3243e1c48858c9d9c1352e8ca4",
+        "bbox": [
+          1.404,
+          42.425000000000004,
+          1.791,
+          42.660000000000004
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:54:11Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "3e1039fef17755a5",
+        "epoch_started": "2026-12-11T17:54:11Z",
+        "files": {
+          "hxb": {
+            "name": "andorra.1m.hxb",
+            "size": 1140813,
+            "sha256": "41acbd81c21f5edf62f67a50b996ddc418975a2e5ab78aa3f740164a5c8a9bbb",
+            "patches": []
+          },
+          "route": {
+            "name": "andorra.route",
+            "size": 208472,
+            "sha256": "dc850b6526c0e1475234e4f05d53dd8141782eb2c1f47e21c00153d95ced7741",
+            "patches": []
+          },
+          "areas": {
+            "name": "andorra.areas",
+            "size": 1289,
+            "sha256": "94e416efa9e2300b8ed47451b9b3a778c229621e820b7da4352e627b0fb83144",
+            "patches": []
+          },
+          "search": {
+            "name": "andorra.search",
+            "size": 258986,
+            "sha256": "cd82811efc5b0d2f5fcf06703606ec6311eb55c7338d2016b806b2ded0848319",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/andorra/3e1039fef17755a5",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "austria": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:59:10Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "austria.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.1m.hxb",
+          "size": 213453446,
+          "sha256": "8d798f2a5b3f37cc4c12065890618ce8e1e03aeb6524c89147aacc21c6dd740f",
+          "patches": []
+        },
+        "route": {
+          "name": "austria.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.route",
+          "size": 81927152,
+          "sha256": "93ec33e86530091d4152a2d2d38009ea42eb2a2197095fe1c3a14c9be4f21bb0"
+        },
+        "areas": {
+          "name": "austria.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.areas",
+          "size": 674770,
+          "sha256": "f261ef0e34f6539f507e72e4706882b6de0a39e1cd4d3292861e2560e6413790"
+        },
+        "search": {
+          "name": "austria.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.search",
+          "size": 70772922,
+          "sha256": "61e78ce1c3d0dfce05a1ca0f260d18b2377cf9d9fd7f5d573f69bcd979b58558"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/austria-latest.osm.pbf",
+        "sha256": "5deb832382f91350d74dcdae926b17bec1e06f6592b20f0132ecd4e82447a3cb",
+        "size": 976389730,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "austria.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/austria.coverage.geojson",
+        "size": 13226,
+        "sha256": "eb0bbe3863ad1474f07e400c98bc840524332b9f2a159de0c11e5c0e0c751d32",
+        "bbox": [
+          9.51,
+          46.35,
+          17.18,
+          49.04
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:59:10Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "fd840f8feb686b47",
+        "epoch_started": "2026-12-11T17:59:10Z",
+        "files": {
+          "hxb": {
+            "name": "austria.1m.hxb",
+            "size": 213453446,
+            "sha256": "8d798f2a5b3f37cc4c12065890618ce8e1e03aeb6524c89147aacc21c6dd740f",
+            "patches": []
+          },
+          "route": {
+            "name": "austria.route",
+            "size": 81927152,
+            "sha256": "93ec33e86530091d4152a2d2d38009ea42eb2a2197095fe1c3a14c9be4f21bb0",
+            "patches": []
+          },
+          "areas": {
+            "name": "austria.areas",
+            "size": 674770,
+            "sha256": "f261ef0e34f6539f507e72e4706882b6de0a39e1cd4d3292861e2560e6413790",
+            "patches": []
+          },
+          "search": {
+            "name": "austria.search",
+            "size": 70772922,
+            "sha256": "61e78ce1c3d0dfce05a1ca0f260d18b2377cf9d9fd7f5d573f69bcd979b58558",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/austria/fd840f8feb686b47",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "belarus": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:57:28Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "belarus.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.1m.hxb",
+          "size": 100635965,
+          "sha256": "39aa24cccaf8c472e0bd58ff611ad044f0ca03680cce1472b5b2af7a1457fddb",
+          "patches": []
+        },
+        "route": {
+          "name": "belarus.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.route",
+          "size": 33358928,
+          "sha256": "dd1f930e467f2fb51bf0b43c96be94d0979380289f4ddf133cb62250472175b0"
+        },
+        "areas": {
+          "name": "belarus.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.areas",
+          "size": 991135,
+          "sha256": "01a9f8fd2131783e23897ab481058914d3c6cf8f21530cb08ece64db6a8eefad"
+        },
+        "search": {
+          "name": "belarus.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.search",
+          "size": 37436817,
+          "sha256": "b02a4b0cf9c7340a959f47895a123af160e203bcbcf6945f81ef74144d701cfb"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/belarus-latest.osm.pbf",
+        "sha256": "097d6864be6bb87f5a9d76aa53e3f63446ccba013069143ca7019d17e013ffa8",
+        "size": 353388865,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "belarus.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belarus.coverage.geojson",
+        "size": 7708,
+        "sha256": "58234544b3dd5a677055591e544859785eb1f79658fb165ce01da06238f1bdb2",
+        "bbox": [
+          23.1748,
+          51.23441,
+          32.76947,
+          56.17385
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:57:28Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "4770ddbf7d327a95",
+        "epoch_started": "2026-12-11T17:57:28Z",
+        "files": {
+          "hxb": {
+            "name": "belarus.1m.hxb",
+            "size": 100635965,
+            "sha256": "39aa24cccaf8c472e0bd58ff611ad044f0ca03680cce1472b5b2af7a1457fddb",
+            "patches": []
+          },
+          "route": {
+            "name": "belarus.route",
+            "size": 33358928,
+            "sha256": "dd1f930e467f2fb51bf0b43c96be94d0979380289f4ddf133cb62250472175b0",
+            "patches": []
+          },
+          "areas": {
+            "name": "belarus.areas",
+            "size": 991135,
+            "sha256": "01a9f8fd2131783e23897ab481058914d3c6cf8f21530cb08ece64db6a8eefad",
+            "patches": []
+          },
+          "search": {
+            "name": "belarus.search",
+            "size": 37436817,
+            "sha256": "b02a4b0cf9c7340a959f47895a123af160e203bcbcf6945f81ef74144d701cfb",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/belarus/4770ddbf7d327a95",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "belgium": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:00:16Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "belgium.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.1m.hxb",
+          "size": 188626336,
+          "sha256": "d5a8712742b2c0c2295330849d1c27e9280e03b9a2e139ae8e65bdd12f1d1c74",
+          "patches": []
+        },
+        "route": {
+          "name": "belgium.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.route",
+          "size": 50739400,
+          "sha256": "ff0c8aa20f61b43dc811933d0928683e1a1653d51bafb819c141387c8b9c4698"
+        },
+        "areas": {
+          "name": "belgium.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.areas",
+          "size": 361521,
+          "sha256": "01786bdfb97ecd95932bb4e15b2d9cac0b564028d87fa1d5379da45cd9cac24e"
+        },
+        "search": {
+          "name": "belgium.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.search",
+          "size": 78707178,
+          "sha256": "f82fa00bff4a9e612fac856346dccbc3d2c2ab50f392e31b6e693ead5561d1e8"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/belgium-latest.osm.pbf",
+        "sha256": "e33a00b2f1aad7737df3f64b607f20592fce04dee9d853128abc713af716f89d",
+        "size": 827625888,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "belgium.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/belgium.coverage.geojson",
+        "size": 7149,
+        "sha256": "bab1df11f5168165578823b65e84164297df034b1113f4af3a7815cf5c993423",
+        "bbox": [
+          2.37,
+          49.475,
+          6.43,
+          51.57
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:00:16Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "cb0a48fe467cfc40",
+        "epoch_started": "2026-12-11T18:00:16Z",
+        "files": {
+          "hxb": {
+            "name": "belgium.1m.hxb",
+            "size": 188626336,
+            "sha256": "d5a8712742b2c0c2295330849d1c27e9280e03b9a2e139ae8e65bdd12f1d1c74",
+            "patches": []
+          },
+          "route": {
+            "name": "belgium.route",
+            "size": 50739400,
+            "sha256": "ff0c8aa20f61b43dc811933d0928683e1a1653d51bafb819c141387c8b9c4698",
+            "patches": []
+          },
+          "areas": {
+            "name": "belgium.areas",
+            "size": 361521,
+            "sha256": "01786bdfb97ecd95932bb4e15b2d9cac0b564028d87fa1d5379da45cd9cac24e",
+            "patches": []
+          },
+          "search": {
+            "name": "belgium.search",
+            "size": 78707178,
+            "sha256": "f82fa00bff4a9e612fac856346dccbc3d2c2ab50f392e31b6e693ead5561d1e8",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/belgium/cb0a48fe467cfc40",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "bulgaria": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:56:10Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "bulgaria.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.1m.hxb",
+          "size": 50439692,
+          "sha256": "a4301a39ef9301f42c3bc47b4f584f3979228f41ca17ea089e07cacf9c90f5e7",
+          "patches": []
+        },
+        "route": {
+          "name": "bulgaria.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.route",
+          "size": 19348584,
+          "sha256": "ace00faedbd518eaf89d665a330f1533d7f0e01af47e29e7f62d5899538899e5"
+        },
+        "areas": {
+          "name": "bulgaria.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.areas",
+          "size": 152909,
+          "sha256": "4e540dcba183f24ab5ca57816f22e79425a78f0a80cad5cf01b361e3eb36c8d6"
+        },
+        "search": {
+          "name": "bulgaria.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.search",
+          "size": 12500759,
+          "sha256": "02cbc205351c4ae4bd7d273cdd9e10bdc6fadd9216928d7793b2941990a123eb"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf",
+        "sha256": "21f573615b72bda19719f9513fc51cd818fa0a776109b0f408a06bac084c816c",
+        "size": 179708698,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "bulgaria.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/bulgaria.coverage.geojson",
+        "size": 5910,
+        "sha256": "b3668d3a85dfc4529b53c5e260f3d14e0bd0a03657c14f9b19e137a2de3d319f",
+        "bbox": [
+          22.34875,
+          41.22681,
+          29.18819,
+          44.21777
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:56:10Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "63a02fc81a270329",
+        "epoch_started": "2026-12-11T17:56:10Z",
+        "files": {
+          "hxb": {
+            "name": "bulgaria.1m.hxb",
+            "size": 50439692,
+            "sha256": "a4301a39ef9301f42c3bc47b4f584f3979228f41ca17ea089e07cacf9c90f5e7",
+            "patches": []
+          },
+          "route": {
+            "name": "bulgaria.route",
+            "size": 19348584,
+            "sha256": "ace00faedbd518eaf89d665a330f1533d7f0e01af47e29e7f62d5899538899e5",
+            "patches": []
+          },
+          "areas": {
+            "name": "bulgaria.areas",
+            "size": 152909,
+            "sha256": "4e540dcba183f24ab5ca57816f22e79425a78f0a80cad5cf01b361e3eb36c8d6",
+            "patches": []
+          },
+          "search": {
+            "name": "bulgaria.search",
+            "size": 12500759,
+            "sha256": "02cbc205351c4ae4bd7d273cdd9e10bdc6fadd9216928d7793b2941990a123eb",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/bulgaria/63a02fc81a270329",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "croatia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:59:09Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "croatia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.1m.hxb",
+          "size": 53963973,
+          "sha256": "9060a1daf128b41d52e04c961f8d4bd3e32a240e5c9b3e6bb13d395e5afac05e",
+          "patches": []
+        },
+        "route": {
+          "name": "croatia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.route",
+          "size": 17235552,
+          "sha256": "0c61e2f5e9d1685066232b4b42b016fc6346b31e98b74c259d2b54137f90ab94"
+        },
+        "areas": {
+          "name": "croatia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.areas",
+          "size": 424196,
+          "sha256": "c10154a470e92f3d88598fe207a01c524c2b1dd77b63c74ee8e54fe8cd2824f2"
+        },
+        "search": {
+          "name": "croatia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.search",
+          "size": 15406652,
+          "sha256": "e40d69f3c2eb7efc6dd9441b0887c67ab171015ab8401d0f420ff7bb03f40076"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/croatia-latest.osm.pbf",
+        "sha256": "d6e63a352b9cff23e362fed7a20daef8fe1c0c0b80845bd39b6cb6475802dd73",
+        "size": 202889019,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "croatia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/croatia.coverage.geojson",
+        "size": 11668,
+        "sha256": "4a0d775f56b23f91564b7186ee95802a4acc2e72365a92470cc569ed0d5685c1",
+        "bbox": [
+          13.08916,
+          42.16483,
+          19.45997,
+          46.55756
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:59:09Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "3891cd29abf43756",
+        "epoch_started": "2026-12-11T17:59:09Z",
+        "files": {
+          "hxb": {
+            "name": "croatia.1m.hxb",
+            "size": 53963973,
+            "sha256": "9060a1daf128b41d52e04c961f8d4bd3e32a240e5c9b3e6bb13d395e5afac05e",
+            "patches": []
+          },
+          "route": {
+            "name": "croatia.route",
+            "size": 17235552,
+            "sha256": "0c61e2f5e9d1685066232b4b42b016fc6346b31e98b74c259d2b54137f90ab94",
+            "patches": []
+          },
+          "areas": {
+            "name": "croatia.areas",
+            "size": 424196,
+            "sha256": "c10154a470e92f3d88598fe207a01c524c2b1dd77b63c74ee8e54fe8cd2824f2",
+            "patches": []
+          },
+          "search": {
+            "name": "croatia.search",
+            "size": 15406652,
+            "sha256": "e40d69f3c2eb7efc6dd9441b0887c67ab171015ab8401d0f420ff7bb03f40076",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/croatia/3891cd29abf43756",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "cyprus": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:57:22Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "cyprus.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.1m.hxb",
+          "size": 11038274,
+          "sha256": "78b4e26f2d7cc695132a95e88c823166c3739bdb6161abd6b35a3294f92335e9",
+          "patches": []
+        },
+        "route": {
+          "name": "cyprus.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.route",
+          "size": 5737240,
+          "sha256": "a797e6f1af62538c53e6f263ff67c39c61db62d1ce2597903ac025225855d33a"
+        },
+        "areas": {
+          "name": "cyprus.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.areas",
+          "size": 64478,
+          "sha256": "dd2701dc7143f350f6cea287c708188518c316e2c20d5d3c2da9380919ba8b19"
+        },
+        "search": {
+          "name": "cyprus.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.search",
+          "size": 4491991,
+          "sha256": "54b4dbb96b788e68f8b5b4e6864c28b1d9e4c981bf9d90da303dd8d3fee52b34"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/cyprus-latest.osm.pbf",
+        "sha256": "7bba1a5ee285f1e916f4723636663428bf63ad56a573d52a8089f1cd7cf271aa",
+        "size": 38017895,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "cyprus.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/cyprus.coverage.geojson",
+        "size": 565,
+        "sha256": "04248a530ddd007edbc9fa4f768358ecda5d78bd81fe7636e2a7a1d135fe8063",
+        "bbox": [
+          31.95244,
+          34.23374,
+          34.96147,
+          36.00323
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:57:22Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "0b5c26dbd07a0d3f",
+        "epoch_started": "2026-12-11T17:57:22Z",
+        "files": {
+          "hxb": {
+            "name": "cyprus.1m.hxb",
+            "size": 11038274,
+            "sha256": "78b4e26f2d7cc695132a95e88c823166c3739bdb6161abd6b35a3294f92335e9",
+            "patches": []
+          },
+          "route": {
+            "name": "cyprus.route",
+            "size": 5737240,
+            "sha256": "a797e6f1af62538c53e6f263ff67c39c61db62d1ce2597903ac025225855d33a",
+            "patches": []
+          },
+          "areas": {
+            "name": "cyprus.areas",
+            "size": 64478,
+            "sha256": "dd2701dc7143f350f6cea287c708188518c316e2c20d5d3c2da9380919ba8b19",
+            "patches": []
+          },
+          "search": {
+            "name": "cyprus.search",
+            "size": 4491991,
+            "sha256": "54b4dbb96b788e68f8b5b4e6864c28b1d9e4c981bf9d90da303dd8d3fee52b34",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/cyprus/0b5c26dbd07a0d3f",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "czech-republic": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:59:43Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "czech-republic.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.1m.hxb",
+          "size": 247106902,
+          "sha256": "2a9f250aebb9665c73050e6037c5b32c68b36db844c5610e087a40ebb4005e71",
+          "patches": []
+        },
+        "route": {
+          "name": "czech-republic.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.route",
+          "size": 67349056,
+          "sha256": "0cee9835f1669259b798a2b6f288e306c607e7f4bcefd938c270b2b14bae7260"
+        },
+        "areas": {
+          "name": "czech-republic.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.areas",
+          "size": 657328,
+          "sha256": "6c2bbc41c3154c0b0b864f459063970c3e1cab4d47cd64998e41e0e3eff51972"
+        },
+        "search": {
+          "name": "czech-republic.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.search",
+          "size": 65554762,
+          "sha256": "be0651d6e7fa9b938a5efa739f3efab0d50ccb0436dc5fe6689520f0212d6307"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
+        "sha256": "b2e91c95357d0393e066cf6c7f5696b8d55d5ae4d87d7b46ba0d5aedd14dbb24",
+        "size": 1096559179,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "czech-republic.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/czech-republic.coverage.geojson",
+        "size": 12298,
+        "sha256": "44ddab00b53db45d8dbdbfa213030d873831913e5159e8939de804fbc8259f82",
+        "bbox": [
+          12.07,
+          48.53,
+          18.88,
+          51.075
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:59:43Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "8179e3c30067ca18",
+        "epoch_started": "2026-12-11T17:59:43Z",
+        "files": {
+          "hxb": {
+            "name": "czech-republic.1m.hxb",
+            "size": 247106902,
+            "sha256": "2a9f250aebb9665c73050e6037c5b32c68b36db844c5610e087a40ebb4005e71",
+            "patches": []
+          },
+          "route": {
+            "name": "czech-republic.route",
+            "size": 67349056,
+            "sha256": "0cee9835f1669259b798a2b6f288e306c607e7f4bcefd938c270b2b14bae7260",
+            "patches": []
+          },
+          "areas": {
+            "name": "czech-republic.areas",
+            "size": 657328,
+            "sha256": "6c2bbc41c3154c0b0b864f459063970c3e1cab4d47cd64998e41e0e3eff51972",
+            "patches": []
+          },
+          "search": {
+            "name": "czech-republic.search",
+            "size": 65554762,
+            "sha256": "be0651d6e7fa9b938a5efa739f3efab0d50ccb0436dc5fe6689520f0212d6307",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/czech-republic/8179e3c30067ca18",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "denmark": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:58:09Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "denmark.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.1m.hxb",
+          "size": 127217288,
+          "sha256": "ce3cbcef2d989a062a620e7944df8b7186412a27d3c366f6b55da71533e39478",
+          "patches": []
+        },
+        "route": {
+          "name": "denmark.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.route",
+          "size": 46055368,
+          "sha256": "189dfd2d78e5b902e5e4724a3c0771c4cf2587989a5311c96a835068b181cda6"
+        },
+        "areas": {
+          "name": "denmark.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.areas",
+          "size": 21029,
+          "sha256": "abc94b3de600a228a0edf5bcd0709ce739ca0edb911e563fe090fd041ede38cd"
+        },
+        "search": {
+          "name": "denmark.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.search",
+          "size": 43478900,
+          "sha256": "bcd22344b1d651f8ab57b76b24e46049e5ec4d9c808416df93690693e2178eb5"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/denmark-latest.osm.pbf",
+        "sha256": "cec40cc5132879fb4ede472aa6312a3a75fcc7727459fe5aa59ddf1be3a568db",
+        "size": 549905301,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "denmark.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/denmark.coverage.geojson",
+        "size": 2184,
+        "sha256": "4b4e32285ac37e19b46f253333b44619fe7fc7a0cd3b527586e2a4f01d2e6fd2",
+        "bbox": [
+          7.695,
+          54.43,
+          15.654,
+          58.062
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:58:09Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "1f10f1305e50365a",
+        "epoch_started": "2026-12-11T17:58:09Z",
+        "files": {
+          "hxb": {
+            "name": "denmark.1m.hxb",
+            "size": 127217288,
+            "sha256": "ce3cbcef2d989a062a620e7944df8b7186412a27d3c366f6b55da71533e39478",
+            "patches": []
+          },
+          "route": {
+            "name": "denmark.route",
+            "size": 46055368,
+            "sha256": "189dfd2d78e5b902e5e4724a3c0771c4cf2587989a5311c96a835068b181cda6",
+            "patches": []
+          },
+          "areas": {
+            "name": "denmark.areas",
+            "size": 21029,
+            "sha256": "abc94b3de600a228a0edf5bcd0709ce739ca0edb911e563fe090fd041ede38cd",
+            "patches": []
+          },
+          "search": {
+            "name": "denmark.search",
+            "size": 43478900,
+            "sha256": "bcd22344b1d651f8ab57b76b24e46049e5ec4d9c808416df93690693e2178eb5",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/denmark/1f10f1305e50365a",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "faroe-islands": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T17:57:24Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "faroe-islands.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.1m.hxb",
+          "size": 2009941,
+          "sha256": "45983493357cc85d7fadce5107930d0d4821fb08de811be1b7c92a9b89a45e9d",
+          "patches": []
+        },
+        "route": {
+          "name": "faroe-islands.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.route",
+          "size": 525056,
+          "sha256": "d547251238cbf7d34e5fa32b4b2bfc16c2534c484694ded28b0147ec8afe7067"
+        },
+        "areas": {
+          "name": "faroe-islands.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.areas",
+          "size": 16289,
+          "sha256": "2c95513daf00ad489ff7dc4870d567a165a3885166dd9e989d5e25e6f0c0f50e"
+        },
+        "search": {
+          "name": "faroe-islands.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.search",
+          "size": 774320,
+          "sha256": "94d60e81b754248dba620546956d37d75e4e86441c0a8c97d09b0bf0dba64a3b"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/faroe-islands-latest.osm.pbf",
+        "sha256": "10501f53fc4f275d565c2ee86506eb7069a14ce212eaec3d2b73480d1442cb0a",
+        "size": 7755298,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "faroe-islands.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/faroe-islands.coverage.geojson",
+        "size": 528,
+        "sha256": "eb696c6dbce623256d9af09ccf5d97b5a039449f1de6a302bee93456c982956e",
+        "bbox": [
+          -8.690197,
+          60.86632,
+          -5.515148,
+          62.90523
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T17:57:24Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "a4ece50da6c1bab4",
+        "epoch_started": "2026-12-11T17:57:24Z",
+        "files": {
+          "hxb": {
+            "name": "faroe-islands.1m.hxb",
+            "size": 2009941,
+            "sha256": "45983493357cc85d7fadce5107930d0d4821fb08de811be1b7c92a9b89a45e9d",
+            "patches": []
+          },
+          "route": {
+            "name": "faroe-islands.route",
+            "size": 525056,
+            "sha256": "d547251238cbf7d34e5fa32b4b2bfc16c2534c484694ded28b0147ec8afe7067",
+            "patches": []
+          },
+          "areas": {
+            "name": "faroe-islands.areas",
+            "size": 16289,
+            "sha256": "2c95513daf00ad489ff7dc4870d567a165a3885166dd9e989d5e25e6f0c0f50e",
+            "patches": []
+          },
+          "search": {
+            "name": "faroe-islands.search",
+            "size": 774320,
+            "sha256": "94d60e81b754248dba620546956d37d75e4e86441c0a8c97d09b0bf0dba64a3b",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/faroe-islands/a4ece50da6c1bab4",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "finland": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:02:44Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "finland.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.1m.hxb",
+          "size": 199365704,
+          "sha256": "c0eb975590d1eacd1dd73722e82d9c8234c609466e80a321009b9b2dc1af3e7d",
+          "patches": []
+        },
+        "route": {
+          "name": "finland.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.route",
+          "size": 70128000,
+          "sha256": "0b44c07e175853ec02f3c78498e7a1b6bfc32a1d0f71cf766606e4f8f5b20189"
+        },
+        "areas": {
+          "name": "finland.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.areas",
+          "size": 188046,
+          "sha256": "6f4f64210e204346879638e1ee97e14caee6cae70dfe20a9fa8285487bda59bc"
+        },
+        "search": {
+          "name": "finland.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.search",
+          "size": 47752550,
+          "sha256": "6a7845ab95506d575df737842ce9451f2ee79b3367c83a4ab593f7b64e0e7896"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+        "sha256": "8f604d9bcd04cd5baa82d2ac04c8fdff71b65d616a958f2048cc6061915d3468",
+        "size": 856602774,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "finland.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/finland.coverage.geojson",
+        "size": 6323,
+        "sha256": "d4304c4d2634d9567b644e6efaf58ec92bf4d639187cf2ad282218d5daba7892",
+        "bbox": [
+          19.04,
+          59.41,
+          31.62,
+          70.13
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:02:44Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "fa7abe73a417f3e8",
+        "epoch_started": "2026-12-11T18:02:44Z",
+        "files": {
+          "hxb": {
+            "name": "finland.1m.hxb",
+            "size": 199365704,
+            "sha256": "c0eb975590d1eacd1dd73722e82d9c8234c609466e80a321009b9b2dc1af3e7d",
+            "patches": []
+          },
+          "route": {
+            "name": "finland.route",
+            "size": 70128000,
+            "sha256": "0b44c07e175853ec02f3c78498e7a1b6bfc32a1d0f71cf766606e4f8f5b20189",
+            "patches": []
+          },
+          "areas": {
+            "name": "finland.areas",
+            "size": 188046,
+            "sha256": "6f4f64210e204346879638e1ee97e14caee6cae70dfe20a9fa8285487bda59bc",
+            "patches": []
+          },
+          "search": {
+            "name": "finland.search",
+            "size": 47752550,
+            "sha256": "6a7845ab95506d575df737842ce9451f2ee79b3367c83a4ab593f7b64e0e7896",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/finland/fa7abe73a417f3e8",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "france": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:40:56Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "france.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.1m.hxb",
+          "size": 1281617662,
+          "sha256": "40a0250c11dcc1439f9dce0da5e28bfe939247a50464262f1fb274b88a257461",
+          "patches": []
+        },
+        "route": {
+          "name": "france.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.route",
+          "size": 462050584,
+          "sha256": "d3016dac4974d0f5abb1606da83f85eb7aaf23264a980848de68696d77d0f07b"
+        },
+        "areas": {
+          "name": "france.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.areas",
+          "size": 3351185,
+          "sha256": "5e9a23b78e98e126e421c00417820918c3858c6ad62aa0f8c38fdd2100f5af25"
+        },
+        "search": {
+          "name": "france.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.search",
+          "size": 396398140,
+          "sha256": "8813045adc9dd2fa80ec68109c9a819dca94bbea05b0cbf21e409688811d3984"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf",
+        "sha256": "a0390b236bb0cb8ffabdc6b8d03e7e39612904c2397aa1232d514c801fee0dbc",
+        "size": 5917298595,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "france.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/france.coverage.geojson",
+        "size": 7912,
+        "sha256": "9c1cf0cc5e6bd43636985073b11965dfc8a6f145f3018aa047ddf89711dcf859",
+        "bbox": [
+          -5.51,
+          41.22,
+          9.91,
+          51.31
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:40:56Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "53274d7e49ac5360",
+        "epoch_started": "2026-12-11T18:40:56Z",
+        "files": {
+          "hxb": {
+            "name": "france.1m.hxb",
+            "size": 1281617662,
+            "sha256": "40a0250c11dcc1439f9dce0da5e28bfe939247a50464262f1fb274b88a257461",
+            "patches": []
+          },
+          "route": {
+            "name": "france.route",
+            "size": 462050584,
+            "sha256": "d3016dac4974d0f5abb1606da83f85eb7aaf23264a980848de68696d77d0f07b",
+            "patches": []
+          },
+          "areas": {
+            "name": "france.areas",
+            "size": 3351185,
+            "sha256": "5e9a23b78e98e126e421c00417820918c3858c6ad62aa0f8c38fdd2100f5af25",
+            "patches": []
+          },
+          "search": {
+            "name": "france.search",
+            "size": 396398140,
+            "sha256": "8813045adc9dd2fa80ec68109c9a819dca94bbea05b0cbf21e409688811d3984",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/france/53274d7e49ac5360",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "georgia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:01:23Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "georgia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.1m.hxb",
+          "size": 27418730,
+          "sha256": "6f9d8642ede3cbda9c3e028389cf0065d66d9d46ebc4668c376cf50b589be207",
+          "patches": []
+        },
+        "route": {
+          "name": "georgia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.route",
+          "size": 9404568,
+          "sha256": "43ce2eb17ec952f0a17751a48faf9151f68b8df29684dc7c6985c2d694d32007"
+        },
+        "areas": {
+          "name": "georgia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.areas",
+          "size": 30029,
+          "sha256": "8abd9f58bb8533edfcae3188074a686f4ed8049333c344b4a32fde9904ac4726"
+        },
+        "search": {
+          "name": "georgia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.search",
+          "size": 10275092,
+          "sha256": "e0ae67e06c740c58bb643611e173ebd6c83b58df01c38c4db4df0e4bdad4ade6"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/georgia-latest.osm.pbf",
+        "sha256": "a3fe40eb9db64b3140a74c2aadb234f1335d9b9274cdd9b944ff37c1f7ccb7e9",
+        "size": 103281226,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "georgia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/georgia.coverage.geojson",
+        "size": 11270,
+        "sha256": "7dadfa54eb710a777b6f56486269b07a893f78776fc6d6e4c92b05adc09a8816",
+        "bbox": [
+          39.88093,
+          41.05117,
+          46.73959,
+          43.5899
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:01:23Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "09858a55242ac5d9",
+        "epoch_started": "2026-12-11T18:01:23Z",
+        "files": {
+          "hxb": {
+            "name": "georgia.1m.hxb",
+            "size": 27418730,
+            "sha256": "6f9d8642ede3cbda9c3e028389cf0065d66d9d46ebc4668c376cf50b589be207",
+            "patches": []
+          },
+          "route": {
+            "name": "georgia.route",
+            "size": 9404568,
+            "sha256": "43ce2eb17ec952f0a17751a48faf9151f68b8df29684dc7c6985c2d694d32007",
+            "patches": []
+          },
+          "areas": {
+            "name": "georgia.areas",
+            "size": 30029,
+            "sha256": "8abd9f58bb8533edfcae3188074a686f4ed8049333c344b4a32fde9904ac4726",
+            "patches": []
+          },
+          "search": {
+            "name": "georgia.search",
+            "size": 10275092,
+            "sha256": "e0ae67e06c740c58bb643611e173ebd6c83b58df01c38c4db4df0e4bdad4ade6",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/georgia/09858a55242ac5d9",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "germany": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:53:38Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "germany.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.1m.hxb",
+          "size": 1288549789,
+          "sha256": "a3fca1ac36ce5d1d907d8f6e85a1bdefce9d2f555576d1be09126c889ab6b39e",
+          "patches": []
+        },
+        "route": {
+          "name": "germany.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.route",
+          "size": 589948624,
+          "sha256": "c69450e3945f3cd0286b20de3403128c6cb7033f29dd2ed94cc194359ec9456f"
+        },
+        "areas": {
+          "name": "germany.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.areas",
+          "size": 3117046,
+          "sha256": "9715957fdcb9b4219b4586abb08517ef76f2a59579cf8817e7ee628604e91f36"
+        },
+        "search": {
+          "name": "germany.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.search",
+          "size": 484268517,
+          "sha256": "01296cda48cdecb9ac0218a96c3adf2b42d0a23d7b82793f2a1e793444fbc6c7"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/germany-latest.osm.pbf",
+        "sha256": "402ec741eb81e37bed6e58a5b2496b74cbd01da7d21ddb14e520febec71b979d",
+        "size": 5953733006,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "germany.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/germany.coverage.geojson",
+        "size": 17954,
+        "sha256": "1b940382b2b475c611f5a8354f5c69f60d95d509a299758c90d5f82c7c407f88",
+        "bbox": [
+          5.845,
+          47.25,
+          15.06,
+          55.12
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:53:38Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "c514f1499b69d548",
+        "epoch_started": "2026-12-11T18:53:37Z",
+        "files": {
+          "hxb": {
+            "name": "germany.1m.hxb",
+            "size": 1288549789,
+            "sha256": "a3fca1ac36ce5d1d907d8f6e85a1bdefce9d2f555576d1be09126c889ab6b39e",
+            "patches": []
+          },
+          "route": {
+            "name": "germany.route",
+            "size": 589948624,
+            "sha256": "c69450e3945f3cd0286b20de3403128c6cb7033f29dd2ed94cc194359ec9456f",
+            "patches": []
+          },
+          "areas": {
+            "name": "germany.areas",
+            "size": 3117046,
+            "sha256": "9715957fdcb9b4219b4586abb08517ef76f2a59579cf8817e7ee628604e91f36",
+            "patches": []
+          },
+          "search": {
+            "name": "germany.search",
+            "size": 484268517,
+            "sha256": "01296cda48cdecb9ac0218a96c3adf2b42d0a23d7b82793f2a1e793444fbc6c7",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/germany/c514f1499b69d548",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "greece": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:05:06Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "greece.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.1m.hxb",
+          "size": 76546220,
+          "sha256": "f88126a99d7376d0a4ff80fb85522d7e089a4a14298be337781ae7e747f09253",
+          "patches": []
+        },
+        "route": {
+          "name": "greece.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.route",
+          "size": 43366544,
+          "sha256": "506afc7e60133ef6155ffd67bfba6c0af2393a4d66281b20404d0479258b79fb"
+        },
+        "areas": {
+          "name": "greece.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.areas",
+          "size": 204891,
+          "sha256": "0ffaed623afc692bbb51b0ad54a4bcfe4e779a69db0873b542e6ebc23b5aee71"
+        },
+        "search": {
+          "name": "greece.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.search",
+          "size": 26069412,
+          "sha256": "fed2a05d481c22aabe2e9acf763501b5062709fe72c92948a4ae5b7ab1383284"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/greece-latest.osm.pbf",
+        "sha256": "774e192847b9cbc550f6e35fce3d765a52cb94673b3d505fad53af48f10bf46d",
+        "size": 343833787,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "greece.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/greece.coverage.geojson",
+        "size": 8498,
+        "sha256": "4721b18329845143e5cc1d2289d29ce274b61df0a293e31b25b55af9a1a2d896",
+        "bbox": [
+          18.97064,
+          34.59111,
+          29.65683,
+          41.74954
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:05:06Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "4ffbbf701715b16b",
+        "epoch_started": "2026-12-11T18:05:06Z",
+        "files": {
+          "hxb": {
+            "name": "greece.1m.hxb",
+            "size": 76546220,
+            "sha256": "f88126a99d7376d0a4ff80fb85522d7e089a4a14298be337781ae7e747f09253",
+            "patches": []
+          },
+          "route": {
+            "name": "greece.route",
+            "size": 43366544,
+            "sha256": "506afc7e60133ef6155ffd67bfba6c0af2393a4d66281b20404d0479258b79fb",
+            "patches": []
+          },
+          "areas": {
+            "name": "greece.areas",
+            "size": 204891,
+            "sha256": "0ffaed623afc692bbb51b0ad54a4bcfe4e779a69db0873b542e6ebc23b5aee71",
+            "patches": []
+          },
+          "search": {
+            "name": "greece.search",
+            "size": 26069412,
+            "sha256": "fed2a05d481c22aabe2e9acf763501b5062709fe72c92948a4ae5b7ab1383284",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/greece/4ffbbf701715b16b",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "iceland": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:05:20Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "iceland.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.1m.hxb",
+          "size": 18138776,
+          "sha256": "4d5c72f2dcb0fbef4501d7748f3c6f48c0395727da67ce22dd64aa1d888096e3",
+          "patches": []
+        },
+        "route": {
+          "name": "iceland.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.route",
+          "size": 3176096,
+          "sha256": "f7e8a612822c596b75d79924982b69baf8e8f17d1267e2aa6e79f5b6fb4a44a9"
+        },
+        "areas": {
+          "name": "iceland.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.areas",
+          "size": 25363,
+          "sha256": "ec03adf5069295be50b495916f0fa43b3b614b6eae276bd2430979f3238161d3"
+        },
+        "search": {
+          "name": "iceland.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.search",
+          "size": 3533142,
+          "sha256": "c5da4d749ddc50d13e6ea56c02d387f0905d76ab42107786c7952a5bc865dced"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/iceland-latest.osm.pbf",
+        "sha256": "b8dc726b9384ca72da906b7817389e49afecd9b6f981e5af0e64592ca631a20b",
+        "size": 65032150,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "iceland.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/iceland.coverage.geojson",
+        "size": 522,
+        "sha256": "250f2545477045ea5021431af2a03feb2e87b507a6e112bcdff65aa89624714b",
+        "bbox": [
+          -25.7,
+          62.84553,
+          -12.41708,
+          67.50085
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:05:20Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "f13cd6d61e10d13d",
+        "epoch_started": "2026-12-11T18:05:20Z",
+        "files": {
+          "hxb": {
+            "name": "iceland.1m.hxb",
+            "size": 18138776,
+            "sha256": "4d5c72f2dcb0fbef4501d7748f3c6f48c0395727da67ce22dd64aa1d888096e3",
+            "patches": []
+          },
+          "route": {
+            "name": "iceland.route",
+            "size": 3176096,
+            "sha256": "f7e8a612822c596b75d79924982b69baf8e8f17d1267e2aa6e79f5b6fb4a44a9",
+            "patches": []
+          },
+          "areas": {
+            "name": "iceland.areas",
+            "size": 25363,
+            "sha256": "ec03adf5069295be50b495916f0fa43b3b614b6eae276bd2430979f3238161d3",
+            "patches": []
+          },
+          "search": {
+            "name": "iceland.search",
+            "size": 3533142,
+            "sha256": "c5da4d749ddc50d13e6ea56c02d387f0905d76ab42107786c7952a5bc865dced",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/iceland/f13cd6d61e10d13d",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "ireland-and-northern-ireland": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:10:54Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "ireland-and-northern-ireland.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.1m.hxb",
+          "size": 114129504,
+          "sha256": "40d52c59ac616f278d20066edf457dbc1dab363982d564347ff43793702deb62",
+          "patches": []
+        },
+        "route": {
+          "name": "ireland-and-northern-ireland.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.route",
+          "size": 44639760,
+          "sha256": "d09b53df9de48bdcb78887bf7bb5bc031bc11e4843568f50ef6b2a4012e6bc67"
+        },
+        "areas": {
+          "name": "ireland-and-northern-ireland.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.areas",
+          "size": 3528658,
+          "sha256": "a642705353f1acf5f557181cadcbd7d9e156dd61d2acdf10cfab8e4a2689ec5c"
+        },
+        "search": {
+          "name": "ireland-and-northern-ireland.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.search",
+          "size": 28367914,
+          "sha256": "3631de47caf6ab78998464d795238019af4c2f5751141758fdb8d0dfac25599f"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf",
+        "sha256": "dc884b1bf34e4e207cfeeb4c60dd18cbd637550284323c3ba817c0880132da68",
+        "size": 420134641,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "ireland-and-northern-ireland.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ireland-and-northern-ireland.coverage.geojson",
+        "size": 686,
+        "sha256": "3975a2f2ec79564ea03d65303388957484151e25695f53158704e9f98999cc2a",
+        "bbox": [
+          -14.40224,
+          49.60002,
+          -5.059265,
+          56.86553
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:10:54Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "a822759f86412512",
+        "epoch_started": "2026-12-11T18:10:54Z",
+        "files": {
+          "hxb": {
+            "name": "ireland-and-northern-ireland.1m.hxb",
+            "size": 114129504,
+            "sha256": "40d52c59ac616f278d20066edf457dbc1dab363982d564347ff43793702deb62",
+            "patches": []
+          },
+          "route": {
+            "name": "ireland-and-northern-ireland.route",
+            "size": 44639760,
+            "sha256": "d09b53df9de48bdcb78887bf7bb5bc031bc11e4843568f50ef6b2a4012e6bc67",
+            "patches": []
+          },
+          "areas": {
+            "name": "ireland-and-northern-ireland.areas",
+            "size": 3528658,
+            "sha256": "a642705353f1acf5f557181cadcbd7d9e156dd61d2acdf10cfab8e4a2689ec5c",
+            "patches": []
+          },
+          "search": {
+            "name": "ireland-and-northern-ireland.search",
+            "size": 28367914,
+            "sha256": "3631de47caf6ab78998464d795238019af4c2f5751141758fdb8d0dfac25599f",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/ireland-and-northern-ireland/a822759f86412512",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "italy": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:19:18Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "italy.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.1m.hxb",
+          "size": 577064241,
+          "sha256": "1e3f1c59f8fd7ff282ccc6113eefa6a96c23d3ebae31934a07cacbd1ad59a8f9",
+          "patches": []
+        },
+        "route": {
+          "name": "italy.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.route",
+          "size": 223441392,
+          "sha256": "9f75b7784f557c0386cde8fda10376c8f769eab1d9855c68a7b1a5b279a31cc0"
+        },
+        "areas": {
+          "name": "italy.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.areas",
+          "size": 651071,
+          "sha256": "af53523d8dc2ef89b5f08bcc25a96ccb24cf75c73d8ce421cb0ef66a35c98f29"
+        },
+        "search": {
+          "name": "italy.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.search",
+          "size": 192735092,
+          "sha256": "6bd4c250c7d746fab467d8d0ec9681e0dbd7fa21b4f8e4ba20596a767c0ba4f5"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/italy-latest.osm.pbf",
+        "sha256": "400e5106e2fe58a7b3ba7a5d20429262c23494f48fe0583bbe98b6486596953e",
+        "size": 2581327924,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "italy.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/italy.coverage.geojson",
+        "size": 8502,
+        "sha256": "099a75329974ba15e2103b2d02021b395da071b60c558e2c3b65595be97c844a",
+        "bbox": [
+          6.59,
+          35.25,
+          18.82,
+          47.13
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:19:18Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "9c1e64784e102f19",
+        "epoch_started": "2026-12-11T18:19:18Z",
+        "files": {
+          "hxb": {
+            "name": "italy.1m.hxb",
+            "size": 577064241,
+            "sha256": "1e3f1c59f8fd7ff282ccc6113eefa6a96c23d3ebae31934a07cacbd1ad59a8f9",
+            "patches": []
+          },
+          "route": {
+            "name": "italy.route",
+            "size": 223441392,
+            "sha256": "9f75b7784f557c0386cde8fda10376c8f769eab1d9855c68a7b1a5b279a31cc0",
+            "patches": []
+          },
+          "areas": {
+            "name": "italy.areas",
+            "size": 651071,
+            "sha256": "af53523d8dc2ef89b5f08bcc25a96ccb24cf75c73d8ce421cb0ef66a35c98f29",
+            "patches": []
+          },
+          "search": {
+            "name": "italy.search",
+            "size": 192735092,
+            "sha256": "6bd4c250c7d746fab467d8d0ec9681e0dbd7fa21b4f8e4ba20596a767c0ba4f5",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/italy/9c1e64784e102f19",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "latvia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:07:09Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "latvia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.1m.hxb",
+          "size": 38635922,
+          "sha256": "a53c8166519b13bedb94a80718c137f7ad2ac4c3f54cef19e799bbf27b5e5995",
+          "patches": []
+        },
+        "route": {
+          "name": "latvia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.route",
+          "size": 14939544,
+          "sha256": "9b9de83eaed8147c9e8afc98fc7df93d52a38e052f474e85f939bd0c015e78fc"
+        },
+        "areas": {
+          "name": "latvia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.areas",
+          "size": 112079,
+          "sha256": "0a8f7283892399539c1e28e946406f3520a2bd59dee94bfedf67de85ea30f446"
+        },
+        "search": {
+          "name": "latvia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.search",
+          "size": 12912696,
+          "sha256": "fa001c9db3ca58eaceb547af26d666b9fe466972944710c1d313b1494425cd5a"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+        "sha256": "1926b97d906a3f2f0e112880d26bc2e0ca7a14a12a86f69841d66c300025ae00",
+        "size": 142158214,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "latvia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/latvia.coverage.geojson",
+        "size": 3394,
+        "sha256": "795b5e0cfa4375f2479ee99908ffe72a57bd84c7fbb9fa6ff3682572c6d1cfb2",
+        "bbox": [
+          19.73348,
+          55.66109,
+          28.25501,
+          58.0947
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:07:09Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "012a5cc7a8ea8820",
+        "epoch_started": "2026-12-11T18:07:09Z",
+        "files": {
+          "hxb": {
+            "name": "latvia.1m.hxb",
+            "size": 38635922,
+            "sha256": "a53c8166519b13bedb94a80718c137f7ad2ac4c3f54cef19e799bbf27b5e5995",
+            "patches": []
+          },
+          "route": {
+            "name": "latvia.route",
+            "size": 14939544,
+            "sha256": "9b9de83eaed8147c9e8afc98fc7df93d52a38e052f474e85f939bd0c015e78fc",
+            "patches": []
+          },
+          "areas": {
+            "name": "latvia.areas",
+            "size": 112079,
+            "sha256": "0a8f7283892399539c1e28e946406f3520a2bd59dee94bfedf67de85ea30f446",
+            "patches": []
+          },
+          "search": {
+            "name": "latvia.search",
+            "size": 12912696,
+            "sha256": "fa001c9db3ca58eaceb547af26d666b9fe466972944710c1d313b1494425cd5a",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/latvia/012a5cc7a8ea8820",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "liechtenstein": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:04:51Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "liechtenstein.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.1m.hxb",
+          "size": 1140491,
+          "sha256": "9e1546f32d18b1b20854f4af76ea8b000b34c82edfade213321796b287f4d78e",
+          "patches": []
+        },
+        "route": {
+          "name": "liechtenstein.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.route",
+          "size": 340456,
+          "sha256": "c9ee6e9dc1af0dc6691892cc58c2797c0ad269b0c175e6dd1408323d00a94fe6"
+        },
+        "areas": {
+          "name": "liechtenstein.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.areas",
+          "size": 1403,
+          "sha256": "8adaae5d15e06cce9c5bc04a1a9935552157660983753df3dc5b80bcd258cda3"
+        },
+        "search": {
+          "name": "liechtenstein.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.search",
+          "size": 333323,
+          "sha256": "a6ddb8f6cd74874eecc0290380c26c6af16611296a09f2229fe1e41810074bf4"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf",
+        "sha256": "e18fafc279f94f5366970c406e69d38b6154000b0a64652fc711dc139ef7970c",
+        "size": 3531027,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "liechtenstein.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/liechtenstein.coverage.geojson",
+        "size": 2593,
+        "sha256": "b7de09235cda199be24439d28001dfee80819deaccf062c913d2d6925ef354f1",
+        "bbox": [
+          9.471078,
+          47.04774,
+          9.636217,
+          47.27128
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:04:51Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "140297a0bba46a97",
+        "epoch_started": "2026-12-11T18:04:51Z",
+        "files": {
+          "hxb": {
+            "name": "liechtenstein.1m.hxb",
+            "size": 1140491,
+            "sha256": "9e1546f32d18b1b20854f4af76ea8b000b34c82edfade213321796b287f4d78e",
+            "patches": []
+          },
+          "route": {
+            "name": "liechtenstein.route",
+            "size": 340456,
+            "sha256": "c9ee6e9dc1af0dc6691892cc58c2797c0ad269b0c175e6dd1408323d00a94fe6",
+            "patches": []
+          },
+          "areas": {
+            "name": "liechtenstein.areas",
+            "size": 1403,
+            "sha256": "8adaae5d15e06cce9c5bc04a1a9935552157660983753df3dc5b80bcd258cda3",
+            "patches": []
+          },
+          "search": {
+            "name": "liechtenstein.search",
+            "size": 333323,
+            "sha256": "a6ddb8f6cd74874eecc0290380c26c6af16611296a09f2229fe1e41810074bf4",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/liechtenstein/140297a0bba46a97",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "lithuania": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:08:04Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "lithuania.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.1m.hxb",
+          "size": 55501994,
+          "sha256": "f8f1391e0a6d4fed1aefbe7e71fbd843c4e155bc3ee153e5c12b67e53b14ff71",
+          "patches": []
+        },
+        "route": {
+          "name": "lithuania.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.route",
+          "size": 16847608,
+          "sha256": "827b6353d64d9dcc3096d19b71ccc78beafffd5e4a2d9a706feb6c92805507c2"
+        },
+        "areas": {
+          "name": "lithuania.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.areas",
+          "size": 304305,
+          "sha256": "53327ef4963ea9f0877127b875ef76f175500e1f117a9f27117bfa01b1a526ab"
+        },
+        "search": {
+          "name": "lithuania.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.search",
+          "size": 22238265,
+          "sha256": "1d197af86718a316c99c56f92bd5191f6e7dd1df420827a69472459f31aa7482"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/lithuania-latest.osm.pbf",
+        "sha256": "a2172920408d1e153b869b69377bc5ba6af233d3d283a0d15ce04012683e81e2",
+        "size": 224918530,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "lithuania.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/lithuania.coverage.geojson",
+        "size": 5797,
+        "sha256": "9747f9ae93f31efd68ccfe2525bb9010a0dc3d7bb25a68cb0f31227722f08716",
+        "bbox": [
+          20.61859,
+          53.89221,
+          26.83873,
+          56.45329
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:08:04Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "f16b64971da3951f",
+        "epoch_started": "2026-12-11T18:08:04Z",
+        "files": {
+          "hxb": {
+            "name": "lithuania.1m.hxb",
+            "size": 55501994,
+            "sha256": "f8f1391e0a6d4fed1aefbe7e71fbd843c4e155bc3ee153e5c12b67e53b14ff71",
+            "patches": []
+          },
+          "route": {
+            "name": "lithuania.route",
+            "size": 16847608,
+            "sha256": "827b6353d64d9dcc3096d19b71ccc78beafffd5e4a2d9a706feb6c92805507c2",
+            "patches": []
+          },
+          "areas": {
+            "name": "lithuania.areas",
+            "size": 304305,
+            "sha256": "53327ef4963ea9f0877127b875ef76f175500e1f117a9f27117bfa01b1a526ab",
+            "patches": []
+          },
+          "search": {
+            "name": "lithuania.search",
+            "size": 22238265,
+            "sha256": "1d197af86718a316c99c56f92bd5191f6e7dd1df420827a69472459f31aa7482",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/lithuania/f16b64971da3951f",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "luxembourg": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:08:36Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "luxembourg.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.1m.hxb",
+          "size": 13663413,
+          "sha256": "c877016a85a3e3be84bd78a32c5536a86b0951fd1408a68f6af5b79ae0146ea1",
+          "patches": []
+        },
+        "route": {
+          "name": "luxembourg.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.route",
+          "size": 3604072,
+          "sha256": "bbb3a560fa2b8cad1b30cc6945b0e2b6a77a52978a1055ebdcd2f4bb42282121"
+        },
+        "areas": {
+          "name": "luxembourg.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.areas",
+          "size": 21244,
+          "sha256": "6c1680cd658c0a00740b7ca8ca0b700745d4a13079ea7c6700fa7e95991f1da9"
+        },
+        "search": {
+          "name": "luxembourg.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.search",
+          "size": 4400272,
+          "sha256": "81ea68f4d40e96ffeb73da370fb2489adab4504c7c33fb99ef952e2c1824f4bd"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/luxembourg-latest.osm.pbf",
+        "sha256": "d0d02227691eee11724f46da73d422cc326565f05cf471eea68e2b8b53813c40",
+        "size": 56541735,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "luxembourg.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/luxembourg.coverage.geojson",
+        "size": 8197,
+        "sha256": "da6213442a369ae70c5e770a9c0040bc35d0abeba5e00b8c0a0d35bbc5cacbb0",
+        "bbox": [
+          5.732,
+          49.444,
+          6.535,
+          50.187
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:08:36Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "a82ad10687e3b680",
+        "epoch_started": "2026-12-11T18:08:36Z",
+        "files": {
+          "hxb": {
+            "name": "luxembourg.1m.hxb",
+            "size": 13663413,
+            "sha256": "c877016a85a3e3be84bd78a32c5536a86b0951fd1408a68f6af5b79ae0146ea1",
+            "patches": []
+          },
+          "route": {
+            "name": "luxembourg.route",
+            "size": 3604072,
+            "sha256": "bbb3a560fa2b8cad1b30cc6945b0e2b6a77a52978a1055ebdcd2f4bb42282121",
+            "patches": []
+          },
+          "areas": {
+            "name": "luxembourg.areas",
+            "size": 21244,
+            "sha256": "6c1680cd658c0a00740b7ca8ca0b700745d4a13079ea7c6700fa7e95991f1da9",
+            "patches": []
+          },
+          "search": {
+            "name": "luxembourg.search",
+            "size": 4400272,
+            "sha256": "81ea68f4d40e96ffeb73da370fb2489adab4504c7c33fb99ef952e2c1824f4bd",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/luxembourg/a82ad10687e3b680",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "macedonia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:09:20Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "macedonia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.1m.hxb",
+          "size": 7955355,
+          "sha256": "5973f1688fd9d7a02504732d146b62ad529abb6bd30d141dc6b56b3285872707",
+          "patches": []
+        },
+        "route": {
+          "name": "macedonia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.route",
+          "size": 2600528,
+          "sha256": "618b1466b1cf42f080f4850c1d678690abfad64da7a58d4c03c36a0958c3070d"
+        },
+        "areas": {
+          "name": "macedonia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.areas",
+          "size": 92388,
+          "sha256": "b2e7f2f4e12b372cea046a1d0c0aeaccad8b6222180a679d229322a48fdabeea"
+        },
+        "search": {
+          "name": "macedonia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.search",
+          "size": 2222451,
+          "sha256": "e8f2b59f43f249fa781366c70de9a61d226bdda4cad6ff220679497ff38a9c31"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/macedonia-latest.osm.pbf",
+        "sha256": "53e6f14fc343ff918938eb56fb93f5d1932e91126fb7f3a1c966af0351ad3ab6",
+        "size": 30027446,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "macedonia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/macedonia.coverage.geojson",
+        "size": 3996,
+        "sha256": "12ca1a4dcc848e6b31139dc4191ab90a559bae58948e30059071a1780435f8dc",
+        "bbox": [
+          20.44671,
+          40.84759,
+          23.04012,
+          42.37969
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:09:20Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "862ec22e8c100481",
+        "epoch_started": "2026-12-11T18:09:20Z",
+        "files": {
+          "hxb": {
+            "name": "macedonia.1m.hxb",
+            "size": 7955355,
+            "sha256": "5973f1688fd9d7a02504732d146b62ad529abb6bd30d141dc6b56b3285872707",
+            "patches": []
+          },
+          "route": {
+            "name": "macedonia.route",
+            "size": 2600528,
+            "sha256": "618b1466b1cf42f080f4850c1d678690abfad64da7a58d4c03c36a0958c3070d",
+            "patches": []
+          },
+          "areas": {
+            "name": "macedonia.areas",
+            "size": 92388,
+            "sha256": "b2e7f2f4e12b372cea046a1d0c0aeaccad8b6222180a679d229322a48fdabeea",
+            "patches": []
+          },
+          "search": {
+            "name": "macedonia.search",
+            "size": 2222451,
+            "sha256": "e8f2b59f43f249fa781366c70de9a61d226bdda4cad6ff220679497ff38a9c31",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/macedonia/862ec22e8c100481",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "malta": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:09:03Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "malta.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.1m.hxb",
+          "size": 2868758,
+          "sha256": "1026cf9d0e0dfae42ddead11799346a564e11d5d3a0e96cbd6c6c6f44e500228",
+          "patches": []
+        },
+        "route": {
+          "name": "malta.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.route",
+          "size": 951232,
+          "sha256": "b218a38da97c608c18aaf50a13658224d1ce78f479b182c1cd763637b6028288"
+        },
+        "areas": {
+          "name": "malta.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.areas",
+          "size": 5234,
+          "sha256": "3a88a5abef911a88815b5e67bf3f90d1f4b606296d9baee030a6016cd60d5a06"
+        },
+        "search": {
+          "name": "malta.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.search",
+          "size": 1650919,
+          "sha256": "6c83545819f3d18ce83a96e7fe932e140b4c4f1452987031732bd824c9d59d32"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/malta-latest.osm.pbf",
+        "sha256": "2d9d223b39ea60a0e1bad7d269d09a01da7cae8092eefd9e39c55a4bd767f705",
+        "size": 9026451,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "malta.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/malta.coverage.geojson",
+        "size": 543,
+        "sha256": "bfdeed9ada11396da2ca9bd0d5634d886d67b3f79d21ed4ba5d7042034ba37b0",
+        "bbox": [
+          14.0,
+          35.51985,
+          14.8561,
+          36.33296
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:09:03Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "316036b8e9b5c79b",
+        "epoch_started": "2026-12-11T18:09:03Z",
+        "files": {
+          "hxb": {
+            "name": "malta.1m.hxb",
+            "size": 2868758,
+            "sha256": "1026cf9d0e0dfae42ddead11799346a564e11d5d3a0e96cbd6c6c6f44e500228",
+            "patches": []
+          },
+          "route": {
+            "name": "malta.route",
+            "size": 951232,
+            "sha256": "b218a38da97c608c18aaf50a13658224d1ce78f479b182c1cd763637b6028288",
+            "patches": []
+          },
+          "areas": {
+            "name": "malta.areas",
+            "size": 5234,
+            "sha256": "3a88a5abef911a88815b5e67bf3f90d1f4b606296d9baee030a6016cd60d5a06",
+            "patches": []
+          },
+          "search": {
+            "name": "malta.search",
+            "size": 1650919,
+            "sha256": "6c83545819f3d18ce83a96e7fe932e140b4c4f1452987031732bd824c9d59d32",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/malta/316036b8e9b5c79b",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "moldova": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:10:48Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "moldova.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.1m.hxb",
+          "size": 30154438,
+          "sha256": "898ab9fa83fc8e1d3914d55bc96008e5fcc7509c1f6bd0c0768e58c6786b1f45",
+          "patches": []
+        },
+        "route": {
+          "name": "moldova.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.route",
+          "size": 8917984,
+          "sha256": "a4d420836a247840749332d920dc9f258eeac1f8d10071a92266e6e75c1376bd"
+        },
+        "areas": {
+          "name": "moldova.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.areas",
+          "size": 129187,
+          "sha256": "f1fa94501624e751eb968e2557d3401986d06b0d05d593b935444db1fadfa4ed"
+        },
+        "search": {
+          "name": "moldova.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.search",
+          "size": 18044476,
+          "sha256": "8b75058d1a61fbf14d5978891f7014afb81a48ee26096a6a2d0e4b58684de057"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/moldova-latest.osm.pbf",
+        "sha256": "a0cc8edb3845a0161571b9166300f04f219ad9094f0d4042aaa478c9c4076e58",
+        "size": 101734913,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "moldova.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/moldova.coverage.geojson",
+        "size": 6499,
+        "sha256": "996f0653c9db884f3d419e3eab28ed0f8aba49c8265b98bd9a7c9752a95f172b",
+        "bbox": [
+          26.61232,
+          45.46164,
+          30.19249,
+          48.49397
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:10:48Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "95fce820879d27ad",
+        "epoch_started": "2026-12-11T18:10:48Z",
+        "files": {
+          "hxb": {
+            "name": "moldova.1m.hxb",
+            "size": 30154438,
+            "sha256": "898ab9fa83fc8e1d3914d55bc96008e5fcc7509c1f6bd0c0768e58c6786b1f45",
+            "patches": []
+          },
+          "route": {
+            "name": "moldova.route",
+            "size": 8917984,
+            "sha256": "a4d420836a247840749332d920dc9f258eeac1f8d10071a92266e6e75c1376bd",
+            "patches": []
+          },
+          "areas": {
+            "name": "moldova.areas",
+            "size": 129187,
+            "sha256": "f1fa94501624e751eb968e2557d3401986d06b0d05d593b935444db1fadfa4ed",
+            "patches": []
+          },
+          "search": {
+            "name": "moldova.search",
+            "size": 18044476,
+            "sha256": "8b75058d1a61fbf14d5978891f7014afb81a48ee26096a6a2d0e4b58684de057",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/moldova/95fce820879d27ad",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "monaco": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:09:52Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "monaco.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.1m.hxb",
+          "size": 478377,
+          "sha256": "307795aba923b5916c5e3be0666f6a3cb80452b52485a02f7d97d9dde54cbde4",
+          "patches": []
+        },
+        "route": {
+          "name": "monaco.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.route",
+          "size": 90008,
+          "sha256": "a22f69f7d5401ed6c3e2cc240f78e1a148942481b6fe8cd6960f47f53f0fb89d"
+        },
+        "areas": {
+          "name": "monaco.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.areas",
+          "size": 772,
+          "sha256": "98ccf5cf24d720487d53f976fe301df09551d730a08a77927313135ca98af7cf"
+        },
+        "search": {
+          "name": "monaco.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.search",
+          "size": 139930,
+          "sha256": "3bb1ff3e0a8767d9a71bdd7ff3923fd32026086d7bb970f8bff6d0d7e7a35ea9"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/monaco-latest.osm.pbf",
+        "sha256": "4b355ce317a20aa9d02c712d11f60a5f83ba16901a2747bf5b164509b0f0badd",
+        "size": 1125737,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "monaco.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/monaco.coverage.geojson",
+        "size": 721,
+        "sha256": "926471fb1e3932ec042d5ab7497bae24aeddcd774ea64e6afeeb7e94aff34be5",
+        "bbox": [
+          7.405,
+          43.512,
+          7.537,
+          43.756
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:09:52Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "a4c207f7eb7e0f46",
+        "epoch_started": "2026-12-11T18:09:52Z",
+        "files": {
+          "hxb": {
+            "name": "monaco.1m.hxb",
+            "size": 478377,
+            "sha256": "307795aba923b5916c5e3be0666f6a3cb80452b52485a02f7d97d9dde54cbde4",
+            "patches": []
+          },
+          "route": {
+            "name": "monaco.route",
+            "size": 90008,
+            "sha256": "a22f69f7d5401ed6c3e2cc240f78e1a148942481b6fe8cd6960f47f53f0fb89d",
+            "patches": []
+          },
+          "areas": {
+            "name": "monaco.areas",
+            "size": 772,
+            "sha256": "98ccf5cf24d720487d53f976fe301df09551d730a08a77927313135ca98af7cf",
+            "patches": []
+          },
+          "search": {
+            "name": "monaco.search",
+            "size": 139930,
+            "sha256": "3bb1ff3e0a8767d9a71bdd7ff3923fd32026086d7bb970f8bff6d0d7e7a35ea9",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/monaco/a4c207f7eb7e0f46",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "montenegro": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:10:48Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "montenegro.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.1m.hxb",
+          "size": 8956665,
+          "sha256": "3e680676b020bf2b468b17ebdbfa76f4fd39962281ba70a9c37ff74ae2374053",
+          "patches": []
+        },
+        "route": {
+          "name": "montenegro.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.route",
+          "size": 2043288,
+          "sha256": "dea04689d5f111aaf49a520144392ee4df01dbe5d2559e4b6f4089cc6f5532fe"
+        },
+        "areas": {
+          "name": "montenegro.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.areas",
+          "size": 19539,
+          "sha256": "38c6eb31c3aa59f4091484439365daf2264235773bde486a5c3cdb3c9754fbd9"
+        },
+        "search": {
+          "name": "montenegro.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.search",
+          "size": 2364543,
+          "sha256": "24119c7a2c0e6c6e6eb9b69f474f0617492751fefaacb1a1ac3658b52a24535f"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/montenegro-latest.osm.pbf",
+        "sha256": "b0e3b0779dfa040f50ff5e79ff7b3de1fe78e296fcac3ae8f599c53ab986653f",
+        "size": 35199755,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "montenegro.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/montenegro.coverage.geojson",
+        "size": 3666,
+        "sha256": "051a7ab13f377ef2a0641acbf95e8749c7de02210467bbeb026a21cc2e37c75d",
+        "bbox": [
+          18.17282,
+          41.61621,
+          20.35883,
+          43.56217
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:10:48Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "bc622e6e1ea696c7",
+        "epoch_started": "2026-12-11T18:10:48Z",
+        "files": {
+          "hxb": {
+            "name": "montenegro.1m.hxb",
+            "size": 8956665,
+            "sha256": "3e680676b020bf2b468b17ebdbfa76f4fd39962281ba70a9c37ff74ae2374053",
+            "patches": []
+          },
+          "route": {
+            "name": "montenegro.route",
+            "size": 2043288,
+            "sha256": "dea04689d5f111aaf49a520144392ee4df01dbe5d2559e4b6f4089cc6f5532fe",
+            "patches": []
+          },
+          "areas": {
+            "name": "montenegro.areas",
+            "size": 19539,
+            "sha256": "38c6eb31c3aa59f4091484439365daf2264235773bde486a5c3cdb3c9754fbd9",
+            "patches": []
+          },
+          "search": {
+            "name": "montenegro.search",
+            "size": 2364543,
+            "sha256": "24119c7a2c0e6c6e6eb9b69f474f0617492751fefaacb1a1ac3658b52a24535f",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/montenegro/bc622e6e1ea696c7",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "netherlands": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:20:04Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "netherlands.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.1m.hxb",
+          "size": 374660744,
+          "sha256": "2ba1d5618575f5b9fac43aac35b394ba9872388b0231abdbc99a33b846884aa7",
+          "patches": []
+        },
+        "route": {
+          "name": "netherlands.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.route",
+          "size": 94639040,
+          "sha256": "cf48f5749b81e22bdf7a9182d066df44cf2234adae39a7b1e1dcbdbb1813e745"
+        },
+        "areas": {
+          "name": "netherlands.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.areas",
+          "size": 208943,
+          "sha256": "d3e2c0d4aa5f6b535b529564ef9543cae5091a9d85a3d134c381b1b9b974a461"
+        },
+        "search": {
+          "name": "netherlands.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.search",
+          "size": 193521454,
+          "sha256": "aadc19fcdebdadd2162b3f4cd610b8cdb1defca3c6b09da75f30a8694817aa62"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/netherlands-latest.osm.pbf",
+        "sha256": "7a1e4d040f6aec45ee51815a98e421e1d00993a111738170e5d4606776b7cf25",
+        "size": 1650344475,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "netherlands.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/netherlands.coverage.geojson",
+        "size": 3306,
+        "sha256": "2c16a38a5200ac89c19d9f73319e6eee88f5b877491300a7ce0a7e429f12f739",
+        "bbox": [
+          -68.67,
+          11.78,
+          7.27,
+          53.77
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:20:04Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "326da3526d507360",
+        "epoch_started": "2026-12-11T18:20:04Z",
+        "files": {
+          "hxb": {
+            "name": "netherlands.1m.hxb",
+            "size": 374660744,
+            "sha256": "2ba1d5618575f5b9fac43aac35b394ba9872388b0231abdbc99a33b846884aa7",
+            "patches": []
+          },
+          "route": {
+            "name": "netherlands.route",
+            "size": 94639040,
+            "sha256": "cf48f5749b81e22bdf7a9182d066df44cf2234adae39a7b1e1dcbdbb1813e745",
+            "patches": []
+          },
+          "areas": {
+            "name": "netherlands.areas",
+            "size": 208943,
+            "sha256": "d3e2c0d4aa5f6b535b529564ef9543cae5091a9d85a3d134c381b1b9b974a461",
+            "patches": []
+          },
+          "search": {
+            "name": "netherlands.search",
+            "size": 193521454,
+            "sha256": "aadc19fcdebdadd2162b3f4cd610b8cdb1defca3c6b09da75f30a8694817aa62",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/netherlands/326da3526d507360",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "norway": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:19:33Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "norway.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.1m.hxb",
+          "size": 298035787,
+          "sha256": "885cc3d496bdc1627fa65bbcb50cb5ad69d4e2e54b9d1b7704aa8aaba36ca34d",
+          "patches": []
+        },
+        "route": {
+          "name": "norway.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.route",
+          "size": 55389664,
+          "sha256": "350945dc27f964e7809a2b7df138af8dfc385df8294f6778955de44bf83a630e"
+        },
+        "areas": {
+          "name": "norway.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.areas",
+          "size": 38570,
+          "sha256": "5fe7843120e4566e7fe4199e1d30b4ea71bbe1f5afee01cdcc9842760c7637c3"
+        },
+        "search": {
+          "name": "norway.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.search",
+          "size": 68395584,
+          "sha256": "7def397f9e134804447bdf1e7200ab71690c607606b0d8308e374561a575ac1a"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+        "sha256": "ff0e1610e6f5ec0d8d1e8594eeaf899104b0e2b85b0054da94d60c897f54e1e6",
+        "size": 1434615049,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "norway.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/norway.coverage.geojson",
+        "size": 5791,
+        "sha256": "9c6c779e3da64a275ad4b98ba2060643cf3af4269f879dc088b40c336e79f98b",
+        "bbox": [
+          -11.368,
+          57.553,
+          35.527,
+          81.07
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:19:33Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "a7d64ae728755cf5",
+        "epoch_started": "2026-12-11T18:19:33Z",
+        "files": {
+          "hxb": {
+            "name": "norway.1m.hxb",
+            "size": 298035787,
+            "sha256": "885cc3d496bdc1627fa65bbcb50cb5ad69d4e2e54b9d1b7704aa8aaba36ca34d",
+            "patches": []
+          },
+          "route": {
+            "name": "norway.route",
+            "size": 55389664,
+            "sha256": "350945dc27f964e7809a2b7df138af8dfc385df8294f6778955de44bf83a630e",
+            "patches": []
+          },
+          "areas": {
+            "name": "norway.areas",
+            "size": 38570,
+            "sha256": "5fe7843120e4566e7fe4199e1d30b4ea71bbe1f5afee01cdcc9842760c7637c3",
+            "patches": []
+          },
+          "search": {
+            "name": "norway.search",
+            "size": 68395584,
+            "sha256": "7def397f9e134804447bdf1e7200ab71690c607606b0d8308e374561a575ac1a",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/norway/a7d64ae728755cf5",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "poland": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:31:22Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "poland.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.1m.hxb",
+          "size": 571735213,
+          "sha256": "9dd2f2b48968b4b16abcf6277d53264857e74bed392634c77209f42a208212cc",
+          "patches": []
+        },
+        "route": {
+          "name": "poland.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.route",
+          "size": 239437888,
+          "sha256": "0281dc00ed3784ac3619434b3209c22d7ed9902bc98dcf85591dbe883db037c8"
+        },
+        "areas": {
+          "name": "poland.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.areas",
+          "size": 2086411,
+          "sha256": "dbc7719570d7567694c2f5e8dd1baeefdf430aa8baf8624314476459abded2d7"
+        },
+        "search": {
+          "name": "poland.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.search",
+          "size": 178520622,
+          "sha256": "ced6a6bbd73f297e55b1e2cd0631f73a69ae41ca502d510ffc01022022508fcd"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf",
+        "sha256": "7df8a65856f43f8800262afcbd64e5cdcffabad16f7fb6aa1cb9dd746285ad64",
+        "size": 2441374914,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "poland.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/poland.coverage.geojson",
+        "size": 5743,
+        "sha256": "6750b390fd539bb9823fc2a4ffec6ff3c98d66d988c0c2edccea4ab2a3ee6be8",
+        "bbox": [
+          14.08,
+          48.96,
+          24.19,
+          55.07
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:31:22Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "206fac52c4836bf4",
+        "epoch_started": "2026-12-11T18:31:22Z",
+        "files": {
+          "hxb": {
+            "name": "poland.1m.hxb",
+            "size": 571735213,
+            "sha256": "9dd2f2b48968b4b16abcf6277d53264857e74bed392634c77209f42a208212cc",
+            "patches": []
+          },
+          "route": {
+            "name": "poland.route",
+            "size": 239437888,
+            "sha256": "0281dc00ed3784ac3619434b3209c22d7ed9902bc98dcf85591dbe883db037c8",
+            "patches": []
+          },
+          "areas": {
+            "name": "poland.areas",
+            "size": 2086411,
+            "sha256": "dbc7719570d7567694c2f5e8dd1baeefdf430aa8baf8624314476459abded2d7",
+            "patches": []
+          },
+          "search": {
+            "name": "poland.search",
+            "size": 178520622,
+            "sha256": "ced6a6bbd73f297e55b1e2cd0631f73a69ae41ca502d510ffc01022022508fcd",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/poland/206fac52c4836bf4",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "portugal": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:16:58Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "portugal.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.1m.hxb",
+          "size": 114744487,
+          "sha256": "9847eb3e63f8175a886dfc3a8601589317624a9a1026f0814f5bf2b808b4ac00",
+          "patches": []
+        },
+        "route": {
+          "name": "portugal.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.route",
+          "size": 52165848,
+          "sha256": "5b3be253b75a712f22277938400b48e6daa0777b23a3693db5cf62df80081731"
+        },
+        "areas": {
+          "name": "portugal.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.areas",
+          "size": 256714,
+          "sha256": "560d164f97a7e34cb36de36e4dbc6f2ea294cc476e0b21f67e0565490cc0ee20"
+        },
+        "search": {
+          "name": "portugal.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.search",
+          "size": 47953628,
+          "sha256": "a22d612b2728008237bb8af02f6e5744acf1aedf84cd115720a13debcb81162d"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/portugal-latest.osm.pbf",
+        "sha256": "c32aff5f171649630570a70a0330fc00fbe07d3787059b18b9e2bca9d22efc35",
+        "size": 483267661,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "portugal.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/portugal.coverage.geojson",
+        "size": 5103,
+        "sha256": "63e9cfc1efd1db2c7db1b3005d7c706caff5e8376fead31331de8e4bfc075b0a",
+        "bbox": [
+          -31.6,
+          29.79,
+          -6.15,
+          42.19
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:16:58Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "4151abdb090ecaf6",
+        "epoch_started": "2026-12-11T18:16:58Z",
+        "files": {
+          "hxb": {
+            "name": "portugal.1m.hxb",
+            "size": 114744487,
+            "sha256": "9847eb3e63f8175a886dfc3a8601589317624a9a1026f0814f5bf2b808b4ac00",
+            "patches": []
+          },
+          "route": {
+            "name": "portugal.route",
+            "size": 52165848,
+            "sha256": "5b3be253b75a712f22277938400b48e6daa0777b23a3693db5cf62df80081731",
+            "patches": []
+          },
+          "areas": {
+            "name": "portugal.areas",
+            "size": 256714,
+            "sha256": "560d164f97a7e34cb36de36e4dbc6f2ea294cc476e0b21f67e0565490cc0ee20",
+            "patches": []
+          },
+          "search": {
+            "name": "portugal.search",
+            "size": 47953628,
+            "sha256": "a22d612b2728008237bb8af02f6e5744acf1aedf84cd115720a13debcb81162d",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/portugal/4151abdb090ecaf6",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "romania": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:16:47Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "romania.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.1m.hxb",
+          "size": 91407817,
+          "sha256": "2988c3809b848245a3e1c094e2a2a111d9645b0bc7ac69c34e815655b98db653",
+          "patches": []
+        },
+        "route": {
+          "name": "romania.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.route",
+          "size": 31596712,
+          "sha256": "ce3b7a2283f32daa1dcb4b3227600e21f493fb77263a49ce80f0f04144f86424"
+        },
+        "areas": {
+          "name": "romania.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.areas",
+          "size": 192978,
+          "sha256": "8803684028633f0f61c2f75fc35265d5db92f93a819083e6d77e8dad914de98b"
+        },
+        "search": {
+          "name": "romania.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.search",
+          "size": 34965088,
+          "sha256": "4baa9b5ca996e5c0e5cf5e0ad65743be57e18a5d6aa0c4516abbb69ca50d8ae7"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf",
+        "sha256": "ff1a56342babd410823ef2886f374f8c4909b25bba7aca7eaa3e2378aac18c0e",
+        "size": 335219960,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "romania.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/romania.coverage.geojson",
+        "size": 6330,
+        "sha256": "e2ad3fbf84d9bd773b4ebeda9cb407c5752d0f3d8690315b089ad51ae0d0cb50",
+        "bbox": [
+          20.24181,
+          43.61247,
+          30.27896,
+          48.26948
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:16:47Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "5cb4948eca096b09",
+        "epoch_started": "2026-12-11T18:16:47Z",
+        "files": {
+          "hxb": {
+            "name": "romania.1m.hxb",
+            "size": 91407817,
+            "sha256": "2988c3809b848245a3e1c094e2a2a111d9645b0bc7ac69c34e815655b98db653",
+            "patches": []
+          },
+          "route": {
+            "name": "romania.route",
+            "size": 31596712,
+            "sha256": "ce3b7a2283f32daa1dcb4b3227600e21f493fb77263a49ce80f0f04144f86424",
+            "patches": []
+          },
+          "areas": {
+            "name": "romania.areas",
+            "size": 192978,
+            "sha256": "8803684028633f0f61c2f75fc35265d5db92f93a819083e6d77e8dad914de98b",
+            "patches": []
+          },
+          "search": {
+            "name": "romania.search",
+            "size": 34965088,
+            "sha256": "4baa9b5ca996e5c0e5cf5e0ad65743be57e18a5d6aa0c4516abbb69ca50d8ae7",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/romania/5cb4948eca096b09",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "serbia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:17:26Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "serbia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.1m.hxb",
+          "size": 66123691,
+          "sha256": "0c80adc1e08aba866acde17abd936968d4016f17b80631fe896f8673d3342d65",
+          "patches": []
+        },
+        "route": {
+          "name": "serbia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.route",
+          "size": 17448536,
+          "sha256": "41d075613a44389201ffc76143435d70da4ffcb94df7a6a008a1f7bc1feff00b"
+        },
+        "areas": {
+          "name": "serbia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.areas",
+          "size": 302690,
+          "sha256": "e974931b28d4f399d774568501c4fdeff6d84b5e33e8385d8d0b0cc193aa98bd"
+        },
+        "search": {
+          "name": "serbia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.search",
+          "size": 40047841,
+          "sha256": "10967220a0b57f4ccf174567af681d598772acd53aed5a49d7fe3c69bc3de753"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/serbia-latest.osm.pbf",
+        "sha256": "1aaa17fc7fd4c9ac53d28418640989c9833f72fee60cf2bc1706e68b5cc06540",
+        "size": 244134812,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "serbia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/serbia.coverage.geojson",
+        "size": 9822,
+        "sha256": "9539567a2118206527c4a7e7b6a8b55fd63c79c3f5544a8497cd1fe14845f009",
+        "bbox": [
+          18.80894,
+          42.22979,
+          23.01035,
+          46.19207
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:17:26Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "4132827f6f5a4342",
+        "epoch_started": "2026-12-11T18:17:26Z",
+        "files": {
+          "hxb": {
+            "name": "serbia.1m.hxb",
+            "size": 66123691,
+            "sha256": "0c80adc1e08aba866acde17abd936968d4016f17b80631fe896f8673d3342d65",
+            "patches": []
+          },
+          "route": {
+            "name": "serbia.route",
+            "size": 17448536,
+            "sha256": "41d075613a44389201ffc76143435d70da4ffcb94df7a6a008a1f7bc1feff00b",
+            "patches": []
+          },
+          "areas": {
+            "name": "serbia.areas",
+            "size": 302690,
+            "sha256": "e974931b28d4f399d774568501c4fdeff6d84b5e33e8385d8d0b0cc193aa98bd",
+            "patches": []
+          },
+          "search": {
+            "name": "serbia.search",
+            "size": 40047841,
+            "sha256": "10967220a0b57f4ccf174567af681d598772acd53aed5a49d7fe3c69bc3de753",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/serbia/4132827f6f5a4342",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "slovakia": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:16:50Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "slovakia.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.1m.hxb",
+          "size": 94629800,
+          "sha256": "b242a76cd2e5f81bbd209233833a773e92e1bcb6dfa665d811fa4085a030d09f",
+          "patches": []
+        },
+        "route": {
+          "name": "slovakia.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.route",
+          "size": 31346136,
+          "sha256": "247d136700d472b93bb5d7f64a915a718cb0e89b643b8f1917b9904394509d50"
+        },
+        "areas": {
+          "name": "slovakia.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.areas",
+          "size": 223507,
+          "sha256": "e45bfa4c02f8233d1a34f55fabbdd91b50594ebc1378a00f93e0f63fa31a59fe"
+        },
+        "search": {
+          "name": "slovakia.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.search",
+          "size": 39090024,
+          "sha256": "1490b97a4e320b690f8160cba9a689a73452c3a1689e19717ef64e75edf6cc07"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/slovakia-latest.osm.pbf",
+        "sha256": "288315d1437cde299888ad4b6d44fd0a911e88443d6278bde68548f0af032a8f",
+        "size": 398437534,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "slovakia.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/slovakia.coverage.geojson",
+        "size": 8849,
+        "sha256": "70e2da14280085d3684911d241953846a32e5baca0286f252f101ecd4c389034",
+        "bbox": [
+          16.815,
+          47.71,
+          22.585,
+          49.635
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:16:50Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "b5f50d707dd0a11b",
+        "epoch_started": "2026-12-11T18:16:50Z",
+        "files": {
+          "hxb": {
+            "name": "slovakia.1m.hxb",
+            "size": 94629800,
+            "sha256": "b242a76cd2e5f81bbd209233833a773e92e1bcb6dfa665d811fa4085a030d09f",
+            "patches": []
+          },
+          "route": {
+            "name": "slovakia.route",
+            "size": 31346136,
+            "sha256": "247d136700d472b93bb5d7f64a915a718cb0e89b643b8f1917b9904394509d50",
+            "patches": []
+          },
+          "areas": {
+            "name": "slovakia.areas",
+            "size": 223507,
+            "sha256": "e45bfa4c02f8233d1a34f55fabbdd91b50594ebc1378a00f93e0f63fa31a59fe",
+            "patches": []
+          },
+          "search": {
+            "name": "slovakia.search",
+            "size": 39090024,
+            "sha256": "1490b97a4e320b690f8160cba9a689a73452c3a1689e19717ef64e75edf6cc07",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/slovakia/b5f50d707dd0a11b",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "spain": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:28:43Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "spain.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.1m.hxb",
+          "size": 392464245,
+          "sha256": "11129f1c2c5372be58193e500f71c98bbe3dd6a68b8b45e561e925e55a28bf12",
+          "patches": []
+        },
+        "route": {
+          "name": "spain.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.route",
+          "size": 214346568,
+          "sha256": "e7f80ea822ff3d4d91a2ed8c9b64c8c29615acb9648f9bb760fd0001c7bb8fdc"
+        },
+        "areas": {
+          "name": "spain.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.areas",
+          "size": 1086860,
+          "sha256": "81a72a7f7fd9586ca5071306f812fa9ace1f5d1df56721c9367a0ce454924d04"
+        },
+        "search": {
+          "name": "spain.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.search",
+          "size": 180148542,
+          "sha256": "c09b38d770f3cc83fc54aa0340ac24245aeb166bbcbd3e8cfbf5eae709308fbc"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
+        "sha256": "b167141377858d275ee00298c7d07b49e4d0f500e485bdb5a80d2d525ae87fa1",
+        "size": 1722826828,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "spain.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/spain.coverage.geojson",
+        "size": 9396,
+        "sha256": "e592948ea331075640a2e3384d7cb6cc4a9d04e6de4560941a2590a66d8fdf86",
+        "bbox": [
+          -18.43,
+          27.39,
+          4.63,
+          44.03
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:28:43Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "abed929f2b68c734",
+        "epoch_started": "2026-12-11T18:28:43Z",
+        "files": {
+          "hxb": {
+            "name": "spain.1m.hxb",
+            "size": 392464245,
+            "sha256": "11129f1c2c5372be58193e500f71c98bbe3dd6a68b8b45e561e925e55a28bf12",
+            "patches": []
+          },
+          "route": {
+            "name": "spain.route",
+            "size": 214346568,
+            "sha256": "e7f80ea822ff3d4d91a2ed8c9b64c8c29615acb9648f9bb760fd0001c7bb8fdc",
+            "patches": []
+          },
+          "areas": {
+            "name": "spain.areas",
+            "size": 1086860,
+            "sha256": "81a72a7f7fd9586ca5071306f812fa9ace1f5d1df56721c9367a0ce454924d04",
+            "patches": []
+          },
+          "search": {
+            "name": "spain.search",
+            "size": 180148542,
+            "sha256": "c09b38d770f3cc83fc54aa0340ac24245aeb166bbcbd3e8cfbf5eae709308fbc",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/spain/abed929f2b68c734",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
     "sweden": {
       "release": "data-2026-12-11-r48827274400",
       "timestamp": "2026-12-11T16:37:02Z",
@@ -178,8 +4168,464 @@
           ]
         }
       }
+    },
+    "switzerland": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:26:11Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "switzerland.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.1m.hxb",
+          "size": 142368943,
+          "sha256": "8707cfe7ddff10631f45ef8f219aad66c447b6573a5a76a9786e90173220d2b7",
+          "patches": []
+        },
+        "route": {
+          "name": "switzerland.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.route",
+          "size": 68381664,
+          "sha256": "f16ebacb3fc529e7ed67028857d5b6d00c104f5582f814cc60cfc091be5a9f8a"
+        },
+        "areas": {
+          "name": "switzerland.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.areas",
+          "size": 204120,
+          "sha256": "dd955101a1621cda7d5a646276d001ad9577f00503982cc0e03b24c00670d5cd"
+        },
+        "search": {
+          "name": "switzerland.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.search",
+          "size": 63053176,
+          "sha256": "8f392d2a0864aec2a494827a6cf180b9408d57b57c2cdada6b543bfb7e902ede"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf",
+        "sha256": "3920aecf951b69a8e12806d86532c749e66bfff9515c1cb990fa3707fcd26cb8",
+        "size": 687795199,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "switzerland.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/switzerland.coverage.geojson",
+        "size": 8229,
+        "sha256": "b973de080d69f7940d487d03af9175cfce5df7a6910a2d56ef261b01e8bfa2a1",
+        "bbox": [
+          5.935,
+          45.8,
+          10.51,
+          47.83
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:26:11Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "ab84849442cf86b0",
+        "epoch_started": "2026-12-11T18:26:11Z",
+        "files": {
+          "hxb": {
+            "name": "switzerland.1m.hxb",
+            "size": 142368943,
+            "sha256": "8707cfe7ddff10631f45ef8f219aad66c447b6573a5a76a9786e90173220d2b7",
+            "patches": []
+          },
+          "route": {
+            "name": "switzerland.route",
+            "size": 68381664,
+            "sha256": "f16ebacb3fc529e7ed67028857d5b6d00c104f5582f814cc60cfc091be5a9f8a",
+            "patches": []
+          },
+          "areas": {
+            "name": "switzerland.areas",
+            "size": 204120,
+            "sha256": "dd955101a1621cda7d5a646276d001ad9577f00503982cc0e03b24c00670d5cd",
+            "patches": []
+          },
+          "search": {
+            "name": "switzerland.search",
+            "size": 63053176,
+            "sha256": "8f392d2a0864aec2a494827a6cf180b9408d57b57c2cdada6b543bfb7e902ede",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/switzerland/ab84849442cf86b0",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "turkey": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:26:08Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "turkey.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.1m.hxb",
+          "size": 175620118,
+          "sha256": "7e1f603df5a113526bd6bd5c82e0e7d93a8c85983c94272c5f32b1fdba3c5067",
+          "patches": []
+        },
+        "route": {
+          "name": "turkey.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.route",
+          "size": 92981280,
+          "sha256": "a63c7e5642f80e8daf80086a6cc6f83565f85ddbc7b3317e2f10c3fc87da9ac8"
+        },
+        "areas": {
+          "name": "turkey.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.areas",
+          "size": 874403,
+          "sha256": "2575dfabfdacf706f26836913d063ee373c669e5f6b77862bf4e70fca0075958"
+        },
+        "search": {
+          "name": "turkey.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.search",
+          "size": 51637284,
+          "sha256": "6578ca5ff35b338969907f6c2f86a3a66178bcc4b11cd319401bb91ff7a9c23f"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/turkey-latest.osm.pbf",
+        "sha256": "e5fb0df2a404c06ff2c4a39deff23b19ad7b9e46d79f8db6ca26160d3e3c9647",
+        "size": 725388813,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "turkey.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/turkey.coverage.geojson",
+        "size": 10224,
+        "sha256": "f0690a944958eb614fd0589a0a282982d44d3b1e152f607a4e99ec2d66223b60",
+        "bbox": [
+          25.53,
+          35.77,
+          44.86,
+          42.34
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:26:08Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "97b535ea5d5a8ab2",
+        "epoch_started": "2026-12-11T18:26:08Z",
+        "files": {
+          "hxb": {
+            "name": "turkey.1m.hxb",
+            "size": 175620118,
+            "sha256": "7e1f603df5a113526bd6bd5c82e0e7d93a8c85983c94272c5f32b1fdba3c5067",
+            "patches": []
+          },
+          "route": {
+            "name": "turkey.route",
+            "size": 92981280,
+            "sha256": "a63c7e5642f80e8daf80086a6cc6f83565f85ddbc7b3317e2f10c3fc87da9ac8",
+            "patches": []
+          },
+          "areas": {
+            "name": "turkey.areas",
+            "size": 874403,
+            "sha256": "2575dfabfdacf706f26836913d063ee373c669e5f6b77862bf4e70fca0075958",
+            "patches": []
+          },
+          "search": {
+            "name": "turkey.search",
+            "size": 51637284,
+            "sha256": "6578ca5ff35b338969907f6c2f86a3a66178bcc4b11cd319401bb91ff7a9c23f",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/turkey/97b535ea5d5a8ab2",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "ukraine": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:29:31Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "ukraine.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.1m.hxb",
+          "size": 246260702,
+          "sha256": "7304231c39fa882bb8c05e1a67d7c15207664a5b0d585082fda61c0851f78add",
+          "patches": []
+        },
+        "route": {
+          "name": "ukraine.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.route",
+          "size": 91335344,
+          "sha256": "1e2e8539fb291efd62699376ab924ffda67654d2f7049d2c82af45f78707fd33"
+        },
+        "areas": {
+          "name": "ukraine.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.areas",
+          "size": 526237,
+          "sha256": "613eed574ef1a5894dcb5ae8ce545dc9085c596a97a2d285dde28bfd69d06d3a"
+        },
+        "search": {
+          "name": "ukraine.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.search",
+          "size": 77052976,
+          "sha256": "2ae6167f84e1501a95d62acc8e24c4aab3df83053a6bade070dbe559d4a8c4a4"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "geofabrik",
+        "url": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf",
+        "sha256": "0447f0aceaec9cb32a3f02f1ffce24803f34f93a9c4ff65400a17eb747e5a766",
+        "size": 887221491,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "ukraine.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.coverage.geojson",
+        "size": 13004,
+        "sha256": "75b2be841f4eb720b75368408bddd19565eac54f6828ddbc2e4cfe0dfd7ea40a",
+        "bbox": [
+          22.13264,
+          44.00862,
+          40.23811,
+          52.3865
+        ],
+        "source": "geofabrik"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:29:31Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "09c059c4769343bf",
+        "epoch_started": "2026-12-11T18:29:31Z",
+        "files": {
+          "hxb": {
+            "name": "ukraine.1m.hxb",
+            "size": 246260702,
+            "sha256": "7304231c39fa882bb8c05e1a67d7c15207664a5b0d585082fda61c0851f78add",
+            "patches": []
+          },
+          "route": {
+            "name": "ukraine.route",
+            "size": 91335344,
+            "sha256": "1e2e8539fb291efd62699376ab924ffda67654d2f7049d2c82af45f78707fd33",
+            "patches": []
+          },
+          "areas": {
+            "name": "ukraine.areas",
+            "size": 526237,
+            "sha256": "613eed574ef1a5894dcb5ae8ce545dc9085c596a97a2d285dde28bfd69d06d3a",
+            "patches": []
+          },
+          "search": {
+            "name": "ukraine.search",
+            "size": 77052976,
+            "sha256": "2ae6167f84e1501a95d62acc8e24c4aab3df83053a6bade070dbe559d4a8c4a4",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/ukraine/09c059c4769343bf",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "united-kingdom": {
+      "release": "data-2026-12-11-r48839658941",
+      "timestamp": "2026-12-11T17:00:00Z",
+      "sequenceNumber": 124882,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
+      "built": "2026-12-11T18:43:13Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "united-kingdom.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.1m.hxb",
+          "size": 611600830,
+          "sha256": "c09e2e449599c39a0002c60758ac2c5ae9436546769ac1266bef8c4d9cc8cb6d",
+          "patches": []
+        },
+        "route": {
+          "name": "united-kingdom.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.route",
+          "size": 276609160,
+          "sha256": "9b3031ac50d7ffa7cbf1d0c7c49892dd8e486b6158216a530185a5cc03397360"
+        },
+        "areas": {
+          "name": "united-kingdom.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.areas",
+          "size": 1351815,
+          "sha256": "235f5f496988e71495c801838fe75985bcf543384ceed327050f45626fbe98bf"
+        },
+        "search": {
+          "name": "united-kingdom.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.search",
+          "size": 233395797,
+          "sha256": "109e0438c957c5101d3b328c44ff41e21a14139fe183299cdddafefbb2befa37"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-3faf7be",
+        "version": "0.1.0-3faf7be",
+        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/united_kingdom-latest.osm.pbf",
+        "sha256": "609a826ee03a87b304c501dfe84e77925d5e1c15232642873dea6dd6e7ff33a5",
+        "size": 2634083270,
+        "timestamp": "2026-12-11T17:00:00Z"
+      },
+      "coverage": {
+        "name": "united-kingdom.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/united-kingdom.coverage.geojson",
+        "size": 8920,
+        "sha256": "16428cc33fe658e188ef534835d4d7e24bab62f691f328a5b9cbafd8028af194",
+        "bbox": [
+          -14.06,
+          49.64,
+          2.13,
+          61.09
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T1700Z",
+        "release": "data-2026-12-11-r48839658941",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T17:00:00Z",
+        "sequenceNumber": 124882,
+        "built": "2026-12-11T18:43:13Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "020dbe48733c4e35",
+        "epoch_started": "2026-12-11T18:43:13Z",
+        "files": {
+          "hxb": {
+            "name": "united-kingdom.1m.hxb",
+            "size": 611600830,
+            "sha256": "c09e2e449599c39a0002c60758ac2c5ae9436546769ac1266bef8c4d9cc8cb6d",
+            "patches": []
+          },
+          "route": {
+            "name": "united-kingdom.route",
+            "size": 276609160,
+            "sha256": "9b3031ac50d7ffa7cbf1d0c7c49892dd8e486b6158216a530185a5cc03397360",
+            "patches": []
+          },
+          "areas": {
+            "name": "united-kingdom.areas",
+            "size": 1351815,
+            "sha256": "235f5f496988e71495c801838fe75985bcf543384ceed327050f45626fbe98bf",
+            "patches": []
+          },
+          "search": {
+            "name": "united-kingdom.search",
+            "size": 233395797,
+            "sha256": "109e0438c957c5101d3b328c44ff41e21a14139fe183299cdddafefbb2befa37",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/united-kingdom/020dbe48733c4e35",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
     }
   },
-  "updated": "2026-12-11T18:28:16Z",
+  "updated": "2026-12-11T19:00:58Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
