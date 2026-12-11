@@ -181,7 +181,7 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
             else:
                 reasons.append(f"new minute data ({cur_seq if head else cur_ts} -> {st['sequenceNumber']})")
                 mode = "hourly"
-    cell = f"{rep['name']} minute {st['sequenceNumber']} ({st['timestamp']})"
+    cell = f"{rep['name']} diffs {st['sequenceNumber']} ({st['timestamp']})"
     pub_cell = f"head {head.get('build')} seq {head.get('sequenceNumber')}" if head else (f"{sources.published_source(pub)} {pub.get('sequenceNumber')}" if pub else "-")
     rows.append((rid, rep["name"], cell, pub_cell, ("; ".join(reasons) + f" [{mode}]") if mode else "up to date"))
     if mode:
