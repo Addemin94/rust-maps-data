@@ -22,6 +22,13 @@
     }
   ],
   "keep_releases_per_region": 4,
+  "patches": {
+    "enabled": true,
+    "bases": 2,
+    "epoch_max_days": 28,
+    "state_release": "builder-state",
+    "note": "rust-maps builder: each build is encoded against the newest release's HXB epoch and ships patches from the newest `bases` releases of that epoch (hxb block patches, structured route and search patches, a zstd delta of the areas); a fresh epoch (full download for clients) after epoch_max_days or a pipeline_version change. Identity state between runs: assets of the release `state_release` (\"\" = none: stateless, the hxb patch ~36 % larger)."
+  },
   "keep_binary_releases": 5,
   "cut_sets": {
     "nordics": {

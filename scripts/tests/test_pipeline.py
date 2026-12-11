@@ -33,6 +33,7 @@ sources = load("sources")
 coverage = load("coverage")
 update_latest = load("update_latest")
 publish = load("publish")
+builder_state = load("builder_state")
 
 SHA = "e35266598fef1fd52df4eeb6e2b8738f3b8e1385"
 FORMATS = {"hxb": 4, "route": 7, "overlay": 2, "areas": 3, "search": 1}
@@ -1049,3 +1050,47 @@ class BordersTest(unittest.TestCase):
         m = {"files": [], "cut": {"name": "a.cuts.json", "size": 1, "sha256": "d" * 64}}
         self.assertEqual(publish.region_set(m)[-1]["name"], "a.cuts.json")
         self.assertTrue(publish.region_asset_re("a").match("a.cuts.json"))
+
+
+class Patches(unittest.TestCase):
+    """Patch bases (builder_state.py), patch files in the release set and in latest.json."""
+
+    def rel(self, tag, published):
+        return {"tag_name": tag, "draft": False, "published_at": published}
+
+    def man(self, pv="pv1", epoch="00112233aabbccdd", started="2026-12-01T00:00:00Z"):
+        return {"pipeline_version": pv, "hxb_epoch": epoch, "hxb_epoch_started": started}
+
+    def test_pick_bases(self):
+        now = publish.parse_time("2026-12-11T00:00:00Z")
+        pc = dict(builder_state.DEFAULTS)
+        ms = [(self.rel("data-3", "2026-12-10T00:00:00Z"), self.man()),
+              (self.rel("data-2", "2026-12-09T00:00:00Z"), self.man()),
+              (self.rel("data-1", "2026-12-08T00:00:00Z"), self.man())]
+        bases, epoch, started, _ = builder_state.pick_bases(ms, "pv1", pc, now)
+        self.assertEqual([r["tag_name"] for r, _ in bases], ["data-3", "data-2"])
+        self.assertEqual((epoch, started), ("00112233aabbccdd", "2026-12-01T00:00:00Z"))
+        # Another epoch in between: only the newest epoch's releases.
+        ms[1] = (ms[1][0], self.man(epoch="ffffffffffffffff"))
+        bases, _, _, _ = builder_state.pick_bases(ms, "pv1", pc, now)
+        self.assertEqual([r["tag_name"] for r, _ in bases], ["data-3", "data-1"])
+        # Fresh epoch: new pipeline_version, an old epoch, not v5, disabled, nothing published.
+        for args in ((ms, "pv2", pc), ([(ms[0][0], self.man(started="2026-11-01T00:00:00Z"))], "pv1", pc),
+                     ([(ms[0][0], self.man(epoch=None))], "pv1", pc), (ms, "pv1", pc | {"enabled": False}), ([], "pv1", pc)):
+            self.assertEqual(builder_state.pick_bases(*args, now)[0], [], args[1:])
+
+    def test_region_set_and_names(self):
+        p1 = {"name": "sweden.1m.from-0123456789ab.patch", "size": 5, "sha256": "c" * 64, "base_sha256": "d" * 64, "epoch": "e" * 16}
+        p2 = {"name": "sweden.route.from-ba9876543210.patch", "size": 6, "sha256": "f" * 64, "base_sha256": "a" * 64}
+        m = {"files": [{"kind": "hxb", "name": "sweden.1m.hxb", "size": 1, "sha256": "1" * 64, "patches": [p1]},
+                       {"kind": "route", "name": "sweden.route", "size": 2, "sha256": "2" * 64, "patches": [p2]}]}
+        names = [fe["name"] for fe in publish.region_set(m)]
+        self.assertEqual(names, ["sweden.1m.hxb", "sweden.route", p1["name"], p2["name"]])
+        pat = publish.region_asset_re("sweden")
+        for n in names + ["sweden.search.from-0123456789ab.patch", "sweden.areas.from-0123456789ab.patch"]:
+            self.assertTrue(pat.match(n), n)
+        for n in ["sweden.route.from-xyz.patch", "norway.1m.from-0123456789ab.patch", "sweden.route.patch"]:
+            self.assertFalse(pat.match(n), n)
+        e = update_latest.file_entry(m["files"][1], "https://x")
+        self.assertEqual(e["patches"], [{"name": p2["name"], "url": f"https://x/{p2['name']}", "size": 6, "sha256": "f" * 64, "base_sha256": "a" * 64}])
+        self.assertNotIn("patches", update_latest.file_entry({"kind": "search", "name": "s", "size": 1, "sha256": "3" * 64}, "https://x"))

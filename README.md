@@ -81,11 +81,12 @@ newest map data.
   off), `bin-v<x.y.z>` for a version tag `v<x.y.z>`. Publishing it sends a `binaries-released`
   `repository_dispatch` to this repository. The tests run in the source repository's CI
   (`ci.yml`), not in the release workflow.
-- **Map data:** `build-maps.yml` here runs every Monday at 04:17 UTC, on a `binaries-released`
+- **Map data:** `build-maps.yml` here runs daily at 04:17 UTC, on a `binaries-released`
   dispatch, and by hand. It downloads the newest published binaries (or a pinned / named
   `bin-…` release), checks their sha256 against `SHA256SUMS` and `binaries.json` before
   extracting, converts the OSM extracts (Geofabrik, fallback openstreetmap.fr) that changed, verifies and smoke-tests the
-  results, uploads them into a draft `data-…` release, publishes it only when every region in it
+  results (a build of the current HXB epoch also ships patches from the previous releases, so
+  `rust-maps update` downloads only what changed), uploads them into a draft `data-…` release, publishes it only when every region in it
   is complete, and updates `latest.json`. Its `pipeline_version` is derived from the binaries'
   file format versions, so new binaries that change a format rebuild every region, and binaries
   that change none rebuild nothing until the data changes. Old releases are pruned (newest 4 per

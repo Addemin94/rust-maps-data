@@ -25,7 +25,19 @@ The binaries come from a `bin-*` release of this repo (`binaries.py fetch`); `ru
 Outputs in --out:  <id>.<tol>.hxb  <id>.route  <id>.areas  <id>.search  [<id>.coverage.geojson]
                    <id>.manifest.json  <id>.sha256
 Builder-side files convert writes next to the HXB (v5: <id>.<tol>.epoch, <id>.<tol>.idents) are
-never published: they are moved to <work>/builder-state/.
+never published: they are moved to <work>/builder-state/ (the workflow saves the idents with
+scripts/builder_state.py save).
+
+Patches (--builder-dir, from `scripts/builder_state.py fetch`): when it names bases (earlier
+releases of the same HXB epoch), the conversion runs as `rust-maps builder --pbf <pbf>
+--no-pbf-state --patch-from <base>/<id>.<tol>.hxb ...` (the same convert options): the new files
+are encoded against the newest base's epoch (unchanged blocks keep their bytes) and patches are
+built from every base: an .hxb block patch (<id>.<tol>.from-<sha12>.patch), a route patch
+(<id>.route.from-<sha12>.patch; the builder carries the newest base's overlay partition over), a
+search patch (.search v2; the index continues the newest base's) and a zstd delta of the areas.
+Each is self-checked by the builder; the manifest
+lists them under files[].patches ({name, size, sha256, base_sha256[, epoch]}) and they are
+uploaded with the release. Without bases: a plain convert (a fresh epoch).
 The data version recorded is the PBF header's replication sequence number / timestamp (what
 was actually built), with the source's state.txt (fetched before and after the download) as a
 fallback for headers without them. Sequence numbers are source-specific (Geofabrik daily,
@@ -361,6 +373,12 @@ def tol_name(t):
     return f"{round(t * 100)}cm"
 
 
+def builder_supported(rm):
+    """Do these binaries have `rust-maps builder` (patch builds)?"""
+    p = subprocess.run([rm, "builder"], capture_output=True, text=True)
+    return "usage: rust-maps builder" in (p.stdout + p.stderr)
+
+
 def cut_of(cfg, rid):
     """The enabled cut set region `rid` belongs to (`cut_sets` in regions.json): {set, path, hash}, or
     None. The hash is the cut file's own (`rust-maps cuts`), checked when present."""
@@ -387,6 +405,7 @@ def main():
     ap.add_argument("--wrap", default="", help="command prefix for every data command, e.g. a systemd-run memory cap")
     ap.add_argument("--pipeline-version", required=True, help="from `binaries.py resolve` (recorded in the manifest)")
     ap.add_argument("--binaries", help="the JSON `binaries.py resolve` wrote (tag, commit, formats); checked against the binary")
+    ap.add_argument("--builder-dir", help="patch bases and builder state (scripts/builder_state.py fetch --dest); absent = fresh epoch")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -482,9 +501,28 @@ def main():
     # convert --cuts <set file> --region <id>; the cut set file is published with the region.
     cut = cut_of(cfg, rid)
     cut_args = ["--cuts", cut["path"], "--region", rid] if cut else []
-    cout = run.run("convert", [bins["rust-maps"], "convert", pbf, "--out", os.path.join(args.out, rid), "--scratch", args.work,
-                               "--tolerance", str(tol), "--variant", "greedy", "--route", "--areas", "--search", "--verify"] + cut_args,
-                   capture=True)
+    conv_opts = ["--scratch", args.work, "--tolerance", str(tol), "--variant", "greedy", "--route", "--areas", "--search", "--verify"]
+    bases = {"bases": []}
+    if args.builder_dir and os.path.isfile(os.path.join(args.builder_dir, "bases.json")):
+        with open(os.path.join(args.builder_dir, "bases.json")) as f:
+            bases = json.load(f)
+    if bases["bases"] and not builder_supported(bins["rust-maps"]):
+        log("::warning::the binaries have no `rust-maps builder`: building a fresh epoch, no patches")
+        bases["bases"] = []
+    if bases["bases"]:
+        log(f"patches: {bases.get('why')}; identity state {'restored' if bases.get('idents') else 'missing (larger hxb patch once)'}")
+        # The builder's region id doubles as convert's --region for a cut set.
+        cut_args = ["--cuts", cut["path"]] if cut else []
+        cmd = [bins["rust-maps"], "builder", "--state", os.path.join(args.builder_dir, "state"), "--region", rid,
+               "--out", os.path.join(args.out, rid), "--pbf", pbf, "--no-pbf-state"]
+        for b in bases["bases"]:
+            cmd += ["--patch-from", b["hxb"]]
+        cout = run.run("builder", cmd + conv_opts + cut_args, capture=True)
+    else:
+        if args.builder_dir:
+            log(f"no patch bases: {bases.get('why') or 'none'}")
+        cout = run.run("convert", [bins["rust-maps"], "convert", pbf, "--out", os.path.join(args.out, rid)] + conv_opts + cut_args,
+                       capture=True)
     if downloaded:
         os.remove(pbf)
         log("deleted downloaded PBF")
@@ -577,10 +615,28 @@ def main():
         log(f"smoke search OK: {tsq['q']!r} -> {ok[0]['label']}")
 
     # 7. Manifest + checksums
+    built = None
+    if bases["bases"]:
+        with open(os.path.join(args.out, f"{rid}.build.json")) as f:
+            built = json.load(f)
+        os.remove(os.path.join(args.out, f"{rid}.build.json"))
     files = []
     for name, kind in ((hxb_name, "hxb"), (route_name, "route"), (areas_name, "areas"), (search_name, "search")):
         p = os.path.join(args.out, name)
-        files.append({"kind": kind, "name": name, "size": os.path.getsize(p), "sha256": file_hash(p, "sha256")})
+        fe = {"kind": kind, "name": name, "size": os.path.getsize(p), "sha256": file_hash(p, "sha256")}
+        if built:
+            b = built["files"].get(kind) or {}
+            if b.get("sha256") != fe["sha256"]:
+                sys.exit(f"{name}: the builder's summary has another sha256")
+            fe["patches"] = []
+            for pe in b.get("patches") or []:
+                pp = os.path.join(args.out, pe["name"])
+                if os.path.getsize(pp) != pe["size"] or file_hash(pp, "sha256") != pe["sha256"]:
+                    sys.exit(f"patch {pe['name']}: size / sha256 differ from the builder's summary")
+                fe["patches"].append({k: pe[k] for k in ("name", "size", "sha256", "base_sha256", "epoch") if k in pe})
+            if fe["patches"]:
+                log(f"patches for {name}: " + ", ".join(f"{pe['name']} {pe['size'] / 1e6:.1f} MB" for pe in fe["patches"]))
+        files.append(fe)
     hxb_magic, hxb_version = file_magic(hxb)
     route_magic, route_version = file_magic(route)
     if not hxb_magic.startswith("HXB") or not route_magic.startswith("RMROUTE"):
@@ -630,6 +686,14 @@ def main():
         "search_kinds": n_kind,
         "hxb_info": info.splitlines()[0].split(": ", 1)[-1] if info else None,
         "hxb_epoch": hxb_epoch,  # HXB v5 epoch id (16 hex); patches apply within one epoch
+        # When the epoch was started (a fresh build): builder_state.py starts a new one after
+        # patches.epoch_max_days.
+        "hxb_epoch_started": (bases.get("epoch_started") if bases["bases"] else None) or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "patch_bases": [b["tag"] for b in bases["bases"]],
+        # What the builder did (patch builds only): identity state restored, the route partition
+        # (fresh, carried or re-partitioned) and its step times.
+        **({"builder": {"idents": bool(bases.get("idents")), "route_partition": built.get("route_partition"),
+                        "secs": built.get("secs")}} if built else {}),
         "files": files,
         **({"coverage": cov} if cov else {}),
         **({"cut": cut_entry} if cut_entry else {}),
@@ -645,7 +709,7 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
     with open(os.path.join(args.out, f"{rid}.sha256"), "w") as f:
-        for fe in files + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
+        for fe in files + [pe for fe in files for pe in fe.get("patches") or []] + ([cov] if cov else []) + ([cut_entry] if cut_entry else []):
             f.write(f"{fe['sha256']}  {fe['name']}\n")
     log(f"done: {rid} from {src['name'] if src else 'local file'} seq {seq} ({seq_src}), " + ", ".join(f"{fe['name']} {fe['size'] / 1e6:.1f} MB" for fe in files)
         + (f", {cov['name']} {cov['size']} bytes" if cov else "")

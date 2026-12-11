@@ -23,7 +23,9 @@ name: Build maps
 
 on:
   schedule:
-    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+    # Daily: Geofabrik publishes new extracts daily; a region is rebuilt only when its data is
+    # newer. Builds of one epoch ship patches (rust-maps builder; scripts/builder_state.py).
+    - cron: "17 4 * * *" # 04:17 UTC
   workflow_dispatch:
     inputs:
       force:
@@ -227,6 +229,19 @@ jobs:
           df -h "$work"; nproc; free -g
           ip -4 route show default || true; ip -6 route show default || true
 
+      # Patch bases: the region's newest releases of the current epoch (public assets) and the
+      # identity state of the newest one (release `builder-state`). Never fails the build: without
+      # bases it starts a fresh epoch.
+      - name: Patch bases and builder state of ${{ matrix.id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGION: ${{ matrix.id }}
+          PV: ${{ needs.binaries.outputs.pipeline_version }}
+        run: |
+          python3 -I scripts/builder_state.py fetch --config pipeline/regions.json --repo "$DATA_REPO" --region "$REGION" \
+            --pipeline-version "$PV" --dest "$RUNNER_TEMP/builder"
+          cat "$RUNNER_TEMP/builder/bases.json"
+
       - name: Download, convert, verify, smoke-test ${{ matrix.id }}
         timeout-minutes: 150
         env:
@@ -237,7 +252,8 @@ jobs:
         run: |
           python3 -I scripts/build_region.py --config pipeline/regions.json --region "$REGION" --sources "$SOURCES" \
             --bin-dir "$BIN_DIR" --pipeline-version "$PV" --binaries "$RUNNER_TEMP/binaries.json" \
-            --work "$WORK_DIR" --out "$RUNNER_TEMP/out"
+            --work "$WORK_DIR" --out "$RUNNER_TEMP/out" --builder-dir "$RUNNER_TEMP/builder"
+          rm -rf "$RUNNER_TEMP/builder/prev"  # the bases (up to ~2x the region's files)
           ls -la "$RUNNER_TEMP/out"; df -h "$WORK_DIR"
 
       - name: Upload ${{ matrix.id }} to the draft release
@@ -246,6 +262,17 @@ jobs:
           REGION: ${{ matrix.id }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: python3 -I scripts/publish.py upload --repo "$DATA_REPO" --tag "$TAG" --region "$REGION" --dir "$RUNNER_TEMP/out" $DRY_FLAG
+
+      # The identity state of this build, for the next one (builder side, not map data). Saved
+      # before publish: if this release is never published, the next build's base is another
+      # release and builder_state.py ignores the mismatching state (hxb sha256 recorded).
+      - name: Save the builder state of ${{ matrix.id }}
+        env:
+          GH_TOKEN: ${{ env.DRY_RUN != 'true' && github.token || '' }}
+          REGION: ${{ matrix.id }}
+        run: |
+          python3 -I scripts/builder_state.py save --config pipeline/regions.json --repo "$DATA_REPO" --region "$REGION" --state "$WORK_DIR/builder-state" \
+            --manifest "$RUNNER_TEMP/out/$REGION.manifest.json" $DRY_FLAG || echo "::warning::builder state not saved: the next build's hxb patch is larger once"
 
       - name: Dry run - keep the manifest for the publish preview (a few KB)
         if: env.DRY_RUN == 'true'

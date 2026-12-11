@@ -16,7 +16,7 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "tolerance_m", "code_sha", "built",
                         "formats": {"hxb", "route", "route_mode", "areas", "search", "overlay"},
                         "files": {"hxb" | "route" | "areas" | "search": {name, url, size, sha256}},
-                                  (files.hxb also: "patches": [{name, url, size, sha256, base_sha256, epoch}], [] for now)
+                                  (files.<kind>.patches: [{name, url, size, sha256, base_sha256[, epoch]}]; hxb: [] when none)
                         "manifest_url",
                         "binaries": {"tag", "version", "commit"},
                         "source": {"name", "url", "sha256", "size", "timestamp"},
@@ -112,11 +112,14 @@ def entries(d, repo, tag):
 
 
 def file_entry(fe, dl):
-    """`files.<kind>`: {name, url, size, sha256}; the hxb entry also carries `patches` (HXB v5:
-    block patches from earlier releases of the same epoch, `rust-maps patch build`), each
-    {name, url, size, sha256, base_sha256, epoch}. The pipeline builds none yet: always []."""
+    """`files.<kind>`: {name, url, size, sha256, patches}. `patches`: from earlier releases
+    (`rust-maps builder`): for hxb HXB v5 block patches (any earlier release of the same epoch),
+    for route / search structured patches and for areas zstd deltas (exactly the base file;
+    structured patches fall back to zstd deltas); each {name, url, size,
+    sha256, base_sha256[, epoch]}. hxb always has the list ([] when none); the sidecars only
+    when the build made patches."""
     e = {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
-    if fe["kind"] == "hxb":
+    if fe["kind"] == "hxb" or fe.get("patches"):
         e["patches"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"],
                          "base_sha256": p["base_sha256"], **({"epoch": p["epoch"]} if p.get("epoch") else {})}
                         for p in fe.get("patches") or []]

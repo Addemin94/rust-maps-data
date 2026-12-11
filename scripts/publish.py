@@ -205,8 +205,10 @@ def parse_time(s):
 
 def region_asset_re(rid):
     """Every asset name a region's build job uploads: <id>.<tol>.hxb .route .areas .search .coverage.geojson
-    .cuts.json (cut set regions) .sha256 .manifest.json."""
-    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|cuts\.json|sha256|manifest\.json)$")
+    .cuts.json (cut set regions) .sha256 .manifest.json, and patches from earlier releases
+    (<id>.<tol>.from-<sha12>.patch, <id>.route.from-<sha12>.patch, ...)."""
+    return re.compile(rf"^{re.escape(rid)}\.(?:[0-9a-z]+\.hxb|route|areas|search|coverage\.geojson|cuts\.json|sha256|manifest\.json"
+                      rf"|(?:[0-9a-z]+|route|areas|search)\.from-[0-9a-f]{{12}}\.patch)$")
 
 
 def region_set(m):
@@ -214,6 +216,8 @@ def region_set(m):
     polygon when the manifest has `coverage` (newer builds; it is not in `files`, so older
     clients reading `files` as data kinds are unaffected). [{name, size, sha256}]."""
     out = [{"name": fe["name"], "size": fe["size"], "sha256": fe["sha256"]} for fe in m["files"]]
+    # Patches from earlier releases (files[].patches; rust-maps patch build / builder).
+    out += [{"name": p["name"], "size": p["size"], "sha256": p["sha256"]} for fe in m["files"] for p in fe.get("patches") or []]
     c = m.get("coverage")
     if c:
         out.append({"name": c["name"], "size": c["size"], "sha256": c["sha256"]})
@@ -458,6 +462,10 @@ def notes(tag, ms, repo_code):
             f"| {m['region']} | {m['timestamp']} | {source_name(m)} ({m['sequenceNumber']}) | {cell('hxb')} | {cell('route')} | {cell('areas')} "
             f"| {cell('search')} | {ccell} | {m['tolerance_m']} m | `{m['pipeline_version']}` |"
         )
+    pl = [(m["region"], fe["kind"], p) for m in ms for fe in m["files"] for p in fe.get("patches") or []]
+    if pl:
+        lines += ["", "Patches from earlier releases (`rust-maps update` downloads these instead of the whole files): "
+                  + "; ".join(f"{r} {k} `{p['name']}` {human_mb(p['size']) if p['size'] >= 1e6 else f'{p["size"] / 1e3:.1f} kB'}" for r, k, p in pl) + "."]
     shas = sorted({m["code_sha"] for m in ms})
     bins = sorted({(m.get("binaries") or {}).get("tag") or "?" for m in ms})
     fm = ms[0]["formats"]
