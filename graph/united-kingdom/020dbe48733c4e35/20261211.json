@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:43:13Z",
+   "epoch": "020dbe48733c4e35",
+   "epoch_started": "2026-12-11T18:43:13Z",
+   "files": {
+    "areas": {
+     "name": "united-kingdom.areas",
+     "sha256": "235f5f496988e71495c801838fe75985bcf543384ceed327050f45626fbe98bf",
+     "size": 1351815
+    },
+    "hxb": {
+     "name": "united-kingdom.1m.hxb",
+     "sha256": "c09e2e449599c39a0002c60758ac2c5ae9436546769ac1266bef8c4d9cc8cb6d",
+     "size": 611600830
+    },
+    "route": {
+     "name": "united-kingdom.route",
+     "sha256": "9b3031ac50d7ffa7cbf1d0c7c49892dd8e486b6158216a530185a5cc03397360",
+     "size": 276609160
+    },
+    "search": {
+     "name": "united-kingdom.search",
+     "sha256": "109e0438c957c5101d3b328c44ff41e21a14139fe183299cdddafefbb2befa37",
+     "size": 233395797
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "united-kingdom",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "020dbe48733c4e35",
+ "region": "united-kingdom",
+ "schema": 1
+}
