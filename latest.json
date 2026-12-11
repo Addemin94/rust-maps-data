@@ -1935,6 +1935,120 @@
         }
       }
     },
+    "guernsey": {
+      "release": "data-2026-12-11-r48858010205",
+      "timestamp": "2026-12-11T20:00:00Z",
+      "sequenceNumber": 124885,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "c966e906095b7ac1e0d404e7f2174299cd2459ee",
+      "built": "2026-12-11T20:22:51Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "guernsey.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.1m.hxb",
+          "size": 592063,
+          "sha256": "788edb2fe0dad196ee84fec4cf9e1109d294988c940026c4aa767487b3d3c8f2",
+          "patches": []
+        },
+        "route": {
+          "name": "guernsey.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.route",
+          "size": 186824,
+          "sha256": "7b988621af279d88af5e0669dda7b97db157d91965e773bced73aa7bdc02f35f"
+        },
+        "areas": {
+          "name": "guernsey.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.areas",
+          "size": 1645,
+          "sha256": "037619fdde7fd3c536d57ac8edab2f3aabb781e9b8b3c97a551bd81641162ee4"
+        },
+        "search": {
+          "name": "guernsey.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.search",
+          "size": 306710,
+          "sha256": "ece998b31a49e7b3fdc4507878aaeed555a7bbca2e8ea47e252a08980def2656"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-c966e90",
+        "version": "0.1.0-c966e90",
+        "commit": "c966e906095b7ac1e0d404e7f2174299cd2459ee"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/guernesey-latest.osm.pbf",
+        "sha256": "56ef043479b44d6f0c45f9068798103f01ac416253d25d05b9270832f7b04554",
+        "size": 1846484,
+        "timestamp": "2026-12-11T20:00:00Z"
+      },
+      "coverage": {
+        "name": "guernsey.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/guernsey.coverage.geojson",
+        "size": 1166,
+        "sha256": "fd1defa454ac9e14b68dbac0f65bfb71e9297fba857afd2b32b7039f996506d7",
+        "bbox": [
+          -3.04,
+          49.2,
+          -2.015,
+          49.96
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T2000Z",
+        "release": "data-2026-12-11-r48858010205",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T20:00:00Z",
+        "sequenceNumber": 124885,
+        "built": "2026-12-11T20:22:51Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "d443d2b866559701",
+        "epoch_started": "2026-12-11T20:22:51Z",
+        "files": {
+          "hxb": {
+            "name": "guernsey.1m.hxb",
+            "size": 592063,
+            "sha256": "788edb2fe0dad196ee84fec4cf9e1109d294988c940026c4aa767487b3d3c8f2",
+            "patches": []
+          },
+          "route": {
+            "name": "guernsey.route",
+            "size": 186824,
+            "sha256": "7b988621af279d88af5e0669dda7b97db157d91965e773bced73aa7bdc02f35f",
+            "patches": []
+          },
+          "areas": {
+            "name": "guernsey.areas",
+            "size": 1645,
+            "sha256": "037619fdde7fd3c536d57ac8edab2f3aabb781e9b8b3c97a551bd81641162ee4",
+            "patches": []
+          },
+          "search": {
+            "name": "guernsey.search",
+            "size": 306710,
+            "sha256": "ece998b31a49e7b3fdc4507878aaeed555a7bbca2e8ea47e252a08980def2656",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/guernsey/d443d2b866559701",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
     "iceland": {
       "release": "data-2026-12-11-r48839658941",
       "timestamp": "2026-12-11T17:00:00Z",
@@ -2327,6 +2441,120 @@
         },
         "graph": {
           "path": "graph/italy/9c1e64784e102f19",
+          "days": [
+            "20261211"
+          ]
+        }
+      }
+    },
+    "jersey": {
+      "release": "data-2026-12-11-r48858010205",
+      "timestamp": "2026-12-11T20:00:00Z",
+      "sequenceNumber": 124885,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "tolerance_m": 1,
+      "code_sha": "c966e906095b7ac1e0d404e7f2174299cd2459ee",
+      "built": "2026-12-11T20:25:19Z",
+      "formats": {
+        "hxb": 5,
+        "route": 8,
+        "route_mode": "a (exact .osmc-array weights, HXB references)",
+        "areas": 3,
+        "search": 2,
+        "overlay": 2
+      },
+      "files": {
+        "hxb": {
+          "name": "jersey.1m.hxb",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.1m.hxb",
+          "size": 824329,
+          "sha256": "2977aab1a64abf359b032ccc0626387e1d09bbbecbd9f4e88f9d209f156c19f8",
+          "patches": []
+        },
+        "route": {
+          "name": "jersey.route",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.route",
+          "size": 198328,
+          "sha256": "ae1335d583cebe4684f5634707b05dc509f427f617a2118708111829df12bd7d"
+        },
+        "areas": {
+          "name": "jersey.areas",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.areas",
+          "size": 4544,
+          "sha256": "21e01ab781c0b3d7c0d6e68cf6ec1cd8db0763e71c10e036cb5124ac96a9a50c"
+        },
+        "search": {
+          "name": "jersey.search",
+          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.search",
+          "size": 358066,
+          "sha256": "1fd09aa96de7499cb397d9bd5f194a30d4995940f00a6ed7a30e90de6ea01150"
+        }
+      },
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.manifest.json",
+      "binaries": {
+        "tag": "bin-0.1.0-c966e90",
+        "version": "0.1.0-c966e90",
+        "commit": "c966e906095b7ac1e0d404e7f2174299cd2459ee"
+      },
+      "source": {
+        "name": "openstreetmap.fr",
+        "url": "https://download.openstreetmap.fr/extracts/europe/jersey-latest.osm.pbf",
+        "sha256": "4d9faf501b6342e989fb2eaa4199d1cb90c51fab1be65aebe0b5415d81eb0ab1",
+        "size": 2504969,
+        "timestamp": "2026-12-11T20:00:00Z"
+      },
+      "coverage": {
+        "name": "jersey.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48858010205/jersey.coverage.geojson",
+        "size": 788,
+        "sha256": "11a354a5aac7cd0a4cc2eef8d070e7c155d7c9cb7807c06a0ef4f55e3931b6bb",
+        "bbox": [
+          -2.563,
+          48.868,
+          -1.829,
+          49.464
+        ],
+        "source": "openstreetmap.fr"
+      },
+      "head": {
+        "build": "20261211T2000Z",
+        "release": "data-2026-12-11-r48858010205",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-11T20:00:00Z",
+        "sequenceNumber": 124885,
+        "built": "2026-12-11T20:25:19Z",
+        "stream": "https://planet.openstreetmap.org/replication/hour",
+        "epoch": "ad3333f876efb610",
+        "epoch_started": "2026-12-11T20:25:19Z",
+        "files": {
+          "hxb": {
+            "name": "jersey.1m.hxb",
+            "size": 824329,
+            "sha256": "2977aab1a64abf359b032ccc0626387e1d09bbbecbd9f4e88f9d209f156c19f8",
+            "patches": []
+          },
+          "route": {
+            "name": "jersey.route",
+            "size": 198328,
+            "sha256": "ae1335d583cebe4684f5634707b05dc509f427f617a2118708111829df12bd7d",
+            "patches": []
+          },
+          "areas": {
+            "name": "jersey.areas",
+            "size": 4544,
+            "sha256": "21e01ab781c0b3d7c0d6e68cf6ec1cd8db0763e71c10e036cb5124ac96a9a50c",
+            "patches": []
+          },
+          "search": {
+            "name": "jersey.search",
+            "size": 358066,
+            "sha256": "1fd09aa96de7499cb397d9bd5f194a30d4995940f00a6ed7a30e90de6ea01150",
+            "patches": []
+          }
+        },
+        "graph": {
+          "path": "graph/jersey/ad3333f876efb610",
           "days": [
             "20261211"
           ]
@@ -5266,6 +5494,6 @@
       }
     }
   },
-  "updated": "2026-12-11T21:07:09Z",
+  "updated": "2026-12-11T21:26:46Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
