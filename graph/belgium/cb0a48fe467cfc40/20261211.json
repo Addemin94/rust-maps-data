@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:00:16Z",
+   "epoch": "cb0a48fe467cfc40",
+   "epoch_started": "2026-12-11T18:00:16Z",
+   "files": {
+    "areas": {
+     "name": "belgium.areas",
+     "sha256": "01786bdfb97ecd95932bb4e15b2d9cac0b564028d87fa1d5379da45cd9cac24e",
+     "size": 361521
+    },
+    "hxb": {
+     "name": "belgium.1m.hxb",
+     "sha256": "d5a8712742b2c0c2295330849d1c27e9280e03b9a2e139ae8e65bdd12f1d1c74",
+     "size": 188626336
+    },
+    "route": {
+     "name": "belgium.route",
+     "sha256": "ff0c8aa20f61b43dc811933d0928683e1a1653d51bafb819c141387c8b9c4698",
+     "size": 50739400
+    },
+    "search": {
+     "name": "belgium.search",
+     "sha256": "f82fa00bff4a9e612fac856346dccbc3d2c2ab50f392e31b6e693ead5561d1e8",
+     "size": 78707178
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "belgium",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "cb0a48fe467cfc40",
+ "region": "belgium",
+ "schema": 1
+}
