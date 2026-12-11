@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T17:59:43Z",
+   "epoch": "8179e3c30067ca18",
+   "epoch_started": "2026-12-11T17:59:43Z",
+   "files": {
+    "areas": {
+     "name": "czech-republic.areas",
+     "sha256": "6c2bbc41c3154c0b0b864f459063970c3e1cab4d47cd64998e41e0e3eff51972",
+     "size": 657328
+    },
+    "hxb": {
+     "name": "czech-republic.1m.hxb",
+     "sha256": "2a9f250aebb9665c73050e6037c5b32c68b36db844c5610e087a40ebb4005e71",
+     "size": 247106902
+    },
+    "route": {
+     "name": "czech-republic.route",
+     "sha256": "0cee9835f1669259b798a2b6f288e306c607e7f4bcefd938c270b2b14bae7260",
+     "size": 67349056
+    },
+    "search": {
+     "name": "czech-republic.search",
+     "sha256": "be0651d6e7fa9b938a5efa739f3efab0d50ccb0436dc5fe6689520f0212d6307",
+     "size": 65554762
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "czech-republic",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "8179e3c30067ca18",
+ "region": "czech-republic",
+ "schema": 1
+}
