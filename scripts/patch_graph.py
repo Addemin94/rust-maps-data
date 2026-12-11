@@ -19,7 +19,8 @@ so older clients keep updating daily.
 Levels (pipeline/regions.json patches.levels, hours, e.g. [6, 24]): a build is an anchor of a
 level when it is the first build in its UTC window of that many hours; the top level is the daily
 anchor (full files). Each build gets patches from the previous build and from the last anchor of
-every level; a daily anchor also from the epoch's start when patches.epoch_edge is on.
+the lowest level; an anchor of level L also from the last anchor of level L + 1 (bases_for); a
+daily anchor also from the epoch's start when patches.epoch_edge is on.
 
 This module is imported by builder_state.py and hourly.py (no CLI of its own).
 """
@@ -102,19 +103,29 @@ def level_of(bid, prev_bid, levels):
     return lv
 
 
-def bases_for(builds, levels, is_anchor_level, epoch_edge):
-    """The builds a new build gets patches from: the previous one, the last anchor of every
-    level, and (a daily anchor, `epoch_edge`) the epoch's first build. `builds`: the epoch's
-    nodes so far, oldest first (each with `level`)."""
+def bases_for(builds, levels, level, epoch_edge):
+    """The builds a new build of `level` gets patches from (scheme "S2", docs/patchable-hxb.md
+    "Hourly builds"): the previous one; the last anchor of the lowest level (a 6-hour anchor, or a
+    daily one, which is one too); and for an anchor of level L also the last anchor of level L + 1
+    (the top level: the previous top-level anchor), so a 6-hour anchor gets a patch from the last
+    daily anchor and a daily anchor from the previous daily anchor. With `epoch_edge`, a daily
+    anchor also from the epoch's first build. `builds`: the epoch's nodes so far, oldest first
+    (each with `level`)."""
     if not builds:
         return []
+    top = len(levels)
+
+    def last(lv):
+        return next((b["build"] for b in reversed(builds) if b.get("level", 0) >= lv), None)
     out = [builds[-1]["build"]]
-    for lv in range(1, len(levels) + 1):
-        last = next((b for b in reversed(builds) if b.get("level", 0) >= lv), None)
-        if last and last["build"] not in out:
-            out.append(last["build"])
-    if is_anchor_level and epoch_edge and builds[0]["build"] not in out:
-        out.append(builds[0]["build"])
+    want = [last(1)]
+    if level >= 1:
+        want.append(last(min(level + 1, top)))
+    if level == top and epoch_edge:
+        want.append(builds[0]["build"])
+    for w in want:
+        if w and w not in out:
+            out.append(w)
     return out
 
 

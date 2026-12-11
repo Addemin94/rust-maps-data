@@ -33,8 +33,8 @@ Hourly builds (patches.hourly; rust-maps docs/patchable-hxb.md "Hourly builds", 
   builder_state.py fetch ... --mode anchor|hourly --timestamp T --root . --bin RUST_MAPS
       When latest.json (read from --root, the checkout) has the region's `head` of this
       pipeline_version and epoch, the bases come from the patch graph instead: the previous build
-      (the head), the last anchor of every level and, for a daily anchor, the epoch's first build
-      (patches.epoch_edge). Each base's files are rebuilt from a full file and patches (`rust-maps
+      (the head), the last 6-hour (lowest-level) anchor, for an anchor the last anchor of the next
+      level, and for a daily anchor the epoch's first build (patches.epoch_edge). Each base's files are rebuilt from a full file and patches (`rust-maps
       patch chain`) and checked against the graph; the head's .hxb / .route / .search become the
       state's epoch source, partition source and search base. The OSM state is restored from the
       state release: DIR/state/<id>.osm.pbf (rolled forward to the last daily anchor) and the
@@ -269,7 +269,7 @@ def fetch_graph(a, pc, entry, rid):
     levels = pc["levels"]
     level = len(levels) if a.mode == "anchor" else patch_graph.level_of(bid, head["build"], levels)
     level = min(level, len(levels) - 1) if a.mode == "hourly" else level
-    base_ids = patch_graph.bases_for(builds, levels, level == len(levels), pc["epoch_edge"])
+    base_ids = patch_graph.bases_for(builds, levels, level, pc["epoch_edge"])
     by = {b["build"]: b for b in builds}
     out = {"epoch": epoch, "epoch_started": started, "bases": [], "idents": False, "mode": a.mode, "build": bid, "level": level,
            "head": head["build"], "head_sequence": head.get("sequenceNumber") if (head.get("stream") or "").rstrip("/") else None,

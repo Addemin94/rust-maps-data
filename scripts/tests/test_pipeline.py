@@ -1121,10 +1121,13 @@ class PatchGraph(unittest.TestCase):
         self.assertEqual(patch_graph.level_of("20261211T0605Z", "20261211T0510Z", lv), 1)
         self.assertEqual(patch_graph.level_of("20261212T0005Z", "20261211T2310Z", lv), 2)
         builds = [{"build": "a", "level": 2}, {"build": "b", "level": 0}, {"build": "c", "level": 1}, {"build": "d", "level": 0}]
-        self.assertEqual(patch_graph.bases_for(builds, lv, False, True), ["d", "c", "a"])
-        self.assertEqual(patch_graph.bases_for(builds[:2], lv, True, True), ["b", "a"])
-        self.assertEqual(patch_graph.bases_for(builds, [24], True, True), ["d", "c", "a"])  # c: a daily anchor in a [24] scheme
-        self.assertEqual(patch_graph.bases_for([], lv, True, True), [])
+        self.assertEqual(patch_graph.bases_for(builds, lv, 0, False), ["d", "c"])  # hourly: prev + last 6 h anchor
+        self.assertEqual(patch_graph.bases_for(builds, lv, 1, False), ["d", "c", "a"])  # 6 h anchor: + last daily
+        self.assertEqual(patch_graph.bases_for(builds, lv, 2, False), ["d", "c", "a"])  # daily: + previous daily
+        self.assertEqual(patch_graph.bases_for(builds[:2], lv, 2, True), ["b", "a"])
+        self.assertEqual(patch_graph.bases_for(builds + [{"build": "e", "level": 0}], lv, 2, True), ["e", "c", "a"])
+        self.assertEqual(patch_graph.bases_for(builds, [24], 1, True), ["d", "c", "a"])  # c: a daily anchor in a [24] scheme
+        self.assertEqual(patch_graph.bases_for([], lv, 2, True), [])
         self.assertEqual(patch_graph.patch_asset("sweden", "20261211T1400Z", "sweden.1m.from-0123456789ab.patch"),
                          "sweden.20261211T1400Z.1m.from-0123456789ab.patch")
 
