@@ -40,6 +40,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402  (gh / API helpers)
@@ -101,6 +102,19 @@ def pick_bases(manifests, pv, pc, now=None):
     return bases, epoch, started, f"epoch {epoch} (started {started}); bases {', '.join(r['tag_name'] for r, _ in bases)}"
 
 
+def state_release(repo, tag, tries=1):
+    """The (published) state release by its tag, or None. By tag, not from the release list: a
+    release just created can be missing from the list for a while (the first real run's save
+    found its new release missing there)."""
+    for i in range(tries):
+        r = publish.api_get(f"repos/{repo}/releases/tags/{tag}")
+        if r and r.get("id"):
+            return r
+        if i + 1 < tries:
+            time.sleep(5 * (i + 1))
+    return None
+
+
 def gh_download(repo, tag, names, dest):
     os.makedirs(dest, exist_ok=True)
     args = ["release", "download", tag, "--repo", repo, "--dir", dest, "--clobber"]
@@ -135,7 +149,7 @@ def cmd_fetch(a):
             os.makedirs(state, exist_ok=True)
             shutil.copyfile(out["bases"][0]["hxb"], os.path.join(state, f"{rid}.hxb"))
             # Identity state of the newest base, if the state release has the one built with it.
-            rel = publish.find_release(a.repo, pc["state_release"]) if pc["state_release"] else None
+            rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
             names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
             meta = names.get(f"{rid}.idents.json")
             ident = next((x for n, x in names.items() if n.startswith(f"{rid}.") and n.endswith(".idents")), None)
@@ -186,14 +200,14 @@ def cmd_save(a):
           f"for hxb {info['hxb_sha256'][:12]} to release {tag}")
     if a.dry_run:
         return
-    rel = publish.find_release(a.repo, tag)
+    rel = state_release(a.repo, tag)
     if rel is None:
         # check=False: another region's job may create it at the same moment.
-        publish.api_write("POST", f"repos/{a.repo}/releases", {
+        made = publish.api_write("POST", f"repos/{a.repo}/releases", {
             "tag_name": tag, "name": "Builder state (not map data)", "prerelease": True,
             "body": "Identity state of the last build per region (rust-maps patches). Not map data; replaced by every build."},
             check=False)
-        rel = publish.find_release(a.repo, tag)
+        rel = made if made and made.get("id") else state_release(a.repo, tag, tries=6)
         if rel is None:
             sys.exit(f"could not create the release {tag}")
     # The metadata first (removing it invalidates the old idents), then the idents, then it again.
