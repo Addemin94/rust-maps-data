@@ -461,6 +461,7 @@ def save_osm(a, rel, tag, rid):
     # The diffs after the saved PBF (a cache for the next builds).
     if a.diffs and os.path.isdir(a.diffs) and base_seq is not None:
         import tarfile
+        os.makedirs(a.state, exist_ok=True)
         tp = os.path.join(a.state, f"{rid}.diffs.tar")
         n = 0
         with tarfile.open(tp, "w") as t:
