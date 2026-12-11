@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:29:31Z",
+   "epoch": "09c059c4769343bf",
+   "epoch_started": "2026-12-11T18:29:31Z",
+   "files": {
+    "areas": {
+     "name": "ukraine.areas",
+     "sha256": "613eed574ef1a5894dcb5ae8ce545dc9085c596a97a2d285dde28bfd69d06d3a",
+     "size": 526237
+    },
+    "hxb": {
+     "name": "ukraine.1m.hxb",
+     "sha256": "7304231c39fa882bb8c05e1a67d7c15207664a5b0d585082fda61c0851f78add",
+     "size": 246260702
+    },
+    "route": {
+     "name": "ukraine.route",
+     "sha256": "1e2e8539fb291efd62699376ab924ffda67654d2f7049d2c82af45f78707fd33",
+     "size": 91335344
+    },
+    "search": {
+     "name": "ukraine.search",
+     "sha256": "2ae6167f84e1501a95d62acc8e24c4aab3df83053a6bade070dbe559d4a8c4a4",
+     "size": 77052976
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "ukraine",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "09c059c4769343bf",
+ "region": "ukraine",
+ "schema": 1
+}
