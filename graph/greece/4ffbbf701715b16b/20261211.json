@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:05:06Z",
+   "epoch": "4ffbbf701715b16b",
+   "epoch_started": "2026-12-11T18:05:06Z",
+   "files": {
+    "areas": {
+     "name": "greece.areas",
+     "sha256": "0ffaed623afc692bbb51b0ad54a4bcfe4e779a69db0873b542e6ebc23b5aee71",
+     "size": 204891
+    },
+    "hxb": {
+     "name": "greece.1m.hxb",
+     "sha256": "f88126a99d7376d0a4ff80fb85522d7e089a4a14298be337781ae7e747f09253",
+     "size": 76546220
+    },
+    "route": {
+     "name": "greece.route",
+     "sha256": "506afc7e60133ef6155ffd67bfba6c0af2393a4d66281b20404d0479258b79fb",
+     "size": 43366544
+    },
+    "search": {
+     "name": "greece.search",
+     "sha256": "fed2a05d481c22aabe2e9acf763501b5062709fe72c92948a4ae5b7ab1383284",
+     "size": 26069412
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "greece",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "4ffbbf701715b16b",
+ "region": "greece",
+ "schema": 1
+}
