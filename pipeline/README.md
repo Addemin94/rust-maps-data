@@ -43,7 +43,7 @@ public, and the release only becomes visible after the publish job has verified 
    non-draft `bin-…` release) or a pinned tag. It downloads that release's `SHA256SUMS` and
    `binaries.json`, checks `binaries.json` against `SHA256SUMS`, and derives **`pipeline_version`**
    from the format versions the binaries report (`rust-maps version --json`): e.g.
-   `hxb4-route7-ovl2-areas3-search1`, plus `-<pipeline_suffix>` when `regions.json` sets one. For
+   `hxb5-route8-ovl2-areas3-search1`, plus `-<pipeline_suffix>` when `regions.json` sets one. For
    a `repository_dispatch` it validates the payload's tag (`bin-…`) and notes it.
 1. **check** (`scripts/check_updates.py`) reads `latest.json` and, for each enabled region,
    picks a download source (see [Download sources](#download-sources)): it fetches the
@@ -80,7 +80,10 @@ public, and the release only becomes visible after the publish job has verified 
    --variant greedy --route --areas --search --verify`: it builds the map arrays in a temporary
    directory under `<work>` (removed when it exits, also on failure), writes the HXB file, the
    routing graph (mode a), the admin areas sidecar and the search index, and verifies the HXB
-   against the arrays (must print `VERIFY OK`) → PBF deleted → smoke route with
+   against the arrays (must print `VERIFY OK`) → PBF deleted → the builder-side files convert
+   writes next to an HXB v5 (`<region>.<tol>.epoch`, the frozen epoch, and `<region>.<tol>.idents`,
+   the identity state for later builds of that epoch) are moved to `<work>/builder-state/` and
+   **never published** (the manifest records the epoch id as `hxb_epoch`) → smoke route with
    `route_build bench <hxb> <route> <from> <to> <profile> 1 mld` on the region's `test_route`
    (must return a route at least as long as the straight line) → areas check (magic `HXBAREAS`,
    the version the binaries report, at least one area) → search check (magic `HXBSERCH`, the
@@ -212,13 +215,13 @@ needed, redirects to the CDN), then check `size` and `sha256`.
       "release": "data-2026-12-14-r48300000000",
       "timestamp": "2026-12-13T20:21:52Z",
       "sequenceNumber": 4999,
-      "pipeline_version": "hxb4-route7-ovl2-areas3-search1",
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search1",
       "tolerance_m": 1,
       "code_sha": "b4d3baf0c2…(40 hex)",
       "built": "2026-12-14T04:58:40Z",
-      "formats": { "hxb": 4, "route": 7, "route_mode": "a (exact .osmc-array weights, HXB references)", "areas": 3, "search": 1, "overlay": 2 },
+      "formats": { "hxb": 5, "route": 8, "route_mode": "a (exact .osmc-array weights, HXB references)", "areas": 3, "search": 1, "overlay": 2 },
       "files": {
-        "hxb":    { "name": "sweden.1m.hxb", "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.1m.hxb", "size": 291034112, "sha256": "64 hex" },
+        "hxb":    { "name": "sweden.1m.hxb", "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r48300000000/sweden.1m.hxb", "size": 291034112, "sha256": "64 hex", "patches": [] },
         "route":  { "name": "sweden.route",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.route",  "size": 72901234,  "sha256": "64 hex" },
         "areas":  { "name": "sweden.areas",  "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.areas",  "size": 101234,    "sha256": "64 hex" },
         "search": { "name": "sweden.search", "url": "https://github.com/…/releases/download/data-2026-12-14-r48300000000/sweden.search", "size": 56012345,  "sha256": "64 hex" }
@@ -240,12 +243,13 @@ needed, redirects to the CDN), then check `size` and `sha256`.
 | `regions.<id>` | one entry per published region; `<id>` as in `pipeline/regions.json` |
 | `.release` | the release tag holding the files (`data-YYYY-MM-DD-r<run_id>[-<attempt>]`; older releases: `data-YYYY-MM-DD`). Treat it as opaque. |
 | `.sequenceNumber`, `.timestamp` | the OSM replication sequence number and timestamp of the PBF that was built (from its header; see the manifest's `sequence_source`). The **sequence number is specific to the source** (`source.name`; Geofabrik's is daily, openstreetmap.fr's minutely): it only orders builds from the same source. Across sources compare `timestamp`. |
-| `.pipeline_version` | pipeline version that built it: the binaries' format versions (`hxb4-route7-ovl2-areas3-search1`) plus an optional `-<pipeline_suffix>`; changes whenever files would differ for the same OSM data. Treat it as opaque. |
+| `.pipeline_version` | pipeline version that built it: the binaries' format versions (`hxb5-route8-ovl2-areas3-search1`) plus an optional `-<pipeline_suffix>`; changes whenever files would differ for the same OSM data. Treat it as opaque. |
 | `.tolerance_m` | HXB tolerance in metres (also in the HXB file name, e.g. `1m`, `50cm`) |
 | `.code_sha` | commit of the rust-maps source the binaries that built the files were compiled from |
 | `.built` | when the build finished (UTC) |
 | `.formats` | file format versions: `hxb`, `route`, `areas`, `search` (integers, the version in each file's header), `route_mode` (text) and, in newer entries, `overlay` (the routing overlay inside the `.route`) |
 | `.files.<kind>` | `kind` ∈ `hxb`, `route`, `areas`, `search`; each `{name, url, size (bytes), sha256 (hex)}`. The four files belong together (the route, areas and search files are tied to their HXB by fingerprint); always install a region's files from one entry. |
+| `.files.hxb.patches` | newer entries (HXB v5): block patches that turn an earlier release's `.hxb` of the same epoch into this one (`rust-maps patch build`), so `rust-maps update` downloads only the changed blocks; each `{name, url, size, sha256, base_sha256 (the .hxb it was built against), epoch (16 hex)}`. The pipeline builds no patches yet: always `[]`. Clients fall back to the full `.hxb`. |
 | `.manifest_url` | the region's full build manifest (source md5, durations, smoke tests, …) |
 | `.binaries` | optional (newer entries): the `bin-…` release whose binaries built the files: `tag`, `version`, `commit` |
 | `.source` | optional (newer entries; absent = Geofabrik): the extract that was built: `name` (`geofabrik` \| `openstreetmap.fr`), `url` of the PBF, its `sha256` and `size`, and the replication `timestamp` |
@@ -435,12 +439,12 @@ python3 -m unittest discover -s scripts/tests -v          # unit tests (GitHub a
 python3 -I scripts/binaries.py resolve --out ~/ci/binaries.json --workdir ~/ci/resolve
 python3 -I scripts/binaries.py fetch --resolved ~/ci/binaries.json --dest ~/ci/bin
 # Which regions would build, from which source? (reads state.txt + latest.json only)
-python3 -I scripts/check_updates.py --pipeline-version hxb4-route7-ovl2-areas3-search1 [--force true] [--regions luxembourg] [--source openstreetmap.fr]
+python3 -I scripts/check_updates.py --pipeline-version hxb5-route8-ovl2-areas3-search1 [--force true] [--regions luxembourg] [--source openstreetmap.fr]
 
 # Build one region from a local PBF (no download), every data command under a memory cap:
 python3 -I scripts/build_region.py --region luxembourg --pbf ~/data/luxembourg-latest.osm.pbf \
     --bin-dir ~/ci/bin/x/rust-maps-<version>-x86_64-unknown-linux-gnu \
-    --pipeline-version hxb4-route7-ovl2-areas3-search1 --binaries ~/ci/binaries.json \
+    --pipeline-version hxb5-route8-ovl2-areas3-search1 --binaries ~/ci/binaries.json \
     --out ~/ci/dist --work ~/ci/work --wrap 'systemd-run --user --scope -q -p MemoryMax=3G -p MemorySwapMax=0'
 
 # Coverage polygon of an extract (a URL or a local .poly file):

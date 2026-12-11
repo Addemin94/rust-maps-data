@@ -16,6 +16,7 @@ latest.json (documented in pipeline/README.md, "latest.json schema"):
                         "tolerance_m", "code_sha", "built",
                         "formats": {"hxb", "route", "route_mode", "areas", "search", "overlay"},
                         "files": {"hxb" | "route" | "areas" | "search": {name, url, size, sha256}},
+                                  (files.hxb also: "patches": [{name, url, size, sha256, base_sha256, epoch}], [] for now)
                         "manifest_url",
                         "binaries": {"tag", "version", "commit"},
                         "source": {"name", "url", "sha256", "size", "timestamp"},
@@ -90,8 +91,7 @@ def entries(d, repo, tag):
             "code_sha": m["code_sha"],
             "built": m["built"],
             "formats": m["formats"],
-            "files": {fe["kind"]: {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
-                      for fe in m["files"]},
+            "files": {fe["kind"]: file_entry(fe, dl) for fe in m["files"]},
             "manifest_url": f"{dl}/{m['region']}.manifest.json",
         }
         b = m.get("binaries")
@@ -109,6 +109,18 @@ def entries(d, repo, tag):
             out[m["region"]]["cut"] = {"set": k["set"], "hash": k["hash"], "name": k["name"], "url": f"{dl}/{k['name']}",
                                        "size": k["size"], "sha256": k["sha256"]}
     return out
+
+
+def file_entry(fe, dl):
+    """`files.<kind>`: {name, url, size, sha256}; the hxb entry also carries `patches` (HXB v5:
+    block patches from earlier releases of the same epoch, `rust-maps patch build`), each
+    {name, url, size, sha256, base_sha256, epoch}. The pipeline builds none yet: always []."""
+    e = {"name": fe["name"], "url": f"{dl}/{fe['name']}", "size": fe["size"], "sha256": fe["sha256"]}
+    if fe["kind"] == "hxb":
+        e["patches"] = [{"name": p["name"], "url": f"{dl}/{p['name']}", "size": p["size"], "sha256": p["sha256"],
+                         "base_sha256": p["base_sha256"], **({"epoch": p["epoch"]} if p.get("epoch") else {})}
+                        for p in fe.get("patches") or []]
+    return e
 
 
 def source_entry(m):

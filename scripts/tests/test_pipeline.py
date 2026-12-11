@@ -530,12 +530,25 @@ class UpdateLatest(unittest.TestCase):
             self.assertIn(k, s)
         self.assertEqual(s["binaries"], {"tag": "bin-0.1.0-e352665", "version": "0.1.0-e352665", "commit": SHA})
         self.assertEqual(s["files"]["hxb"]["url"], "https://github.com/o/r/releases/download/data-2026-12-09-r1/sweden.1m.hxb")
+        self.assertEqual(s["files"]["hxb"]["patches"], [])  # HXB v5 patches: none built yet
+        self.assertNotIn("patches", s["files"]["route"])
         self.assertNotIn("binaries", e["luxembourg"])
         self.assertNotIn("source", e["luxembourg"])  # no source recorded: no entry
         merged = update_latest.merge({"schema": 1, "regions": {"norway": {"release": "x"}}}, e)
         self.assertEqual(sorted(merged["regions"]), ["luxembourg", "norway", "sweden"])
         self.assertEqual(merged["schema"], 1)
 
+
+    def test_hxb_patches_pass_through(self):
+        m = region_manifest()
+        m["files"][0]["patches"] = [{"name": "sweden.1m.from-abcd.patch", "size": 7, "sha256": "c" * 64, "base_sha256": "d" * 64,
+                                     "epoch": "00112233aabbccdd"}]
+        with tmpdir() as d:
+            json.dump(m, open(os.path.join(d, "sweden.manifest.json"), "w"))
+            e = update_latest.entries(d, "o/r", "data-x")["sweden"]
+        self.assertEqual(e["files"]["hxb"]["patches"], [{"name": "sweden.1m.from-abcd.patch",
+                                                         "url": "https://github.com/o/r/releases/download/data-x/sweden.1m.from-abcd.patch",
+                                                         "size": 7, "sha256": "c" * 64, "base_sha256": "d" * 64, "epoch": "00112233aabbccdd"}])
 
     def test_source_entry(self):
         m = region_manifest()
@@ -951,6 +964,9 @@ class CoveragePublish(unittest.TestCase):
         del bad["sweden.coverage.geojson"]
         self.assertTrue(any("sweden.coverage.geojson: missing" in p for p in publish.check_region("sweden", bad, fetch)[3]))
         self.assertTrue(publish.region_asset_re("sweden").match("sweden.coverage.geojson"))
+        # HXB v5 builder-side state is never a release asset.
+        self.assertFalse(publish.region_asset_re("sweden").match("sweden.1m.epoch"))
+        self.assertFalse(publish.region_asset_re("sweden").match("sweden.1m.idents"))
 
     def test_upload_plan_and_cleanup(self):
         data = b'{"type":"FeatureCollection"}\n'

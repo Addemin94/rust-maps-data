@@ -24,6 +24,8 @@ The binaries come from a `bin-*` release of this repo (`binaries.py fetch`); `ru
 
 Outputs in --out:  <id>.<tol>.hxb  <id>.route  <id>.areas  <id>.search  [<id>.coverage.geojson]
                    <id>.manifest.json  <id>.sha256
+Builder-side files convert writes next to the HXB (v5: <id>.<tol>.epoch, <id>.<tol>.idents) are
+never published: they are moved to <work>/builder-state/.
 The data version recorded is the PBF header's replication sequence number / timestamp (what
 was actually built), with the source's state.txt (fetched before and after the download) as a
 fallback for headers without them. Sequence numbers are source-specific (Geofabrik daily,
@@ -499,7 +501,24 @@ def main():
     leftovers = [n for n in os.listdir(args.work) if n.startswith("rust-maps-convert.")]
     if leftovers:
         sys.exit(f"convert left temporary directories in {args.work}: {leftovers}")
+    # HXB v5: convert also writes builder-side state next to the HXB: <id>.<tol>.epoch (the frozen
+    # epoch, for later builds of the same epoch) and <id>.<tol>.idents (identity state). Neither
+    # is published (the upload sends only the manifest's files); they are moved to <work> so --out
+    # holds only release files.
+    state_dir = os.path.join(args.work, "builder-state")
+    builder_side = []
+    for ext in ("epoch", "idents"):
+        p = os.path.join(args.out, f"{rid}.{tol_name(tol)}.{ext}")
+        if os.path.isfile(p):
+            os.makedirs(state_dir, exist_ok=True)
+            builder_side.append({"name": os.path.basename(p), "size": os.path.getsize(p)})
+            os.replace(p, os.path.join(state_dir, os.path.basename(p)))
+    if builder_side:
+        log("builder-side files (not published), moved to " + state_dir + ": "
+            + ", ".join(f"{b['name']} {b['size'] / 1e6:.1f} MB" for b in builder_side))
     info = run.run("hxb_info", [bins["rust-maps"], "hxb-info", hxb], capture=True)
+    hxb_epoch = next((l.split()[1] for l in (info or "").splitlines()
+                      if len(l.split()) >= 2 and l.split()[0] == "epoch" and len(l.split()[1]) == 16), None)
 
     # 4. Smoke route (HXB + route only, as the server uses them)
     tr = region["test_route"]
@@ -610,6 +629,7 @@ def main():
         "search_entries": n_entries,
         "search_kinds": n_kind,
         "hxb_info": info.splitlines()[0].split(": ", 1)[-1] if info else None,
+        "hxb_epoch": hxb_epoch,  # HXB v5 epoch id (16 hex); patches apply within one epoch
         "files": files,
         **({"coverage": cov} if cov else {}),
         **({"cut": cut_entry} if cut_entry else {}),
