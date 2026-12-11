@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:31:22Z",
+   "epoch": "206fac52c4836bf4",
+   "epoch_started": "2026-12-11T18:31:22Z",
+   "files": {
+    "areas": {
+     "name": "poland.areas",
+     "sha256": "dbc7719570d7567694c2f5e8dd1baeefdf430aa8baf8624314476459abded2d7",
+     "size": 2086411
+    },
+    "hxb": {
+     "name": "poland.1m.hxb",
+     "sha256": "9dd2f2b48968b4b16abcf6277d53264857e74bed392634c77209f42a208212cc",
+     "size": 571735213
+    },
+    "route": {
+     "name": "poland.route",
+     "sha256": "0281dc00ed3784ac3619434b3209c22d7ed9902bc98dcf85591dbe883db037c8",
+     "size": 239437888
+    },
+    "search": {
+     "name": "poland.search",
+     "sha256": "ced6a6bbd73f297e55b1e2cd0631f73a69ae41ca502d510ffc01022022508fcd",
+     "size": 178520622
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "poland",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "206fac52c4836bf4",
+ "region": "poland",
+ "schema": 1
+}
