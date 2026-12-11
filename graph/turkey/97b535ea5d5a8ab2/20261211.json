@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:26:08Z",
+   "epoch": "97b535ea5d5a8ab2",
+   "epoch_started": "2026-12-11T18:26:08Z",
+   "files": {
+    "areas": {
+     "name": "turkey.areas",
+     "sha256": "2575dfabfdacf706f26836913d063ee373c669e5f6b77862bf4e70fca0075958",
+     "size": 874403
+    },
+    "hxb": {
+     "name": "turkey.1m.hxb",
+     "sha256": "7e1f603df5a113526bd6bd5c82e0e7d93a8c85983c94272c5f32b1fdba3c5067",
+     "size": 175620118
+    },
+    "route": {
+     "name": "turkey.route",
+     "sha256": "a63c7e5642f80e8daf80086a6cc6f83565f85ddbc7b3317e2f10c3fc87da9ac8",
+     "size": 92981280
+    },
+    "search": {
+     "name": "turkey.search",
+     "sha256": "6578ca5ff35b338969907f6c2f86a3a66178bcc4b11cd319401bb91ff7a9c23f",
+     "size": 51637284
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "turkey",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "97b535ea5d5a8ab2",
+ "region": "turkey",
+ "schema": 1
+}
