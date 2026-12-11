@@ -28,7 +28,7 @@
     "bases": 2,
     "epoch_max_days": 28,
     "state_release": "builder-state",
-    "hourly": false,
+    "hourly": true,
     "levels": [6, 24],
     "epoch_edge": false,
     "keep_patch_days": 28,
