@@ -35,6 +35,79 @@
    "sequenceNumber": 124882,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-11T17:00:00Z"
+  },
+  {
+   "build": "20261211T2000Z",
+   "built": "2026-12-11T20:55:42Z",
+   "epoch": "97b535ea5d5a8ab2",
+   "epoch_started": "2026-12-11T18:26:08Z",
+   "files": {
+    "areas": {
+     "name": "turkey.areas",
+     "sha256": "641cc5b9fc465b8a96559c1049437e8d196d5208827f254bdd03fa205db12597",
+     "size": 874461
+    },
+    "hxb": {
+     "name": "turkey.1m.hxb",
+     "sha256": "cc82a07a15de54b67a5d43f1a22733b8a082e4153bee44edc412bdc6b261ff72",
+     "size": 175669662
+    },
+    "route": {
+     "name": "turkey.route",
+     "sha256": "dbf3dc6059e43340ed4122291ba7b5f637798995e876e6cd3c11a94b5277a27f",
+     "size": 93000312
+    },
+    "search": {
+     "name": "turkey.search",
+     "sha256": "eb55acb33526e86546a986832dae563e771e290b8c69403c0aa08ab6f656f186",
+     "size": 51655207
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2575dfabfdacf706f26836913d063ee373c669e5f6b77862bf4e70fca0075958",
+      "from": "20261211T1700Z",
+      "name": "turkey.20261211T2000Z.areas.from-2575dfabfdac.patch",
+      "sha256": "27d78b2594e4fe4cd5db934a5cdd47715c3c504902a4219be2de3ab53f5c49da",
+      "size": 22816
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "7e1f603df5a113526bd6bd5c82e0e7d93a8c85983c94272c5f32b1fdba3c5067",
+      "from": "20261211T1700Z",
+      "name": "turkey.20261211T2000Z.1m.from-7e1f603df5a1.patch",
+      "sha256": "a7975d5e73af5954c961067f43f03f75e186cfefe25b39d5c7942391d0db6c75",
+      "size": 3966776
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "a63c7e5642f80e8daf80086a6cc6f83565f85ddbc7b3317e2f10c3fc87da9ac8",
+      "from": "20261211T1700Z",
+      "name": "turkey.20261211T2000Z.route.from-a63c7e5642f8.patch",
+      "sha256": "18d7c1f05d78dbbab89ba7aa98a45557603a2ce28fbfeabd7e2bf2c063f78612",
+      "size": 2417210
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "6578ca5ff35b338969907f6c2f86a3a66178bcc4b11cd319401bb91ff7a9c23f",
+      "from": "20261211T1700Z",
+      "name": "turkey.20261211T2000Z.search.from-6578ca5ff35b.patch",
+      "sha256": "ad62b4e1e8c3a0d7845c927c4d7da44b8577287afb87021da80b521aef3be114",
+      "size": 13405
+     }
+    ]
+   },
+   "region": "turkey",
+   "release": "patches-2026-12-11",
+   "sequenceNumber": 124885,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T20:00:00Z"
   }
  ],
  "day": "20261211",
