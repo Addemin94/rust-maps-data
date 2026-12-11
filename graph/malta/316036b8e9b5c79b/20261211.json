@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:09:03Z",
+   "epoch": "316036b8e9b5c79b",
+   "epoch_started": "2026-12-11T18:09:03Z",
+   "files": {
+    "areas": {
+     "name": "malta.areas",
+     "sha256": "3a88a5abef911a88815b5e67bf3f90d1f4b606296d9baee030a6016cd60d5a06",
+     "size": 5234
+    },
+    "hxb": {
+     "name": "malta.1m.hxb",
+     "sha256": "1026cf9d0e0dfae42ddead11799346a564e11d5d3a0e96cbd6c6c6f44e500228",
+     "size": 2868758
+    },
+    "route": {
+     "name": "malta.route",
+     "sha256": "b218a38da97c608c18aaf50a13658224d1ce78f479b182c1cd763637b6028288",
+     "size": 951232
+    },
+    "search": {
+     "name": "malta.search",
+     "sha256": "6c83545819f3d18ce83a96e7fe932e140b4c4f1452987031732bd824c9d59d32",
+     "size": 1650919
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "malta",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "316036b8e9b5c79b",
+ "region": "malta",
+ "schema": 1
+}
