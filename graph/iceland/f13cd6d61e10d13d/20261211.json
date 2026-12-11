@@ -1,0 +1,44 @@
+{
+ "builds": [
+  {
+   "build": "20261211T1700Z",
+   "built": "2026-12-11T18:05:20Z",
+   "epoch": "f13cd6d61e10d13d",
+   "epoch_started": "2026-12-11T18:05:20Z",
+   "files": {
+    "areas": {
+     "name": "iceland.areas",
+     "sha256": "ec03adf5069295be50b495916f0fa43b3b614b6eae276bd2430979f3238161d3",
+     "size": 25363
+    },
+    "hxb": {
+     "name": "iceland.1m.hxb",
+     "sha256": "4d5c72f2dcb0fbef4501d7748f3c6f48c0395727da67ce22dd64aa1d888096e3",
+     "size": 18138776
+    },
+    "route": {
+     "name": "iceland.route",
+     "sha256": "f7e8a612822c596b75d79924982b69baf8e8f17d1267e2aa6e79f5b6fb4a44a9",
+     "size": 3176096
+    },
+    "search": {
+     "name": "iceland.search",
+     "sha256": "c5da4d749ddc50d13e6ea56c02d387f0905d76ab42107786c7952a5bc865dced",
+     "size": 3533142
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "iceland",
+   "release": "data-2026-12-11-r48839658941",
+   "sequenceNumber": 124882,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T17:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "f13cd6d61e10d13d",
+ "region": "iceland",
+ "schema": 1
+}
