@@ -504,9 +504,11 @@ class Sources(unittest.TestCase):
         for r in cfg["regions"]:
             names = [s["name"] for s in sources.region_sources(cfg, r)]
             # Every region resolves; Geofabrik daily diffs first, except Sweden (osm.fr minute diffs).
-            want = ["openstreetmap.fr", "geofabrik"] if r["id"] == "sweden" else ["geofabrik"] + (["openstreetmap.fr"] if r.get("osmfr") else [])
+            # openstreetmap.fr's extract where it has the country, else Geofabrik's; the diffs are the
+            # planet's (patches.replication), clipped per region.
+            want = ["openstreetmap.fr", "geofabrik"] if r.get("osmfr") else ["geofabrik"]
             self.assertEqual(names, want, r["id"])
-            self.assertTrue(sources.region_sources(cfg, r)[0]["replication"], r["id"])
+        self.assertTrue(cfg["patches"]["replication"].startswith("https://planet.openstreetmap.org/"))
 
     def test_published_source(self):
         self.assertEqual(sources.published_source({"sequenceNumber": 1}), "geofabrik")

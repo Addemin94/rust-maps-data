@@ -13,17 +13,22 @@ the day's `patches-YYYY-MM-DD` release.
 `dach`, `britain-and-ireland`, `great-britain` and the Portuguese `azores`; Russia is not under
 `europe/`; Turkey and Georgia are): `albania`, `andorra`, `austria`, `belarus`, `belgium`, `bosnia-herzegovina`, `bulgaria`, `croatia`, `cyprus`, `czech-republic`, `denmark`, `estonia`, `faroe-islands`, `finland`, `france`, `georgia`, `germany`, `greece`, `guernsey-jersey`, `hungary`, `iceland`, `ireland-and-northern-ireland`, `isle-of-man`, `italy`, `kosovo`, `latvia`, `liechtenstein`, `lithuania`, `luxembourg`, `macedonia`, `malta`, `moldova`, `monaco`, `montenegro`, `netherlands`, `norway`, `poland`, `portugal`, `romania`, `serbia`, `slovakia`, `slovenia`, `spain`, `sweden`, `switzerland`, `turkey`, `ukraine`, `united-kingdom`. Each is built on its own (no cut set). `ireland-and-northern-ireland` is the whole island (Geofabrik has no Ireland-only extract); it overlaps `united-kingdom` in Northern Ireland, and `--data-dir` servers route each request to one region.
 
-**Diffs and how gentle:** openstreetmap.fr offers per-region replication only by the minute (no
-hourly or daily stream), which for ~45 regions would be ~65,000 requests a day. So every region
-uses the **Geofabrik extract and Geofabrik's daily diffs** (`<path>/updates`: one small request
-per region a day; the 6-hour runs that find no new diff end after the check), except **Sweden**,
-which keeps the openstreetmap.fr extract and minute diffs (1,440 requests a day) and so gets a
-new build every 6 hours. Another region can do the same by listing `openstreetmap.fr` first in
-its `sources` (its osm.fr path is in `osmfr` where osm.fr has the country). An extract is
-downloaded only for a region's first build and then every `patches.resync_days` (28).
-Other regions are rebuilt from fresh extracts (from [Geofabrik](https://download.geofabrik.de/),
-or [openstreetmap.fr](https://download.openstreetmap.fr/extracts/) as a fallback; see
-[Download sources](#download-sources)) when their data is newer. A `data-…` release holds:
+**Diffs and how gentle:** every region rolls forward with the **planet's hourly diffs**
+(`patches.replication`: https://planet.openstreetmap.org/replication/hour), downloaded **once per
+run** by the `diffs` job (6 files per 6-hour run whatever the number of regions; an Actions cache
+keeps the last week, so each diff is fetched once) and shared with the region jobs as an artifact.
+Each region clips them to its extract polygon (`rust-maps builder --poly`, rust-maps
+`src/osc_clip.rs`): changes to elements the region has are kept, new nodes inside the polygon,
+new ways with a node inside (with all their nodes) and relations with a member in the region;
+missing nodes of such ways come from the OSM API (batched, one request at a time with a pause, an
+identifying User-Agent, at most `patches.api_budget_per_run` (300) requests per run shared by the
+regions, ≤ 20 per region, no retries; a region whose edge stays incomplete starts its next build
+from a fresh extract). All regions roll to the same cut-off (the newest planet hour at the check).
+The **base extract** is openstreetmap.fr's where it has the country (22 regions), else
+Geofabrik's, downloaded only for the first build, every `patches.resync_days` (28) or a resync;
+a fresh extract also gets the missing nodes of ways crossing its polygon's edge (osm.fr extracts
+leave them out). The extract polygon (exact, unsimplified) is the clip polygon and the published
+coverage polygon, kept with the OSM state. Hourly instead of 6-hourly is a cron change only.
 
 | File | What |
 |---|---|
@@ -366,9 +371,11 @@ the last daily anchor:
   `parts: [{name, size, sha256}]` next to the whole file's `size` and `sha256`. The pipeline
   reassembles and checks them; `rust-maps fetch` / `update` download the parts and concatenate
   them (a data file has not needed it yet: Germany's `.hxb` is ~1.2 GB).
-- **OSM state saves**: a daily anchor saves the rolled-forward PBF only when there is none, after
-  a new extract, or when the saved one is older than `patches.pbf_save_days` (7); in between, each
-  build rolls the saved PBF forward with all diffs since (kept in `<id>.diffs.tar`).
+- **OSM state saves**: with planet diffs (`pbf_save_days` 0) every build saves the rolled-forward
+  PBF (and its clip polygon), so the next build applies only the new diffs; the per-run uploads
+  are the sum of the regions' PBFs (~30 GB for Europe, GitHub to GitHub). With per-region diffs
+  (`pbf_save_days` > 0) a daily anchor saves it only every `pbf_save_days` and each build keeps the
+  diffs since in `<id>.diffs.tar`.
 - **Runner disk**: the build job deletes the runner's preinstalled toolchains (~20–30 GB), works
   on the larger of `/` and `/mnt`, and `build_region.py` fails with a clear message when the free
   space is below ~5× the region's PBF.

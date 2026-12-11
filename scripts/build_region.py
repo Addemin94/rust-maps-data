@@ -85,6 +85,12 @@ import zlib
 
 UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
 
+# IPv4 first: runners may resolve IPv6 addresses they have no route to ("Network is unreachable").
+import socket  # noqa: E402
+
+_getaddrinfo = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: sorted(_getaddrinfo(*a, **k), key=lambda r: r[0] != socket.AF_INET)
+
 
 def log(msg):
     print(f"[{dt.datetime.now(dt.timezone.utc):%H:%M:%S}] {msg}", flush=True)
@@ -132,15 +138,16 @@ def _load_split():
 split = _load_split()
 
 
-def make_coverage(src, rid, out_dir):
+def make_coverage(src, rid, out_dir, exact=False):
     """Writes <rid>.coverage.geojson from the source's extract polygon; returns the manifest's
-    `coverage` object, or None when the source has no polygon URL. Raises on failure."""
+    `coverage` object, or None when the source has no polygon URL. Raises on failure. `exact`:
+    no simplification (the polygon the region's diffs are clipped with)."""
     url = (src or {}).get("poly")
     if not url:
         return None
     name = f"{rid}.coverage.geojson"
     path = os.path.join(out_dir, name)
-    info = coverage.build(url, path, region=rid, source=src["name"])
+    info = coverage.build(url, path, region=rid, source=src["name"], **({"max_vertices": 10 ** 9} if exact else {}))
     return {"name": name, "size": info["size"], "sha256": file_hash(path, "sha256"), "bbox": info["bbox"], "source": src["name"],
             "polygon_url": url, "vertices": info["vertices"], "vertices_original": info["vertices_original"],
             "simplified": info["simplified"], "holes_dropped": info["holes_dropped"]}
@@ -456,6 +463,8 @@ def main():
     ap.add_argument("--mode", default="", choices=("", "anchor", "hourly"), help="hourly builds: a daily anchor or an hourly build (OSM state + minute diffs)")
     ap.add_argument("--replication", default="", help="minute replication URL of the region (hourly builds)")
     ap.add_argument("--to-seq", type=int, default=None, help="apply the minute diffs up to this sequence (from the check job)")
+    ap.add_argument("--diffs-provided", action="store_true", help="the diffs are in <builder-dir>/diffs already (the run's shared download): no osc-fetch")
+    ap.add_argument("--api-budget", type=int, default=20, help="OSM API requests at most for completing ways at the polygon's edge")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -504,6 +513,12 @@ def main():
     state_pbf = os.path.join(args.builder_dir, "state", f"{rid}.osm.pbf") if args.builder_dir else None
     pc = {"resync_days": 7} | (cfg.get("patches") or {})
     use_state = bool(args.mode and bases.get("pbf") and state_pbf and os.path.isfile(state_pbf))
+    state_cov = os.path.join(args.builder_dir, "state", f"{rid}.coverage.geojson") if args.builder_dir else None
+    clip = bool(args.mode and (cfg.get("patches") or {}).get("replication"))
+    resync = False
+    if use_state and (bases["pbf"].get("resync") or (clip and not os.path.isfile(state_cov))):
+        log("OSM state marked for a resync (an incomplete edge) or without its clip polygon: starting from a fresh extract")
+        use_state, resync = False, True
     extract = None  # a new extract replacing the OSM state: {extract_source, extract_sequence, extract_timestamp}
     if use_state and args.mode == "anchor" and not args.pbf:
         # Resync with a newer extract of the same source, at most every resync_days.
@@ -520,7 +535,7 @@ def main():
                     srcs = [s0] + [x for x in srcs if x is not s0]
         except Exception as e:  # a resync is optional
             log(f"::warning::resync check failed ({e}); keeping the OSM state")
-    if args.mode == "hourly" and not use_state:
+    if args.mode == "hourly" and not use_state and not resync:
         log("::warning::hourly build without OSM state: nothing built (the next daily anchor downloads an extract)")
         sys.exit(3)
     if use_state:
@@ -554,7 +569,17 @@ def main():
 
     # 1b. Coverage polygon of the source used (before the long conversion: fail early)
     cov = None
-    if args.mode == "hourly":
+    if clip and use_state:
+        # The clip polygon kept with the OSM state is the region's coverage polygon.
+        shutil.copyfile(state_cov, os.path.join(args.out, f"{rid}.coverage.geojson"))
+        p_ = os.path.join(args.out, f"{rid}.coverage.geojson")
+        cj = json.load(open(p_))
+        props = (cj.get("features") or [{}])[0].get("properties") or {}
+        cov = {"name": f"{rid}.coverage.geojson", "size": os.path.getsize(p_), "sha256": file_hash(p_, "sha256"), "bbox": cj.get("bbox"),
+               "source": props.get("source"), "polygon_url": props.get("polygon_url"), "vertices": props.get("vertices"),
+               "vertices_original": props.get("vertices_original"), "simplified": props.get("simplified"), "holes_dropped": props.get("holes_dropped")}
+        log(f"coverage: the OSM state's clip polygon ({cov['vertices']} vertices, {props.get('source')})")
+    elif args.mode == "hourly" and not clip:
         log("hourly build: no coverage polygon (it belongs to the daily anchor)")
     elif src is None:
         log("local PBF: no coverage polygon")
@@ -563,7 +588,10 @@ def main():
     else:
         group(f"coverage polygon {src['poly']}")
         try:
-            cov = make_coverage(src, rid, args.out)
+            cov = make_coverage(src, rid, args.out, exact=clip)
+            if clip:
+                os.makedirs(os.path.dirname(state_cov), exist_ok=True)
+                shutil.copyfile(os.path.join(args.out, cov["name"]), state_cov)
         except (OSError, RuntimeError, ValueError) as e:
             sys.exit(f"coverage polygon of {src['name']} ({src['poly']}): {e}")
         log(f"coverage OK: {cov['name']} {cov['size']} bytes, {cov['vertices']} vertices (of {cov['vertices_original']}"
@@ -621,15 +649,18 @@ def main():
                 fetch += ["--to", str(args.to_seq)]
             os.makedirs(diffs_dir, exist_ok=True)
             if not (same and args.to_seq is not None and args.to_seq <= h["replication_sequence"]):
-                run.run("osc_fetch", fetch)
+                if not args.diffs_provided:
+                    run.run("osc_fetch", fetch)
                 head_seq = bases.get("head_sequence")
-                if args.mode == "hourly" and same and head_seq is not None and args.to_seq is not None:
+                if args.mode == "hourly" and same and head_seq is not None and args.to_seq is not None and not clip:
                     n = diff_records(diffs_dir, head_seq + 1, args.to_seq)
                     if n == 0:
                         log(f"no changes in the minute diffs {head_seq + 1}..{args.to_seq}: nothing to build")
                         sys.exit(4)
                     log(f"{n} changed elements in the minute diffs {head_seq + 1}..{args.to_seq}")
                 cmd += ["--diffs", diffs_dir, "--base-url", args.replication]
+                if clip:
+                    cmd += ["--poly", state_cov, "--api-budget", str(args.api_budget)]
                 if same:
                     cmd += ["--from", str(h["replication_sequence"] + 1)]
                 if args.to_seq is not None:
@@ -785,6 +816,11 @@ def main():
             fe["parts"] = parts
             log(f"{name}: {fe['size'] / 1e9:.2f} GB, published as {len(parts)} parts")
         files.append(fe)
+    # Nothing changed in the region (planet diffs clipped to nothing here): nothing to publish.
+    head_b = next((b for b in bases.get("bases") or [] if b.get("build") == bases.get("head")), None)
+    if args.mode == "hourly" and head_b and all((head_b.get("files") or {}).get(fe["kind"]) == fe["sha256"] for fe in files):
+        log(f"no change since the head {bases.get('head')}: nothing published")
+        sys.exit(4)
     hxb_magic, hxb_version = file_magic(hxb)
     route_magic, route_version = file_magic(route)
     if not hxb_magic.startswith("HXB") or not route_magic.startswith("RMROUTE"):
@@ -842,6 +878,8 @@ def main():
         # daily anchor), and what to publish ("patches": hourly, only the patches are released).
         **({"build": built.get("build") or bases.get("build"), "level": bases.get("level"), "mode": args.mode, "stream": args.replication or None,
             "head": bases.get("head"), "publish": "patches" if args.mode == "hourly" else "full",
+            "resync": bool(((built.get("diffs") or {}).get("clip") or {}).get("incomplete")),
+            "clip": (built.get("diffs") or {}).get("clip"),
             "source_extract": extract or (bases.get("pbf") or {}).get("extract_source") and
             {k: (bases.get("pbf") or {}).get(k) for k in ("extract_source", "extract_sequence", "extract_timestamp")}}
            if args.mode else {}),

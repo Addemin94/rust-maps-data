@@ -130,6 +130,18 @@ def day(ts):
     return t.strftime("%Y%m%d") if t else None
 
 
+STATE_CACHE = {}
+
+
+def seq_at(st, ts, hours=1):
+    """The replication sequence just before time `ts` on an hourly stream whose newest state is
+    `st` (one hour of margin: the version rule makes overlaps harmless)."""
+    t_new, t = sources.parse_ts(st["timestamp"]), sources.parse_ts(ts)
+    if t is None or t_new is None:
+        return None
+    return st["sequenceNumber"] - int(max(0, (t_new - t).total_seconds()) // (3600 * hours)) - 1
+
+
 def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, include):
     """Hourly builds: decides anchor / hourly / nothing for a region whose source has minute
     replication. Returns False when the region is not built hourly (the daily logic applies)."""
@@ -137,19 +149,26 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
     if not pc.get("hourly") or not pc.get("enabled", True):
         return False
     only = "" if args.source in ("", "auto") else args.source
-    rep = next((s for s in rsrcs if s.get("replication") and (not only or s["name"] == only)), None)
+    if pc.get("replication"):
+        # One stream for every region (the planet's hourly diffs, clipped per region).
+        rep = {"name": "planet", "replication": pc["replication"].rstrip("/")}
+    else:
+        rep = next((s for s in rsrcs if s.get("replication") and (not only or s["name"] == only)), None)
     if rep is None:
         return False
     rid = r["id"]
     head = (pub or {}).get("head") or {}
     try:
-        if args.at_sequence is not None:
-            n = f"{args.at_sequence:09d}"
-            st = parse_state(probe(f"{rep['replication']}/{n[:3]}/{n[3:6]}/{n[6:]}.state.txt").decode("utf-8", "replace"))
-        else:
-            st = parse_state(probe(rep["replication"] + "/state.txt").decode("utf-8", "replace"))
-    except Exception as e:  # no minute data: the daily logic (a fresh extract) applies
-        warnings.append(f"{rid}: minute replication of {rep['name']} unreachable ({e}); daily build logic")
+        key = (rep["replication"], args.at_sequence)
+        if key not in STATE_CACHE:
+            if args.at_sequence is not None:
+                n = f"{args.at_sequence:09d}"
+                STATE_CACHE[key] = parse_state(probe(f"{rep['replication']}/{n[:3]}/{n[3:6]}/{n[6:]}.state.txt").decode("utf-8", "replace"))
+            else:
+                STATE_CACHE[key] = parse_state(probe(rep["replication"] + "/state.txt").decode("utf-8", "replace"))
+        st = STATE_CACHE[key]
+    except Exception as e:  # no replication data: the daily logic (a fresh extract) applies
+        warnings.append(f"{rid}: replication {rep['replication']} unreachable ({e}); daily build logic")
         return False
     reasons = []
     if not pub or pub.get("sequenceNumber") is None:
@@ -181,6 +200,21 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
             else:
                 reasons.append(f"new minute data ({cur_seq if head else cur_ts} -> {st['sequenceNumber']})")
                 mode = "hourly"
+    # The first diff this region needs (for the run's shared diffs download).
+    start = None
+    if mode:
+        if head and head.get("sequenceNumber") is not None and norm_url(head.get("stream")) == norm_url(rep["replication"]):
+            start = int(head["sequenceNumber"]) + 1
+        else:
+            base_ts = (head or {}).get("timestamp") or (pub or {}).get("timestamp")
+            if not base_ts or not pub:
+                # Not published yet: from its first source's extract (the build downloads it).
+                try:
+                    base_ts = parse_state(probe(rsrcs[0]["state"]).decode("utf-8", "replace"))["timestamp"]
+                except Exception as e:
+                    warnings.append(f"{rid}: extract state of {rsrcs[0]['name']} unreadable ({e})")
+                    base_ts = None
+            start = seq_at(st, base_ts) if base_ts else None
     cell = f"{rep['name']} diffs {st['sequenceNumber']} ({st['timestamp']})"
     pub_cell = f"head {head.get('build')} seq {head.get('sequenceNumber')}" if head else (f"{sources.published_source(pub)} {pub.get('sequenceNumber')}" if pub else "-")
     rows.append((rid, rep["name"], cell, pub_cell, ("; ".join(reasons) + f" [{mode}]") if mode else "up to date"))
@@ -189,7 +223,7 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
         include.append({
             "id": rid, "geofabrik": r["geofabrik"], "tolerance": r["tolerance"], "source": rep["name"], "sources": order,
             "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
-            "mode": mode, "replication": rep["replication"],
+            "mode": mode, "replication": rep["replication"], "diffs_from": start,
         })
     return True
 
@@ -242,6 +276,7 @@ def main():
         sys.exit(f"unknown region(s): {', '.join(unknown)} (known: {', '.join(by_id)})")
     regions = [by_id[w] for w in wanted] if wanted else [r for r in cfg["regions"] if r.get("enabled")]
 
+    STATE_CACHE.clear()
     latest = load_latest(latest_src)
     published = latest["regions"]
 
@@ -323,6 +358,17 @@ def main():
             f.write(f"matrix={json.dumps(matrix, separators=(',', ':'))}\n")
             f.write(f"any={any_}\n")
             anchors = [i for i in include if i.get("mode", "anchor") != "hourly"]
+            # The shared diffs download: from the oldest start any region needs to the cut-off
+            # every region rolls to (one snapshot for all).
+            starts = [i["diffs_from"] for i in include if i.get("diffs_from") is not None]
+            tos = [i["sequence"] for i in include if i.get("replication")]
+            if starts and tos:
+                f.write(f"diffs_url={include[0]['replication']}\n")
+                f.write(f"diffs_from={min(starts)}\n")
+                f.write(f"diffs_to={max(tos)}\n")
+            n = max(1, len(include))
+            budget = int((cfg.get("patches") or {}).get("api_budget_per_run", 300))
+            f.write(f"api_budget={max(2, min(20, budget // n))}\n")
             f.write(f"anchors={'true' if anchors else 'false'}\n")
             f.write(f"anchor_matrix={json.dumps({'include': anchors}, separators=(',', ':'))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):

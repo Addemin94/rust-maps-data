@@ -42,8 +42,9 @@ region; its schema is in [`pipeline/README.md`](pipeline/README.md#latestjson-sc
 **Regions:** every country Geofabrik lists under `europe/` (48; the list is in
 [`pipeline/README.md`](pipeline/README.md)), each on its own.
 
-**Builds every 6 hours and patches:** regions are kept current with replication diffs (Geofabrik's
-daily diffs; Sweden: openstreetmap.fr minute diffs). The pipeline runs every 6 hours; a build
+**Builds every 6 hours and patches:** regions are kept current with the OSM planet's hourly diffs,
+downloaded once per run and clipped to each region's extract polygon (base extracts from
+openstreetmap.fr, else Geofabrik, only for a region's first build or a resync). The pipeline runs every 6 hours; a build
 between anchors publishes patches only (release `patches-YYYY-MM-DD`: HXB block patches,
 structured route and search patches, an `.areas` delta), and the first build of each UTC day is a
 daily anchor with full files (a `data-…` release). `latest.json` points the region at its daily

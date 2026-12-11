@@ -195,6 +195,9 @@ def restore_osm(a, pc, names, dest, rid):
         except Exception as e:
             print(f"::warning::the saved OSM state is unusable ({e}); ignoring it")
             info = None
+    cov = names.get(f"{rid}.coverage.geojson")
+    if info and cov:
+        gh_download(a.repo, pc["state_release"], [cov["name"]], os.path.join(dest, "state"))
     dmeta, tar = names.get(f"{rid}.diffs.json"), names.get(f"{rid}.diffs.tar")
     if dmeta or tar:
         # (Also without a PBF: diffs seeded for a first build from an extract.)
@@ -486,6 +489,8 @@ def save_osm(a, rel, tag, rid):
         pass
     if m.get("mode") == "anchor" and (old is None or m.get("source_extract") or age is None or age >= pc["pbf_save_days"]):
         a.pbf = True
+    if pc["pbf_save_days"] == 0:
+        a.pbf = True  # world-wide diffs (planet): the state is saved every build, no diffs kept
     hdr = pbf_header(pbf)
     if a.pbf or old is None:
         info = {"sequence": hdr.get("sequence"), "timestamp": hdr.get("timestamp"), "base_url": hdr.get("base_url"),
@@ -498,6 +503,11 @@ def save_osm(a, rel, tag, rid):
             publish.delete_asset(a.repo, assets[f"{rid}.osm.pbf.json"])
         fe = put_state_file(a.repo, tag, rel, pbf)
         info["parts"] = fe.get("parts")
+        info["resync"] = bool(m.get("resync"))
+        # The clip polygon (the region's coverage polygon) goes with the PBF.
+        cov = os.path.join(os.path.dirname(pbf), f"{rid}.coverage.geojson")
+        if os.path.isfile(cov):
+            put_state_file(a.repo, tag, rel, cov)
         with open(meta, "w") as f:
             json.dump(info, f)
         publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
@@ -520,6 +530,11 @@ def save_osm(a, rel, tag, rid):
                         t.add(os.path.join(root, fn), arcname=os.path.normpath(os.path.join(rel_dir, fn)))
                         n += 1
         print(f"saving {n} diff / state files after sequence {base_seq} ({publish.human_mb(os.path.getsize(tp))})")
+        if n == 0:
+            for x in publish.list_assets(a.repo, rel["id"]):
+                if x["name"] in (f"{rid}.diffs.json", f"{rid}.diffs.tar"):
+                    publish.delete_asset(a.repo, x)
+            return
         for x in publish.list_assets(a.repo, rel["id"]):
             if x["name"] == f"{rid}.diffs.json":
                 publish.delete_asset(a.repo, x)

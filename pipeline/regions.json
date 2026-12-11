@@ -10,8 +10,7 @@
       "pbf": "https://download.geofabrik.de/{path}-latest.osm.pbf",
       "md5": "https://download.geofabrik.de/{path}-latest.osm.pbf.md5",
       "state": "https://download.geofabrik.de/{path}-updates/state.txt",
-      "poly": "https://download.geofabrik.de/{path}.poly",
-      "replication": "https://download.geofabrik.de/{path}/updates"
+      "poly": "https://download.geofabrik.de/{path}.poly"
     },
     {
       "name": "openstreetmap.fr",
@@ -19,8 +18,7 @@
       "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
       "md5": null,
       "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
-      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly",
-      "replication": "https://download.openstreetmap.fr/replication/{path}/minute"
+      "poly": "https://download.openstreetmap.fr/polygons/{path}.poly"
     }
   ],
   "keep_releases_per_region": 2,
@@ -36,8 +34,10 @@
     "epoch_edge": false,
     "keep_patch_days": 28,
     "resync_days": 28,
-    "note": "rust-maps builder: every build of an epoch is encoded against the previous build's epoch and ships patches from the previous build and the last daily anchor (levels [24]: the first build of each UTC day is a daily anchor with full files); a fresh epoch after epoch_max_days or a pipeline_version change. hourly: regions whose first source with `replication` has newer diffs are built every run (6 h cron) from the OSM state in `state_release` (PBF saved every pbf_save_days, the diffs since); an extract only for the first build or every resync_days.",
-    "pbf_save_days": 7
+    "note": "rust-maps builder: every build of an epoch is encoded against the previous build's epoch and ships patches from the previous build and the last daily anchor (levels [24]: the first build of each UTC day is a daily anchor with full files); a fresh epoch after epoch_max_days or a pipeline_version change. hourly: every run (6 h cron) rolls each region forward with the planet's hourly diffs (`replication`, downloaded once per run), clipped to the region's extract polygon (builder --poly); the OSM state (PBF, saved every build when pbf_save_days is 0) lives in `state_release`; an extract (openstreetmap.fr, else Geofabrik) only for the first build, a resync every resync_days, or an edge left incomplete.",
+    "pbf_save_days": 0,
+    "replication": "https://planet.openstreetmap.org/replication/hour",
+    "api_budget_per_run": 300
   },
   "keep_binary_releases": 5,
   "cut_sets": {
@@ -58,7 +58,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -66,10 +66,10 @@
       "geofabrik": "europe/andorra",
       "osmfr": "europe/andorra",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -77,10 +77,10 @@
       "geofabrik": "europe/austria",
       "osmfr": "europe/austria",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -89,7 +89,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -97,10 +97,10 @@
       "geofabrik": "europe/belgium",
       "osmfr": "europe/belgium",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -109,7 +109,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -118,7 +118,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -127,7 +127,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -136,7 +136,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -144,10 +144,10 @@
       "geofabrik": "europe/czech-republic",
       "osmfr": "europe/czech_republic",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -155,10 +155,10 @@
       "geofabrik": "europe/denmark",
       "osmfr": "europe/denmark",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -167,7 +167,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -176,7 +176,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -184,10 +184,10 @@
       "geofabrik": "europe/finland",
       "osmfr": "europe/finland",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -195,10 +195,10 @@
       "geofabrik": "europe/france",
       "osmfr": "europe/france",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -207,7 +207,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -215,10 +215,10 @@
       "geofabrik": "europe/germany",
       "osmfr": "europe/germany",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -227,7 +227,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -236,7 +236,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -245,7 +245,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -254,7 +254,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -263,7 +263,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -272,7 +272,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -280,10 +280,10 @@
       "geofabrik": "europe/italy",
       "osmfr": "europe/italy",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -292,7 +292,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -301,7 +301,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -310,7 +310,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -319,7 +319,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -327,10 +327,10 @@
       "geofabrik": "europe/luxembourg",
       "osmfr": "europe/luxembourg",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1,
       "test_route": {
         "from": [
@@ -355,7 +355,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -364,7 +364,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -373,7 +373,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -381,10 +381,10 @@
       "geofabrik": "europe/monaco",
       "osmfr": "europe/monaco",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -393,7 +393,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -401,10 +401,10 @@
       "geofabrik": "europe/netherlands",
       "osmfr": "europe/netherlands",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -412,10 +412,10 @@
       "geofabrik": "europe/norway",
       "osmfr": "europe/norway",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -423,10 +423,10 @@
       "geofabrik": "europe/poland",
       "osmfr": "europe/poland",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -434,10 +434,10 @@
       "geofabrik": "europe/portugal",
       "osmfr": "europe/portugal",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -446,7 +446,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -455,7 +455,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -463,10 +463,10 @@
       "geofabrik": "europe/slovakia",
       "osmfr": "europe/slovakia",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -475,7 +475,7 @@
       "sources": [
         "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -483,10 +483,10 @@
       "geofabrik": "europe/spain",
       "osmfr": "europe/spain",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -521,10 +521,10 @@
       "geofabrik": "europe/switzerland",
       "osmfr": "europe/switzerland",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -532,10 +532,10 @@
       "geofabrik": "europe/turkey",
       "osmfr": "europe/turkey",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -543,10 +543,10 @@
       "geofabrik": "europe/ukraine",
       "osmfr": "europe/ukraine",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     },
     {
@@ -554,10 +554,10 @@
       "geofabrik": "europe/united-kingdom",
       "osmfr": "europe/united_kingdom",
       "sources": [
-        "geofabrik",
-        "openstreetmap.fr"
+        "openstreetmap.fr",
+        "geofabrik"
       ],
-      "enabled": false,
+      "enabled": true,
       "tolerance": 1
     }
   ]
