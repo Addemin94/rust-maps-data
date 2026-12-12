@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-12T00:02:03Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "united-kingdom.1m.hxb",
+      "sha256": "b3890d0d8268939329737d847d6b15afe54595e711a0691f8e94853ccafba99e",
+      "size": 611435830
+     },
+     {
+      "name": "united-kingdom.route",
+      "sha256": "56b3f54db9cd773702410f624ad0dc5da8c7983b6f4af16332249e7f03fd8b2a",
+      "size": 276615944
+     },
+     {
+      "name": "united-kingdom.areas",
+      "sha256": "6aaa7846a176e9a679b49584d27e2e0ca7c9f93cee4dd977ca78bb1f77fff8b0",
+      "size": 1351815
+     },
+     {
+      "name": "united-kingdom.search",
+      "sha256": "5ea2122b7726359b281752fcc439d8daf3209e42643736010c993ccaf0840e9f",
+      "size": 233416511
+     },
+     {
+      "name": "united-kingdom.coverage.geojson",
+      "sha256": "16428cc33fe658e188ef534835d4d7e24bab62f691f328a5b9cbafd8028af194",
+      "size": 8920
+     }
+    ],
+    "name": "united-kingdom.tar.zst",
+    "sha256": "65b8a8ccc5eac9799b4f099d617ec86fdefd11c307217af49f1b8fd9f4e65391",
+    "size": 911496182
+   },
+   "epoch": "10ceda60bcf8670d",
+   "epoch_started": "2026-12-12T00:02:03Z",
+   "files": {
+    "areas": {
+     "name": "united-kingdom.areas",
+     "sha256": "6aaa7846a176e9a679b49584d27e2e0ca7c9f93cee4dd977ca78bb1f77fff8b0",
+     "size": 1351815
+    },
+    "hxb": {
+     "name": "united-kingdom.1m.hxb",
+     "sha256": "b3890d0d8268939329737d847d6b15afe54595e711a0691f8e94853ccafba99e",
+     "size": 611435830
+    },
+    "route": {
+     "name": "united-kingdom.route",
+     "sha256": "56b3f54db9cd773702410f624ad0dc5da8c7983b6f4af16332249e7f03fd8b2a",
+     "size": 276615944
+    },
+    "search": {
+     "name": "united-kingdom.search",
+     "sha256": "5ea2122b7726359b281752fcc439d8daf3209e42643736010c993ccaf0840e9f",
+     "size": 233416511
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "united-kingdom",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "10ceda60bcf8670d",
+ "region": "united-kingdom",
+ "schema": 1
+}
