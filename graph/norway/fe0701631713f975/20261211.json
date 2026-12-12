@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:38:35Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "norway.1m.hxb",
+      "sha256": "88e729c000f0e7f92a440049d2d5e4cc65d241e74765ed8738a65c5de1d576c5",
+      "size": 298024603
+     },
+     {
+      "name": "norway.route",
+      "sha256": "70720c0e2cb94984cccd2f04638d0d2aabae1af68a7df7642b48bdde87f98460",
+      "size": 55391072
+     },
+     {
+      "name": "norway.areas",
+      "sha256": "78b294fc028823d45fa0d5a6856f70d2909d97754aa83ece2542f654db48c8a4",
+      "size": 38570
+     },
+     {
+      "name": "norway.search",
+      "sha256": "a950f6e43d9cf0fe25e1647b4f63007d6306d0ca333a00a3a0d3710f773f2a3d",
+      "size": 68415234
+     },
+     {
+      "name": "norway.coverage.geojson",
+      "sha256": "9c6c779e3da64a275ad4b98ba2060643cf3af4269f879dc088b40c336e79f98b",
+      "size": 5791
+     }
+    ],
+    "name": "norway.tar.zst",
+    "sha256": "1e9b048a3fbfe8ab0ef61fb7d3c4210bdeb91eefb6cc7bcd91198b3d978b6485",
+    "size": 370805303
+   },
+   "epoch": "fe0701631713f975",
+   "epoch_started": "2026-12-11T23:38:35Z",
+   "files": {
+    "areas": {
+     "name": "norway.areas",
+     "sha256": "78b294fc028823d45fa0d5a6856f70d2909d97754aa83ece2542f654db48c8a4",
+     "size": 38570
+    },
+    "hxb": {
+     "name": "norway.1m.hxb",
+     "sha256": "88e729c000f0e7f92a440049d2d5e4cc65d241e74765ed8738a65c5de1d576c5",
+     "size": 298024603
+    },
+    "route": {
+     "name": "norway.route",
+     "sha256": "70720c0e2cb94984cccd2f04638d0d2aabae1af68a7df7642b48bdde87f98460",
+     "size": 55391072
+    },
+    "search": {
+     "name": "norway.search",
+     "sha256": "a950f6e43d9cf0fe25e1647b4f63007d6306d0ca333a00a3a0d3710f773f2a3d",
+     "size": 68415234
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "norway",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "fe0701631713f975",
+ "region": "norway",
+ "schema": 1
+}
