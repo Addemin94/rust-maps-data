@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:27:03Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "lithuania.1m.hxb",
+      "sha256": "7f716642ec7c13d0fa135bb8037fbb4142a894f812f8c0f83af66f76065fd380",
+      "size": 55049994
+     },
+     {
+      "name": "lithuania.route",
+      "sha256": "2720f3bff83b6138c74e6c8b493d71f07c9cde0c2b67c9871f22de41ef999407",
+      "size": 16788296
+     },
+     {
+      "name": "lithuania.areas",
+      "sha256": "537131ac66f242891c658ff1cadfc75d0d0a03a5810f3edbf35307f6ff5d4700",
+      "size": 297733
+     },
+     {
+      "name": "lithuania.search",
+      "sha256": "a8f85d472a608d60fff6d61bf82a1647f08217f241fe887cd9f4e3c3e457d91f",
+      "size": 22101693
+     },
+     {
+      "name": "lithuania.coverage.geojson",
+      "sha256": "4125a85f1584772cdcb8fa55e0a7f3a376e01ce3d15333b6b33f22782de185a8",
+      "size": 47976
+     }
+    ],
+    "name": "lithuania.tar.zst",
+    "sha256": "ae2862b62cbfd4c5345b860a1007d3dc07734b4901d6da5b87219ce921e35fc3",
+    "size": 80002377
+   },
+   "epoch": "10338ab4b2f62b11",
+   "epoch_started": "2026-12-11T23:27:03Z",
+   "files": {
+    "areas": {
+     "name": "lithuania.areas",
+     "sha256": "537131ac66f242891c658ff1cadfc75d0d0a03a5810f3edbf35307f6ff5d4700",
+     "size": 297733
+    },
+    "hxb": {
+     "name": "lithuania.1m.hxb",
+     "sha256": "7f716642ec7c13d0fa135bb8037fbb4142a894f812f8c0f83af66f76065fd380",
+     "size": 55049994
+    },
+    "route": {
+     "name": "lithuania.route",
+     "sha256": "2720f3bff83b6138c74e6c8b493d71f07c9cde0c2b67c9871f22de41ef999407",
+     "size": 16788296
+    },
+    "search": {
+     "name": "lithuania.search",
+     "sha256": "a8f85d472a608d60fff6d61bf82a1647f08217f241fe887cd9f4e3c3e457d91f",
+     "size": 22101693
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "lithuania",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "10338ab4b2f62b11",
+ "region": "lithuania",
+ "schema": 1
+}
