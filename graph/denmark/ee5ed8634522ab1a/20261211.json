@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:06:43Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "denmark.1m.hxb",
+      "sha256": "b00a7be5b37f17da298b5acf539e445872f155639e2e52fd69ca29416af20252",
+      "size": 127188352
+     },
+     {
+      "name": "denmark.route",
+      "sha256": "237c61bf00a46335f701450b98367496cf731952228ef0039089f427df0ee6f9",
+      "size": 45870152
+     },
+     {
+      "name": "denmark.areas",
+      "sha256": "c06359e6bdde6559adba64d9c1288d95c2d34b85a9d57e4de84a310335b86524",
+      "size": 21029
+     },
+     {
+      "name": "denmark.search",
+      "sha256": "46f3ae62702f5318b526952ef2b0f71a5457064919bce04a89085c437ed7033e",
+      "size": 43479668
+     },
+     {
+      "name": "denmark.coverage.geojson",
+      "sha256": "4b4e32285ac37e19b46f253333b44619fe7fc7a0cd3b527586e2a4f01d2e6fd2",
+      "size": 2184
+     }
+    ],
+    "name": "denmark.tar.zst",
+    "sha256": "be36d68e76835ea9c20eb3b8c75d60a4317f3217e3fe20e6c5d2655c499053b5",
+    "size": 180086528
+   },
+   "epoch": "ee5ed8634522ab1a",
+   "epoch_started": "2026-12-11T23:06:43Z",
+   "files": {
+    "areas": {
+     "name": "denmark.areas",
+     "sha256": "c06359e6bdde6559adba64d9c1288d95c2d34b85a9d57e4de84a310335b86524",
+     "size": 21029
+    },
+    "hxb": {
+     "name": "denmark.1m.hxb",
+     "sha256": "b00a7be5b37f17da298b5acf539e445872f155639e2e52fd69ca29416af20252",
+     "size": 127188352
+    },
+    "route": {
+     "name": "denmark.route",
+     "sha256": "237c61bf00a46335f701450b98367496cf731952228ef0039089f427df0ee6f9",
+     "size": 45870152
+    },
+    "search": {
+     "name": "denmark.search",
+     "sha256": "46f3ae62702f5318b526952ef2b0f71a5457064919bce04a89085c437ed7033e",
+     "size": 43479668
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "denmark",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "ee5ed8634522ab1a",
+ "region": "denmark",
+ "schema": 1
+}
