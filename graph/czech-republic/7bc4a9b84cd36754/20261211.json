@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:07:46Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "czech-republic.1m.hxb",
+      "sha256": "d8c387df4b791e7a88f5b1c4a3df731b92ec89de3c6164f6d49c49b10a7cebc4",
+      "size": 247119414
+     },
+     {
+      "name": "czech-republic.route",
+      "sha256": "8d0c35f97011303fa52b500c34969dc077908f167aaafb733d7cae49dbecb867",
+      "size": 67347776
+     },
+     {
+      "name": "czech-republic.areas",
+      "sha256": "7df1627cb5d797082ade5ebc20300ca6b45949cec35065967ec652d020c86763",
+      "size": 657328
+     },
+     {
+      "name": "czech-republic.search",
+      "sha256": "ffa4bbc9ffb582546bf4c18e93b7637b7c95551ce29c596784b17e798b1ca05d",
+      "size": 65555552
+     },
+     {
+      "name": "czech-republic.coverage.geojson",
+      "sha256": "44ddab00b53db45d8dbdbfa213030d873831913e5159e8939de804fbc8259f82",
+      "size": 12298
+     }
+    ],
+    "name": "czech-republic.tar.zst",
+    "sha256": "d34b9286f45d0a6ee41a2f6344e88fbc4de2537f195f23450d1e0d39e13772ed",
+    "size": 325148007
+   },
+   "epoch": "7bc4a9b84cd36754",
+   "epoch_started": "2026-12-11T23:07:46Z",
+   "files": {
+    "areas": {
+     "name": "czech-republic.areas",
+     "sha256": "7df1627cb5d797082ade5ebc20300ca6b45949cec35065967ec652d020c86763",
+     "size": 657328
+    },
+    "hxb": {
+     "name": "czech-republic.1m.hxb",
+     "sha256": "d8c387df4b791e7a88f5b1c4a3df731b92ec89de3c6164f6d49c49b10a7cebc4",
+     "size": 247119414
+    },
+    "route": {
+     "name": "czech-republic.route",
+     "sha256": "8d0c35f97011303fa52b500c34969dc077908f167aaafb733d7cae49dbecb867",
+     "size": 67347776
+    },
+    "search": {
+     "name": "czech-republic.search",
+     "sha256": "ffa4bbc9ffb582546bf4c18e93b7637b7c95551ce29c596784b17e798b1ca05d",
+     "size": 65555552
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "czech-republic",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "7bc4a9b84cd36754",
+ "region": "czech-republic",
+ "schema": 1
+}
