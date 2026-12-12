@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:24:34Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "monaco.1m.hxb",
+      "sha256": "d2f7fb3bc4213744a3d0a67415e157586ba135cfe51c763c1743f5fa80daddc9",
+      "size": 478313
+     },
+     {
+      "name": "monaco.route",
+      "sha256": "a22f69f7d5401ed6c3e2cc240f78e1a148942481b6fe8cd6960f47f53f0fb89d",
+      "size": 90008
+     },
+     {
+      "name": "monaco.areas",
+      "sha256": "755a0ca6c8f280cb547129a4755a11215820028486eb569849ee64d9fb00e3cc",
+      "size": 772
+     },
+     {
+      "name": "monaco.search",
+      "sha256": "5e705a514b775b8a777f7d3b91a4603a4fdac8733ef80433b7e5a456126d2701",
+      "size": 139930
+     },
+     {
+      "name": "monaco.coverage.geojson",
+      "sha256": "926471fb1e3932ec042d5ab7497bae24aeddcd774ea64e6afeeb7e94aff34be5",
+      "size": 721
+     }
+    ],
+    "name": "monaco.tar.zst",
+    "sha256": "3d4c1e5c9f8354f2a1c78b6739fff37bef63fc7164e862de08783bde03c3e07d",
+    "size": 596701
+   },
+   "epoch": "68ba512f04dc8880",
+   "epoch_started": "2026-12-11T23:24:34Z",
+   "files": {
+    "areas": {
+     "name": "monaco.areas",
+     "sha256": "755a0ca6c8f280cb547129a4755a11215820028486eb569849ee64d9fb00e3cc",
+     "size": 772
+    },
+    "hxb": {
+     "name": "monaco.1m.hxb",
+     "sha256": "d2f7fb3bc4213744a3d0a67415e157586ba135cfe51c763c1743f5fa80daddc9",
+     "size": 478313
+    },
+    "route": {
+     "name": "monaco.route",
+     "sha256": "a22f69f7d5401ed6c3e2cc240f78e1a148942481b6fe8cd6960f47f53f0fb89d",
+     "size": 90008
+    },
+    "search": {
+     "name": "monaco.search",
+     "sha256": "5e705a514b775b8a777f7d3b91a4603a4fdac8733ef80433b7e5a456126d2701",
+     "size": 139930
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "monaco",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "68ba512f04dc8880",
+ "region": "monaco",
+ "schema": 1
+}
