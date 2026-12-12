@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:06:44Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "bulgaria.1m.hxb",
+      "sha256": "7c6ea7b042bef03de2b194e000249899d29585dd672bb583c7b63975b95c088d",
+      "size": 49792818
+     },
+     {
+      "name": "bulgaria.route",
+      "sha256": "72f2e44969264071ec1fb03e1f0fc405deac206d1ee52e28803bd522d4e3e126",
+      "size": 19372504
+     },
+     {
+      "name": "bulgaria.areas",
+      "sha256": "f557611c8ad37d0f0122a43f58420d5c42cc63d4134f9c3f3542d24009b46591",
+      "size": 149815
+     },
+     {
+      "name": "bulgaria.search",
+      "sha256": "c5efffa7475729d3eaeed0578816fce059e8be312560fcb900e4239511515090",
+      "size": 12454003
+     },
+     {
+      "name": "bulgaria.coverage.geojson",
+      "sha256": "f35aff3c4178ac29bfe7e9add935ffe8cd6278a49bda9c3dcde7b06cb26bd97c",
+      "size": 47688
+     }
+    ],
+    "name": "bulgaria.tar.zst",
+    "sha256": "eba3d5e1455f260ce47697d9fdc5db363e59c08fc35c29b22272706302ac0fa3",
+    "size": 67135888
+   },
+   "epoch": "85afe79fee5cceb7",
+   "epoch_started": "2026-12-11T23:06:44Z",
+   "files": {
+    "areas": {
+     "name": "bulgaria.areas",
+     "sha256": "f557611c8ad37d0f0122a43f58420d5c42cc63d4134f9c3f3542d24009b46591",
+     "size": 149815
+    },
+    "hxb": {
+     "name": "bulgaria.1m.hxb",
+     "sha256": "7c6ea7b042bef03de2b194e000249899d29585dd672bb583c7b63975b95c088d",
+     "size": 49792818
+    },
+    "route": {
+     "name": "bulgaria.route",
+     "sha256": "72f2e44969264071ec1fb03e1f0fc405deac206d1ee52e28803bd522d4e3e126",
+     "size": 19372504
+    },
+    "search": {
+     "name": "bulgaria.search",
+     "sha256": "c5efffa7475729d3eaeed0578816fce059e8be312560fcb900e4239511515090",
+     "size": 12454003
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "bulgaria",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "85afe79fee5cceb7",
+ "region": "bulgaria",
+ "schema": 1
+}
