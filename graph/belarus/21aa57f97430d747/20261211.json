@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:06:47Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "belarus.1m.hxb",
+      "sha256": "2446531ec4ce4c270ba28d76466349b8f62537c23dd3a111e77c68ed12264013",
+      "size": 99496018
+     },
+     {
+      "name": "belarus.route",
+      "sha256": "bced619e826c2d6ceee2cf83bb18581cabe27ba219258f83a3971dd2b967c981",
+      "size": 33246128
+     },
+     {
+      "name": "belarus.areas",
+      "sha256": "4eb7a02eebc2e2b3bacfd8943283f53df6b687fdc9bb11c3b440243276958d41",
+      "size": 984649
+     },
+     {
+      "name": "belarus.search",
+      "sha256": "90c4637c9dedd344726c754b35fcdf8056b5a58122b5a1c80aaf64d583708968",
+      "size": 37176892
+     },
+     {
+      "name": "belarus.coverage.geojson",
+      "sha256": "23277939d8bb559513f1237c8fa41d7a8833317a31719749cf07b7f11f624e32",
+      "size": 47504
+     }
+    ],
+    "name": "belarus.tar.zst",
+    "sha256": "4dface7dac82fe74437a923dbf7be8513a05e79417cfdfc55160aacfcc653e85",
+    "size": 140464727
+   },
+   "epoch": "21aa57f97430d747",
+   "epoch_started": "2026-12-11T23:06:47Z",
+   "files": {
+    "areas": {
+     "name": "belarus.areas",
+     "sha256": "4eb7a02eebc2e2b3bacfd8943283f53df6b687fdc9bb11c3b440243276958d41",
+     "size": 984649
+    },
+    "hxb": {
+     "name": "belarus.1m.hxb",
+     "sha256": "2446531ec4ce4c270ba28d76466349b8f62537c23dd3a111e77c68ed12264013",
+     "size": 99496018
+    },
+    "route": {
+     "name": "belarus.route",
+     "sha256": "bced619e826c2d6ceee2cf83bb18581cabe27ba219258f83a3971dd2b967c981",
+     "size": 33246128
+    },
+    "search": {
+     "name": "belarus.search",
+     "sha256": "90c4637c9dedd344726c754b35fcdf8056b5a58122b5a1c80aaf64d583708968",
+     "size": 37176892
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "belarus",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "21aa57f97430d747",
+ "region": "belarus",
+ "schema": 1
+}
