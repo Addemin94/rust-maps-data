@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:19:05Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "hungary.1m.hxb",
+      "sha256": "1c1b11ab042a1044a0da3de5b193a1228b2c3b6b7fb30b2aadb4c36acb208698",
+      "size": 91794221
+     },
+     {
+      "name": "hungary.route",
+      "sha256": "848dce0fedb247919a10113d0ae540be076b3ef7a600f336e5fc9c1c4d893abf",
+      "size": 34388976
+     },
+     {
+      "name": "hungary.areas",
+      "sha256": "080fd3895af09f9abe6bf1e77ac593515568c44ebf10d0e5c3660e54d20344f0",
+      "size": 430073
+     },
+     {
+      "name": "hungary.search",
+      "sha256": "48d25eb16f11ef83e32815c04c20c22832e2ffb68f907218ef2fb73d8b09e096",
+      "size": 31343351
+     },
+     {
+      "name": "hungary.coverage.geojson",
+      "sha256": "6584e8c3b3c3d654188f6ac87573c98b2fced8a5f9ea9bba59c80df6e535ded5",
+      "size": 46591
+     }
+    ],
+    "name": "hungary.tar.zst",
+    "sha256": "a8bdd471f59477b53da16410ab98c707bb437adc7a833fca8190c6a2e52d69d6",
+    "size": 132816924
+   },
+   "epoch": "0a90e054cce6654d",
+   "epoch_started": "2026-12-11T23:19:05Z",
+   "files": {
+    "areas": {
+     "name": "hungary.areas",
+     "sha256": "080fd3895af09f9abe6bf1e77ac593515568c44ebf10d0e5c3660e54d20344f0",
+     "size": 430073
+    },
+    "hxb": {
+     "name": "hungary.1m.hxb",
+     "sha256": "1c1b11ab042a1044a0da3de5b193a1228b2c3b6b7fb30b2aadb4c36acb208698",
+     "size": 91794221
+    },
+    "route": {
+     "name": "hungary.route",
+     "sha256": "848dce0fedb247919a10113d0ae540be076b3ef7a600f336e5fc9c1c4d893abf",
+     "size": 34388976
+    },
+    "search": {
+     "name": "hungary.search",
+     "sha256": "48d25eb16f11ef83e32815c04c20c22832e2ffb68f907218ef2fb73d8b09e096",
+     "size": 31343351
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "hungary",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "0a90e054cce6654d",
+ "region": "hungary",
+ "schema": 1
+}
