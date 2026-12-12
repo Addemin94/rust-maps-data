@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:31:32Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "montenegro.1m.hxb",
+      "sha256": "1523c6dafed1dcb37a2cca1daa4c6ea2d7ed4a215044fd7bf4cba262cbeaf048",
+      "size": 8710944
+     },
+     {
+      "name": "montenegro.route",
+      "sha256": "36e24729f44c1e5fb6cad66d6fa29c11d42937b41380e204e07eac9c7535cd6d",
+      "size": 2027672
+     },
+     {
+      "name": "montenegro.areas",
+      "sha256": "598d7299c1e67e2196a39219591bcc4b3f69eea2bf29b332539e342569b88599",
+      "size": 18675
+     },
+     {
+      "name": "montenegro.search",
+      "sha256": "4b38786355c9ad9d2274ba7c20d04651da4acc3092e6c2b7759932015000a27d",
+      "size": 2344284
+     },
+     {
+      "name": "montenegro.coverage.geojson",
+      "sha256": "533c2540ac395f4e047628c98f9f8d95bcbfee7797a0edea5ecf78698b35c347",
+      "size": 48027
+     }
+    ],
+    "name": "montenegro.tar.zst",
+    "sha256": "0201ed4df122dd01ab500f883197bf48b6918a9c94f22ae5464be103c93d3a2c",
+    "size": 11256856
+   },
+   "epoch": "b9b85c0d6480fe93",
+   "epoch_started": "2026-12-11T23:31:32Z",
+   "files": {
+    "areas": {
+     "name": "montenegro.areas",
+     "sha256": "598d7299c1e67e2196a39219591bcc4b3f69eea2bf29b332539e342569b88599",
+     "size": 18675
+    },
+    "hxb": {
+     "name": "montenegro.1m.hxb",
+     "sha256": "1523c6dafed1dcb37a2cca1daa4c6ea2d7ed4a215044fd7bf4cba262cbeaf048",
+     "size": 8710944
+    },
+    "route": {
+     "name": "montenegro.route",
+     "sha256": "36e24729f44c1e5fb6cad66d6fa29c11d42937b41380e204e07eac9c7535cd6d",
+     "size": 2027672
+    },
+    "search": {
+     "name": "montenegro.search",
+     "sha256": "4b38786355c9ad9d2274ba7c20d04651da4acc3092e6c2b7759932015000a27d",
+     "size": 2344284
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "montenegro",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "b9b85c0d6480fe93",
+ "region": "montenegro",
+ "schema": 1
+}
