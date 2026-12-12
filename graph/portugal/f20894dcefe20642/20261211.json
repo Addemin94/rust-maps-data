@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:36:55Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "portugal.1m.hxb",
+      "sha256": "a0f77c11902b6593d28b724d2cd4156c0c5d5e38f0463695a625aef9cd932f80",
+      "size": 114737375
+     },
+     {
+      "name": "portugal.route",
+      "sha256": "0d6f400c8a26f19624bf7e8906ae1727f8200009acff4a9207956dbd545584bd",
+      "size": 52166424
+     },
+     {
+      "name": "portugal.areas",
+      "sha256": "b5ba5c7fce9cca1a7033b79e7c9cc6e5e780c9d63e3cefb241197b0f9b1e94f0",
+      "size": 256714
+     },
+     {
+      "name": "portugal.search",
+      "sha256": "1551de96cd5639806f743d9f32988e4f528a5f88c223847e1afeac73d7595b66",
+      "size": 47956453
+     },
+     {
+      "name": "portugal.coverage.geojson",
+      "sha256": "63e9cfc1efd1db2c7db1b3005d7c706caff5e8376fead31331de8e4bfc075b0a",
+      "size": 5103
+     }
+    ],
+    "name": "portugal.tar.zst",
+    "sha256": "7cd6b4ba98dbf61f0e86feea777f41a02911334fd6ba292ab5039f5ff5c23d14",
+    "size": 173683976
+   },
+   "epoch": "f20894dcefe20642",
+   "epoch_started": "2026-12-11T23:36:55Z",
+   "files": {
+    "areas": {
+     "name": "portugal.areas",
+     "sha256": "b5ba5c7fce9cca1a7033b79e7c9cc6e5e780c9d63e3cefb241197b0f9b1e94f0",
+     "size": 256714
+    },
+    "hxb": {
+     "name": "portugal.1m.hxb",
+     "sha256": "a0f77c11902b6593d28b724d2cd4156c0c5d5e38f0463695a625aef9cd932f80",
+     "size": 114737375
+    },
+    "route": {
+     "name": "portugal.route",
+     "sha256": "0d6f400c8a26f19624bf7e8906ae1727f8200009acff4a9207956dbd545584bd",
+     "size": 52166424
+    },
+    "search": {
+     "name": "portugal.search",
+     "sha256": "1551de96cd5639806f743d9f32988e4f528a5f88c223847e1afeac73d7595b66",
+     "size": 47956453
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "portugal",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "f20894dcefe20642",
+ "region": "portugal",
+ "schema": 1
+}
