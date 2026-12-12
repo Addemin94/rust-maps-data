@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:12:15Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "faroe-islands.1m.hxb",
+      "sha256": "07d539b705bc53947e0717a1f2e8e0ec5b333cb8d37f3270abcbfe1f45e857e7",
+      "size": 2007866
+     },
+     {
+      "name": "faroe-islands.route",
+      "sha256": "2fdd6aded75485844b66dc39c4d702f09e2cd13c6985d9ef769e6bf189ce68fa",
+      "size": 525056
+     },
+     {
+      "name": "faroe-islands.areas",
+      "sha256": "971c033470cb4943bd09f16bfe5590e1f36bae1ee0510a210470264fceadc4ca",
+      "size": 16289
+     },
+     {
+      "name": "faroe-islands.search",
+      "sha256": "7ac1e3407f32d33f5c7f6bc5c9e3dd34577814712b4369263f239cb1aeeed178",
+      "size": 774320
+     },
+     {
+      "name": "faroe-islands.coverage.geojson",
+      "sha256": "d3fc466d7a58c246d520490489644d6081d00c92adf48f85f2d63cc679a56993",
+      "size": 22592
+     }
+    ],
+    "name": "faroe-islands.tar.zst",
+    "sha256": "305541dda622ba8b6a6f03c25641a175448353547f768006ad87c4871101ad80",
+    "size": 2803749
+   },
+   "epoch": "42639d003230fb7b",
+   "epoch_started": "2026-12-11T23:12:15Z",
+   "files": {
+    "areas": {
+     "name": "faroe-islands.areas",
+     "sha256": "971c033470cb4943bd09f16bfe5590e1f36bae1ee0510a210470264fceadc4ca",
+     "size": 16289
+    },
+    "hxb": {
+     "name": "faroe-islands.1m.hxb",
+     "sha256": "07d539b705bc53947e0717a1f2e8e0ec5b333cb8d37f3270abcbfe1f45e857e7",
+     "size": 2007866
+    },
+    "route": {
+     "name": "faroe-islands.route",
+     "sha256": "2fdd6aded75485844b66dc39c4d702f09e2cd13c6985d9ef769e6bf189ce68fa",
+     "size": 525056
+    },
+    "search": {
+     "name": "faroe-islands.search",
+     "sha256": "7ac1e3407f32d33f5c7f6bc5c9e3dd34577814712b4369263f239cb1aeeed178",
+     "size": 774320
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "faroe-islands",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "42639d003230fb7b",
+ "region": "faroe-islands",
+ "schema": 1
+}
