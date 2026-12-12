@@ -1,0 +1,88 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:56:23Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "germany.1m.hxb",
+      "sha256": "73aefc71d5e8b3348587c5b5d0c3f126d89bd2a6bd5bacbd125b7e1d2e1434ab",
+      "size": 1288635797
+     },
+     {
+      "name": "germany.route",
+      "sha256": "9f865d311b62d6be0a4d38eb0c1fa78dc42e8c47d1c149ef024ef981a2ff183b",
+      "size": 592030424
+     },
+     {
+      "name": "germany.areas",
+      "sha256": "1aabbb2999c386a79cf943c8a251f881e4de0de1bce3cae671a6e5192d8ea803",
+      "size": 3117048
+     },
+     {
+      "name": "germany.search",
+      "sha256": "5c7271b1d43965c325fb80a186a0232289acdbc8bf14b352505af05471b63f76",
+      "size": 484305347
+     },
+     {
+      "name": "germany.coverage.geojson",
+      "sha256": "1b940382b2b475c611f5a8354f5c69f60d95d509a299758c90d5f82c7c407f88",
+      "size": 17954
+     }
+    ],
+    "name": "germany.tar.zst",
+    "parts": [
+     {
+      "name": "germany.tar.zst.part000",
+      "sha256": "da0af9ba0493321e7fc0fb9fdf8df7307e80119a3914be5b8c3cf860a3ff6a9e",
+      "size": 1900000000
+     },
+     {
+      "name": "germany.tar.zst.part001",
+      "sha256": "b5d970d64d340b82a2b37bae312c1066be9c389718d8dfdfc263a8a6da4c6d29",
+      "size": 64846442
+     }
+    ],
+    "sha256": "548bc4448bab1cb97f11a793ee06565d35f365cc46c54bcd1590d552591bba6d",
+    "size": 1964846442
+   },
+   "epoch": "43ec1b42c7b64e59",
+   "epoch_started": "2026-12-11T23:56:23Z",
+   "files": {
+    "areas": {
+     "name": "germany.areas",
+     "sha256": "1aabbb2999c386a79cf943c8a251f881e4de0de1bce3cae671a6e5192d8ea803",
+     "size": 3117048
+    },
+    "hxb": {
+     "name": "germany.1m.hxb",
+     "sha256": "73aefc71d5e8b3348587c5b5d0c3f126d89bd2a6bd5bacbd125b7e1d2e1434ab",
+     "size": 1288635797
+    },
+    "route": {
+     "name": "germany.route",
+     "sha256": "9f865d311b62d6be0a4d38eb0c1fa78dc42e8c47d1c149ef024ef981a2ff183b",
+     "size": 592030424
+    },
+    "search": {
+     "name": "germany.search",
+     "sha256": "5c7271b1d43965c325fb80a186a0232289acdbc8bf14b352505af05471b63f76",
+     "size": 484305347
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "germany",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "43ec1b42c7b64e59",
+ "region": "germany",
+ "schema": 1
+}
