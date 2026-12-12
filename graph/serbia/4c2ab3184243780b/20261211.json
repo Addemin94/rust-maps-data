@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:38:06Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "serbia.1m.hxb",
+      "sha256": "ef27b6613ff74315efaf272711d4fc32027af235ed5c28e2e25c91c23e4348fa",
+      "size": 65356729
+     },
+     {
+      "name": "serbia.route",
+      "sha256": "ebf634e2abc78575727bb22bfbe87d6ded07c18bf1e96f83fac2260fd5ac2817",
+      "size": 17381848
+     },
+     {
+      "name": "serbia.areas",
+      "sha256": "a5d807e7f5292e988ed44fbf62ad1d3ac81a3717d5235c533427ac38356d8fe3",
+      "size": 298230
+     },
+     {
+      "name": "serbia.search",
+      "sha256": "9429e2062efc71968805331d627e75bfabf7b761a58e1a372f49bf00c940c2a1",
+      "size": 39696637
+     },
+     {
+      "name": "serbia.coverage.geojson",
+      "sha256": "f1e9610a2ddd1f0b016ac860d9be64c01df8f40090db3153921b8a6d48745ed2",
+      "size": 47946
+     }
+    ],
+    "name": "serbia.tar.zst",
+    "sha256": "522cc1cf129f25ce01d7c77cef94c3a0d6c2ca3f7a4f7ab532c38da5e52bdcc8",
+    "size": 101641625
+   },
+   "epoch": "4c2ab3184243780b",
+   "epoch_started": "2026-12-11T23:38:06Z",
+   "files": {
+    "areas": {
+     "name": "serbia.areas",
+     "sha256": "a5d807e7f5292e988ed44fbf62ad1d3ac81a3717d5235c533427ac38356d8fe3",
+     "size": 298230
+    },
+    "hxb": {
+     "name": "serbia.1m.hxb",
+     "sha256": "ef27b6613ff74315efaf272711d4fc32027af235ed5c28e2e25c91c23e4348fa",
+     "size": 65356729
+    },
+    "route": {
+     "name": "serbia.route",
+     "sha256": "ebf634e2abc78575727bb22bfbe87d6ded07c18bf1e96f83fac2260fd5ac2817",
+     "size": 17381848
+    },
+    "search": {
+     "name": "serbia.search",
+     "sha256": "9429e2062efc71968805331d627e75bfabf7b761a58e1a372f49bf00c940c2a1",
+     "size": 39696637
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "serbia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "4c2ab3184243780b",
+ "region": "serbia",
+ "schema": 1
+}
