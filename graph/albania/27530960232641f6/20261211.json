@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:05:05Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "albania.1m.hxb",
+      "sha256": "e491c75ca8c640e5119ff8f58def2ddde9b5559a0e6ee169883104316de799ca",
+      "size": 13187893
+     },
+     {
+      "name": "albania.route",
+      "sha256": "14c69132c24ad3204ff75b2758be6d95c78aafeeaac1e2f27463f9dfbe921184",
+      "size": 4505384
+     },
+     {
+      "name": "albania.areas",
+      "sha256": "7db0c803f62babee797345ec99d03574530f18ef791c9eeab2db63353f38cfb3",
+      "size": 34233
+     },
+     {
+      "name": "albania.search",
+      "sha256": "2ebb1dc15ad419d359a92e343728553cf3bbec21ed7767924a20c8beb6986209",
+      "size": 3332044
+     },
+     {
+      "name": "albania.coverage.geojson",
+      "sha256": "9224b94b772ea55009252de6db0c0dbe9efedbad3fcb7a0ff91a517a327ccb22",
+      "size": 47990
+     }
+    ],
+    "name": "albania.tar.zst",
+    "sha256": "cdab81247e62318f4d8ed3620c4f7d1b20a20c42df51f3efcbc214259cadc75d",
+    "size": 17877598
+   },
+   "epoch": "27530960232641f6",
+   "epoch_started": "2026-12-11T23:05:05Z",
+   "files": {
+    "areas": {
+     "name": "albania.areas",
+     "sha256": "7db0c803f62babee797345ec99d03574530f18ef791c9eeab2db63353f38cfb3",
+     "size": 34233
+    },
+    "hxb": {
+     "name": "albania.1m.hxb",
+     "sha256": "e491c75ca8c640e5119ff8f58def2ddde9b5559a0e6ee169883104316de799ca",
+     "size": 13187893
+    },
+    "route": {
+     "name": "albania.route",
+     "sha256": "14c69132c24ad3204ff75b2758be6d95c78aafeeaac1e2f27463f9dfbe921184",
+     "size": 4505384
+    },
+    "search": {
+     "name": "albania.search",
+     "sha256": "2ebb1dc15ad419d359a92e343728553cf3bbec21ed7767924a20c8beb6986209",
+     "size": 3332044
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "albania",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "27530960232641f6",
+ "region": "albania",
+ "schema": 1
+}
