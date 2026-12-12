@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:08:04Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "croatia.1m.hxb",
+      "sha256": "88008074bb844b4865dbfbd89f372206d01ff612821870f11cdc402200c2dc8f",
+      "size": 53013569
+     },
+     {
+      "name": "croatia.route",
+      "sha256": "90c237b7f0c95dc79afa8b7a3c8c2659deb0404fdac4c8b7e744e0cf0565fa13",
+      "size": 17042088
+     },
+     {
+      "name": "croatia.areas",
+      "sha256": "6b85a8cdaefa11b07406316406affdfb12c3104816d32f3cc8f73672cfc3c04f",
+      "size": 423508
+     },
+     {
+      "name": "croatia.search",
+      "sha256": "a2df4d3bba264646337b627df9d88b332f4e627d500758950230766d3496cccb",
+      "size": 15328320
+     },
+     {
+      "name": "croatia.coverage.geojson",
+      "sha256": "efae1a1bb8756e96d4867aabf4910be071b1c019ecfdea5ad3692c87c0fdbbb1",
+      "size": 48042
+     }
+    ],
+    "name": "croatia.tar.zst",
+    "sha256": "c07f4e5a9673adbfb36d2f5290b0007361e7caf9b51c669b81416de122f47b0c",
+    "size": 73081702
+   },
+   "epoch": "28179fd878e49e74",
+   "epoch_started": "2026-12-11T23:08:04Z",
+   "files": {
+    "areas": {
+     "name": "croatia.areas",
+     "sha256": "6b85a8cdaefa11b07406316406affdfb12c3104816d32f3cc8f73672cfc3c04f",
+     "size": 423508
+    },
+    "hxb": {
+     "name": "croatia.1m.hxb",
+     "sha256": "88008074bb844b4865dbfbd89f372206d01ff612821870f11cdc402200c2dc8f",
+     "size": 53013569
+    },
+    "route": {
+     "name": "croatia.route",
+     "sha256": "90c237b7f0c95dc79afa8b7a3c8c2659deb0404fdac4c8b7e744e0cf0565fa13",
+     "size": 17042088
+    },
+    "search": {
+     "name": "croatia.search",
+     "sha256": "a2df4d3bba264646337b627df9d88b332f4e627d500758950230766d3496cccb",
+     "size": 15328320
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "croatia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "28179fd878e49e74",
+ "region": "croatia",
+ "schema": 1
+}
