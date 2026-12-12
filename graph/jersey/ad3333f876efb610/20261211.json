@@ -35,6 +35,74 @@
    "sequenceNumber": 124885,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-11T20:00:00Z"
+  },
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:18:26Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "jersey.1m.hxb",
+      "sha256": "2977aab1a64abf359b032ccc0626387e1d09bbbecbd9f4e88f9d209f156c19f8",
+      "size": 824329
+     },
+     {
+      "name": "jersey.route",
+      "sha256": "ae1335d583cebe4684f5634707b05dc509f427f617a2118708111829df12bd7d",
+      "size": 198328
+     },
+     {
+      "name": "jersey.areas",
+      "sha256": "21e01ab781c0b3d7c0d6e68cf6ec1cd8db0763e71c10e036cb5124ac96a9a50c",
+      "size": 4544
+     },
+     {
+      "name": "jersey.search",
+      "sha256": "1fd09aa96de7499cb397d9bd5f194a30d4995940f00a6ed7a30e90de6ea01150",
+      "size": 358066
+     },
+     {
+      "name": "jersey.coverage.geojson",
+      "sha256": "11a354a5aac7cd0a4cc2eef8d070e7c155d7c9cb7807c06a0ef4f55e3931b6bb",
+      "size": 788
+     }
+    ],
+    "name": "jersey.tar.zst",
+    "sha256": "1728d50dfc5a2ba36d48f91bded1de5a88253ae093a61b659b781334770e97b5",
+    "size": 1134370
+   },
+   "epoch": "ad3333f876efb610",
+   "epoch_started": "2026-12-11T23:18:26Z",
+   "files": {
+    "areas": {
+     "name": "jersey.areas",
+     "sha256": "21e01ab781c0b3d7c0d6e68cf6ec1cd8db0763e71c10e036cb5124ac96a9a50c",
+     "size": 4544
+    },
+    "hxb": {
+     "name": "jersey.1m.hxb",
+     "sha256": "2977aab1a64abf359b032ccc0626387e1d09bbbecbd9f4e88f9d209f156c19f8",
+     "size": 824329
+    },
+    "route": {
+     "name": "jersey.route",
+     "sha256": "ae1335d583cebe4684f5634707b05dc509f427f617a2118708111829df12bd7d",
+     "size": 198328
+    },
+    "search": {
+     "name": "jersey.search",
+     "sha256": "1fd09aa96de7499cb397d9bd5f194a30d4995940f00a6ed7a30e90de6ea01150",
+     "size": 358066
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "jersey",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
   }
  ],
  "day": "20261211",
