@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:38:27Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "netherlands.1m.hxb",
+      "sha256": "a96eee8e88346a73de77edadd5190d4d4e4469c2b00813dd2fa8d5a8a83b0168",
+      "size": 374565736
+     },
+     {
+      "name": "netherlands.route",
+      "sha256": "bd86f37fd037aa4b2b946fc4a4560d291bf69f92040e1ccce1162371507954bd",
+      "size": 94641792
+     },
+     {
+      "name": "netherlands.areas",
+      "sha256": "c9668442f7f6015c8a5f876ac70925631e1559205193460a60bc98d1d64fa291",
+      "size": 208943
+     },
+     {
+      "name": "netherlands.search",
+      "sha256": "733dc7848ad6c1a660bd07269be99db32b44282e786df4693fe8cb4402d24f36",
+      "size": 193527937
+     },
+     {
+      "name": "netherlands.coverage.geojson",
+      "sha256": "2c16a38a5200ac89c19d9f73319e6eee88f5b877491300a7ce0a7e429f12f739",
+      "size": 3306
+     }
+    ],
+    "name": "netherlands.tar.zst",
+    "sha256": "a373a9d038dab17ffe5412d7c123e4845a18ddd0642b23225563ab70a78b4c62",
+    "size": 536931098
+   },
+   "epoch": "2773d420a4297503",
+   "epoch_started": "2026-12-11T23:38:27Z",
+   "files": {
+    "areas": {
+     "name": "netherlands.areas",
+     "sha256": "c9668442f7f6015c8a5f876ac70925631e1559205193460a60bc98d1d64fa291",
+     "size": 208943
+    },
+    "hxb": {
+     "name": "netherlands.1m.hxb",
+     "sha256": "a96eee8e88346a73de77edadd5190d4d4e4469c2b00813dd2fa8d5a8a83b0168",
+     "size": 374565736
+    },
+    "route": {
+     "name": "netherlands.route",
+     "sha256": "bd86f37fd037aa4b2b946fc4a4560d291bf69f92040e1ccce1162371507954bd",
+     "size": 94641792
+    },
+    "search": {
+     "name": "netherlands.search",
+     "sha256": "733dc7848ad6c1a660bd07269be99db32b44282e786df4693fe8cb4402d24f36",
+     "size": 193527937
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "netherlands",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "2773d420a4297503",
+ "region": "netherlands",
+ "schema": 1
+}
