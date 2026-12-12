@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:18:18Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "isle-of-man.1m.hxb",
+      "sha256": "b684429e7e9b9fa6c97c158b9be1eda43de34238eb4fa55994705adfc6947e88",
+      "size": 1781711
+     },
+     {
+      "name": "isle-of-man.route",
+      "sha256": "7509c62eae4883f8d13acf4bea92783841ff35b2a37c3f0d5eb553cd51ca2bf5",
+      "size": 505424
+     },
+     {
+      "name": "isle-of-man.areas",
+      "sha256": "36195d1737a73f6f668d924fbd7940b96993fca85ba223a1163e587c099a4908",
+      "size": 2274
+     },
+     {
+      "name": "isle-of-man.search",
+      "sha256": "2ec038e54ded3da8715c52defcdfe042e40b8def5519c55cfb4c77a76642c1ae",
+      "size": 647652
+     },
+     {
+      "name": "isle-of-man.coverage.geojson",
+      "sha256": "58e47ae6f23d395412a3b79b4dc46517acd9a25961e6953a40722525b2ff588b",
+      "size": 21596
+     }
+    ],
+    "name": "isle-of-man.tar.zst",
+    "sha256": "0d54288342a70143ebedf6015e1cf6e496f8ee6f2511bcf86fd6475856acc35e",
+    "size": 2479103
+   },
+   "epoch": "2987fb927c1e2dff",
+   "epoch_started": "2026-12-11T23:18:18Z",
+   "files": {
+    "areas": {
+     "name": "isle-of-man.areas",
+     "sha256": "36195d1737a73f6f668d924fbd7940b96993fca85ba223a1163e587c099a4908",
+     "size": 2274
+    },
+    "hxb": {
+     "name": "isle-of-man.1m.hxb",
+     "sha256": "b684429e7e9b9fa6c97c158b9be1eda43de34238eb4fa55994705adfc6947e88",
+     "size": 1781711
+    },
+    "route": {
+     "name": "isle-of-man.route",
+     "sha256": "7509c62eae4883f8d13acf4bea92783841ff35b2a37c3f0d5eb553cd51ca2bf5",
+     "size": 505424
+    },
+    "search": {
+     "name": "isle-of-man.search",
+     "sha256": "2ec038e54ded3da8715c52defcdfe042e40b8def5519c55cfb4c77a76642c1ae",
+     "size": 647652
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "isle-of-man",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "2987fb927c1e2dff",
+ "region": "isle-of-man",
+ "schema": 1
+}
