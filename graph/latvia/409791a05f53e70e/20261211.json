@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:28:06Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "latvia.1m.hxb",
+      "sha256": "a57fbfae12d7b41f732694fdb95d72aeb987d4995f27ed0963a49c48bd128212",
+      "size": 37821508
+     },
+     {
+      "name": "latvia.route",
+      "sha256": "1ee60e7d7fc195d448c714e919779e89178a9eb393e0805006cfec6a8f7fc12a",
+      "size": 14824728
+     },
+     {
+      "name": "latvia.areas",
+      "sha256": "3da3729a9efda22ab636db5644afb24c6acfc24d01dd5ea1b3e4bfdc21957658",
+      "size": 106841
+     },
+     {
+      "name": "latvia.search",
+      "sha256": "351345f172ab8cd543002255547512d9f8785030dfbf6c04777577c25a2c13f4",
+      "size": 12716582
+     },
+     {
+      "name": "latvia.coverage.geojson",
+      "sha256": "24d59db7522c8afff03c7548aa151441326ec2d8d9955bc238690e3449507162",
+      "size": 47890
+     }
+    ],
+    "name": "latvia.tar.zst",
+    "sha256": "158a6e3b6e9ddc26dffecaa748c47d9284ab2882f6d9f6453f4790c3e7a3148a",
+    "size": 54691117
+   },
+   "epoch": "409791a05f53e70e",
+   "epoch_started": "2026-12-11T23:28:06Z",
+   "files": {
+    "areas": {
+     "name": "latvia.areas",
+     "sha256": "3da3729a9efda22ab636db5644afb24c6acfc24d01dd5ea1b3e4bfdc21957658",
+     "size": 106841
+    },
+    "hxb": {
+     "name": "latvia.1m.hxb",
+     "sha256": "a57fbfae12d7b41f732694fdb95d72aeb987d4995f27ed0963a49c48bd128212",
+     "size": 37821508
+    },
+    "route": {
+     "name": "latvia.route",
+     "sha256": "1ee60e7d7fc195d448c714e919779e89178a9eb393e0805006cfec6a8f7fc12a",
+     "size": 14824728
+    },
+    "search": {
+     "name": "latvia.search",
+     "sha256": "351345f172ab8cd543002255547512d9f8785030dfbf6c04777577c25a2c13f4",
+     "size": 12716582
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "latvia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "409791a05f53e70e",
+ "region": "latvia",
+ "schema": 1
+}
