@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:15:37Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "georgia.1m.hxb",
+      "sha256": "d3cc348797091fba4f341ffc09eb4efaac89b11c74a0b6da64ea742967856b29",
+      "size": 27098735
+     },
+     {
+      "name": "georgia.route",
+      "sha256": "a4dd2ae2b544592025a9e23ab811f4d27813167c1092ea64af0dbd2fd8d97e59",
+      "size": 9382024
+     },
+     {
+      "name": "georgia.areas",
+      "sha256": "7a4e7c3f61685b66c9d56e1c2182799a8ae51f2542640463694703b3c2db5401",
+      "size": 27518
+     },
+     {
+      "name": "georgia.search",
+      "sha256": "a6a780279f6beb707a0b1da98bd3007216389597b76efb557f19bf6c14f8dd57",
+      "size": 10188515
+     },
+     {
+      "name": "georgia.coverage.geojson",
+      "sha256": "83c519f537e2f26f185b2f5f54f40a92d50128e819fbef4882cf76d133ee2f45",
+      "size": 46679
+     }
+    ],
+    "name": "georgia.tar.zst",
+    "sha256": "117c69aa6649eaa55c5e94bbb05cd9aba0a5a89792f7fc2f1ee6fe377a5062d3",
+    "size": 37757762
+   },
+   "epoch": "4d307cf6a4be9440",
+   "epoch_started": "2026-12-11T23:15:37Z",
+   "files": {
+    "areas": {
+     "name": "georgia.areas",
+     "sha256": "7a4e7c3f61685b66c9d56e1c2182799a8ae51f2542640463694703b3c2db5401",
+     "size": 27518
+    },
+    "hxb": {
+     "name": "georgia.1m.hxb",
+     "sha256": "d3cc348797091fba4f341ffc09eb4efaac89b11c74a0b6da64ea742967856b29",
+     "size": 27098735
+    },
+    "route": {
+     "name": "georgia.route",
+     "sha256": "a4dd2ae2b544592025a9e23ab811f4d27813167c1092ea64af0dbd2fd8d97e59",
+     "size": 9382024
+    },
+    "search": {
+     "name": "georgia.search",
+     "sha256": "a6a780279f6beb707a0b1da98bd3007216389597b76efb557f19bf6c14f8dd57",
+     "size": 10188515
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "georgia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "4d307cf6a4be9440",
+ "region": "georgia",
+ "schema": 1
+}
