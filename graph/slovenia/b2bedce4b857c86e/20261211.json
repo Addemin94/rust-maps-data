@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:40:21Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "slovenia.1m.hxb",
+      "sha256": "20208413c116b6de7833c55cca0bf0751d598d5a0b37396fefbc8b9f5817d7c2",
+      "size": 67934246
+     },
+     {
+      "name": "slovenia.route",
+      "sha256": "227dda5b6e108783fd93f8f90a0b57b23cb41900db30ea5b875d3298044d4656",
+      "size": 14190496
+     },
+     {
+      "name": "slovenia.areas",
+      "sha256": "b56c59d225197f4af755f20e9aa9e8d74808f7905175fdb6f912c6176c7da377",
+      "size": 23594
+     },
+     {
+      "name": "slovenia.search",
+      "sha256": "e5af16196c68e8dbd2ac19bd95dbe4a991c067a731af385b508e235f8752d61d",
+      "size": 10821211
+     },
+     {
+      "name": "slovenia.coverage.geojson",
+      "sha256": "4c00047ef61de5b4cd46b34f7e82cfa6576b0c22870d4bf0a40a34c03281359d",
+      "size": 48006
+     }
+    ],
+    "name": "slovenia.tar.zst",
+    "sha256": "960094340392b330acb75701fd974ea0daafbe8ee5b8584fa70711a036a8a329",
+    "size": 83601901
+   },
+   "epoch": "b2bedce4b857c86e",
+   "epoch_started": "2026-12-11T23:40:21Z",
+   "files": {
+    "areas": {
+     "name": "slovenia.areas",
+     "sha256": "b56c59d225197f4af755f20e9aa9e8d74808f7905175fdb6f912c6176c7da377",
+     "size": 23594
+    },
+    "hxb": {
+     "name": "slovenia.1m.hxb",
+     "sha256": "20208413c116b6de7833c55cca0bf0751d598d5a0b37396fefbc8b9f5817d7c2",
+     "size": 67934246
+    },
+    "route": {
+     "name": "slovenia.route",
+     "sha256": "227dda5b6e108783fd93f8f90a0b57b23cb41900db30ea5b875d3298044d4656",
+     "size": 14190496
+    },
+    "search": {
+     "name": "slovenia.search",
+     "sha256": "e5af16196c68e8dbd2ac19bd95dbe4a991c067a731af385b508e235f8752d61d",
+     "size": 10821211
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "slovenia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "b2bedce4b857c86e",
+ "region": "slovenia",
+ "schema": 1
+}
