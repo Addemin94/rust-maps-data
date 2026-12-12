@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:24:36Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "liechtenstein.1m.hxb",
+      "sha256": "224438bc517f1a9e56c25ea0b22430dbdb9647faf3e19d7d238c64bbb7381c9a",
+      "size": 1100083
+     },
+     {
+      "name": "liechtenstein.route",
+      "sha256": "6c89ee2dd7282dbe08580940ff294f7822dece00d6387fd2fed030cafd4beb3f",
+      "size": 334824
+     },
+     {
+      "name": "liechtenstein.areas",
+      "sha256": "a0d3a5b9d69b55df44424915f4027e7ca96bce46bf981a38678825773ad622ea",
+      "size": 892
+     },
+     {
+      "name": "liechtenstein.search",
+      "sha256": "6b5c5a8a6558c7ee7a7defa3f7caeecc944dcccc59477e4a6ce80ef5cf3d6f8b",
+      "size": 329558
+     },
+     {
+      "name": "liechtenstein.coverage.geojson",
+      "sha256": "8c2eb14e6ae2bb9470f1ae3d0a5892f83cfba41c1f595d5e538c5da9d2d1ba11",
+      "size": 45971
+     }
+    ],
+    "name": "liechtenstein.tar.zst",
+    "sha256": "b1da3bae0ce5ad259ed9126700f6e46daab295130d38cc67ca37c8239f989b9e",
+    "size": 1533903
+   },
+   "epoch": "fa0406ce78d422fe",
+   "epoch_started": "2026-12-11T23:24:36Z",
+   "files": {
+    "areas": {
+     "name": "liechtenstein.areas",
+     "sha256": "a0d3a5b9d69b55df44424915f4027e7ca96bce46bf981a38678825773ad622ea",
+     "size": 892
+    },
+    "hxb": {
+     "name": "liechtenstein.1m.hxb",
+     "sha256": "224438bc517f1a9e56c25ea0b22430dbdb9647faf3e19d7d238c64bbb7381c9a",
+     "size": 1100083
+    },
+    "route": {
+     "name": "liechtenstein.route",
+     "sha256": "6c89ee2dd7282dbe08580940ff294f7822dece00d6387fd2fed030cafd4beb3f",
+     "size": 334824
+    },
+    "search": {
+     "name": "liechtenstein.search",
+     "sha256": "6b5c5a8a6558c7ee7a7defa3f7caeecc944dcccc59477e4a6ce80ef5cf3d6f8b",
+     "size": 329558
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "liechtenstein",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "fa0406ce78d422fe",
+ "region": "liechtenstein",
+ "schema": 1
+}
