@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:27:37Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "malta.1m.hxb",
+      "sha256": "7b15d53553fdfc1f3037de207f11977e0c59e2f07590ffd95b012b1cab5605c5",
+      "size": 2863715
+     },
+     {
+      "name": "malta.route",
+      "sha256": "ed3e3335c44627dce9e2dd8540fcff082bf080ce2ddd946eb80dde8e01fdb810",
+      "size": 951232
+     },
+     {
+      "name": "malta.areas",
+      "sha256": "9ca43787e97a879f5a08d4bdcd603c93901646f6241216226812f23902e45ec1",
+      "size": 5234
+     },
+     {
+      "name": "malta.search",
+      "sha256": "23aeb81c8f7d08c2ad54cd2b03df934f30c4d8c1fb560939058b5da7c6bb0ebe",
+      "size": 1650949
+     },
+     {
+      "name": "malta.coverage.geojson",
+      "sha256": "1ff6f5704d0bb05a8472bf95a2a1de6e3f96417b0647882e91b24999ea59ae1a",
+      "size": 15268
+     }
+    ],
+    "name": "malta.tar.zst",
+    "sha256": "b490b7df2f035093ca2362dd79bde62395d49b4219d2f536dbea304c0f6d449a",
+    "size": 4365152
+   },
+   "epoch": "40f1c09d36eb99bb",
+   "epoch_started": "2026-12-11T23:27:37Z",
+   "files": {
+    "areas": {
+     "name": "malta.areas",
+     "sha256": "9ca43787e97a879f5a08d4bdcd603c93901646f6241216226812f23902e45ec1",
+     "size": 5234
+    },
+    "hxb": {
+     "name": "malta.1m.hxb",
+     "sha256": "7b15d53553fdfc1f3037de207f11977e0c59e2f07590ffd95b012b1cab5605c5",
+     "size": 2863715
+    },
+    "route": {
+     "name": "malta.route",
+     "sha256": "ed3e3335c44627dce9e2dd8540fcff082bf080ce2ddd946eb80dde8e01fdb810",
+     "size": 951232
+    },
+    "search": {
+     "name": "malta.search",
+     "sha256": "23aeb81c8f7d08c2ad54cd2b03df934f30c4d8c1fb560939058b5da7c6bb0ebe",
+     "size": 1650949
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "malta",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "40f1c09d36eb99bb",
+ "region": "malta",
+ "schema": 1
+}
