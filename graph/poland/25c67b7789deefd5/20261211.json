@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:47:34Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "poland.1m.hxb",
+      "sha256": "6233ed9d852274664ab279c72cd5517cfdf5b4a4c548618fd89ff0d34337fb0e",
+      "size": 571793069
+     },
+     {
+      "name": "poland.route",
+      "sha256": "c1abbae83361952795142be77027b180dfd07f28442aad6d51bab56712c19318",
+      "size": 239465768
+     },
+     {
+      "name": "poland.areas",
+      "sha256": "623b178b9cbb3f57a3e02bb97241eac2e24dd591dbc93fb626bc50520e4594db",
+      "size": 2086410
+     },
+     {
+      "name": "poland.search",
+      "sha256": "ce16d17efc7c2d271deccf4165a8041a9663ed11955440db727869e652049759",
+      "size": 178523906
+     },
+     {
+      "name": "poland.coverage.geojson",
+      "sha256": "6750b390fd539bb9823fc2a4ffec6ff3c98d66d988c0c2edccea4ab2a3ee6be8",
+      "size": 5743
+     }
+    ],
+    "name": "poland.tar.zst",
+    "sha256": "b7068953c26faf041169a1680e9335aa8fdd6081238f263925656ccf826bf585",
+    "size": 831342944
+   },
+   "epoch": "25c67b7789deefd5",
+   "epoch_started": "2026-12-11T23:47:34Z",
+   "files": {
+    "areas": {
+     "name": "poland.areas",
+     "sha256": "623b178b9cbb3f57a3e02bb97241eac2e24dd591dbc93fb626bc50520e4594db",
+     "size": 2086410
+    },
+    "hxb": {
+     "name": "poland.1m.hxb",
+     "sha256": "6233ed9d852274664ab279c72cd5517cfdf5b4a4c548618fd89ff0d34337fb0e",
+     "size": 571793069
+    },
+    "route": {
+     "name": "poland.route",
+     "sha256": "c1abbae83361952795142be77027b180dfd07f28442aad6d51bab56712c19318",
+     "size": 239465768
+    },
+    "search": {
+     "name": "poland.search",
+     "sha256": "ce16d17efc7c2d271deccf4165a8041a9663ed11955440db727869e652049759",
+     "size": 178523906
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "poland",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "25c67b7789deefd5",
+ "region": "poland",
+ "schema": 1
+}
