@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:24:38Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "luxembourg.1m.hxb",
+      "sha256": "f124be1d13bd174777bb68000c267eb82bf542f03149377851f23a6faa61ea47",
+      "size": 13663997
+     },
+     {
+      "name": "luxembourg.route",
+      "sha256": "bbb3a560fa2b8cad1b30cc6945b0e2b6a77a52978a1055ebdcd2f4bb42282121",
+      "size": 3604072
+     },
+     {
+      "name": "luxembourg.areas",
+      "sha256": "2747ad5f10593b45f1d0da4ff6cda01d9d2f6268177b916c14134c35933518b4",
+      "size": 21244
+     },
+     {
+      "name": "luxembourg.search",
+      "sha256": "291c5dace0dba5e0b221914ee253110f8f338e68046cb3fa28de407e3c27c7ab",
+      "size": 4400224
+     },
+     {
+      "name": "luxembourg.coverage.geojson",
+      "sha256": "da6213442a369ae70c5e770a9c0040bc35d0abeba5e00b8c0a0d35bbc5cacbb0",
+      "size": 8197
+     }
+    ],
+    "name": "luxembourg.tar.zst",
+    "sha256": "0e2fbf91adb8bb682d4574840a81fa57e29e336771d247ed424c3e5d6c2dd6ba",
+    "size": 18851670
+   },
+   "epoch": "b06f3a85cd7fb650",
+   "epoch_started": "2026-12-11T23:24:38Z",
+   "files": {
+    "areas": {
+     "name": "luxembourg.areas",
+     "sha256": "2747ad5f10593b45f1d0da4ff6cda01d9d2f6268177b916c14134c35933518b4",
+     "size": 21244
+    },
+    "hxb": {
+     "name": "luxembourg.1m.hxb",
+     "sha256": "f124be1d13bd174777bb68000c267eb82bf542f03149377851f23a6faa61ea47",
+     "size": 13663997
+    },
+    "route": {
+     "name": "luxembourg.route",
+     "sha256": "bbb3a560fa2b8cad1b30cc6945b0e2b6a77a52978a1055ebdcd2f4bb42282121",
+     "size": 3604072
+    },
+    "search": {
+     "name": "luxembourg.search",
+     "sha256": "291c5dace0dba5e0b221914ee253110f8f338e68046cb3fa28de407e3c27c7ab",
+     "size": 4400224
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "luxembourg",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "b06f3a85cd7fb650",
+ "region": "luxembourg",
+ "schema": 1
+}
