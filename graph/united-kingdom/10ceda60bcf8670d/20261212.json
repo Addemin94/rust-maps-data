@@ -1,0 +1,113 @@
+{
+ "builds": [
+  {
+   "build": "20261212T1400Z",
+   "built": "2026-12-12T15:23:32Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "united-kingdom.1m.hxb",
+      "sha256": "2773499fe54944a03c67da13074c59d04c31baf28e518e38b00445f8dbdc9e60",
+      "size": 611629968
+     },
+     {
+      "name": "united-kingdom.route",
+      "sha256": "fb718c806f0b9fae3ea380ce80bc221b6ff735a9786112e5b73286064b5dd753",
+      "size": 276662728
+     },
+     {
+      "name": "united-kingdom.areas",
+      "sha256": "beb0627284856f2719b86c2765850c062ba4eff9cfa49c40c0137aab3fdec56d",
+      "size": 1351815
+     },
+     {
+      "name": "united-kingdom.search",
+      "sha256": "7beb21fd18a43b9ea11b46879da32451e9996943ca820f89f61c2920a0465e31",
+      "size": 233454203
+     },
+     {
+      "name": "united-kingdom.coverage.geojson",
+      "sha256": "16428cc33fe658e188ef534835d4d7e24bab62f691f328a5b9cbafd8028af194",
+      "size": 8920
+     }
+    ],
+    "name": "united-kingdom.tar.zst",
+    "sha256": "89196258b27a54bc880605c2c4d128016e653c78d535918da2723ca4e3e1c4d7",
+    "size": 911674775
+   },
+   "epoch": "10ceda60bcf8670d",
+   "epoch_started": "2026-12-12T00:02:03Z",
+   "files": {
+    "areas": {
+     "name": "united-kingdom.areas",
+     "sha256": "beb0627284856f2719b86c2765850c062ba4eff9cfa49c40c0137aab3fdec56d",
+     "size": 1351815
+    },
+    "hxb": {
+     "name": "united-kingdom.1m.hxb",
+     "sha256": "2773499fe54944a03c67da13074c59d04c31baf28e518e38b00445f8dbdc9e60",
+     "size": 611629968
+    },
+    "route": {
+     "name": "united-kingdom.route",
+     "sha256": "fb718c806f0b9fae3ea380ce80bc221b6ff735a9786112e5b73286064b5dd753",
+     "size": 276662728
+    },
+    "search": {
+     "name": "united-kingdom.search",
+     "sha256": "7beb21fd18a43b9ea11b46879da32451e9996943ca820f89f61c2920a0465e31",
+     "size": 233454203
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "6aaa7846a176e9a679b49584d27e2e0ca7c9f93cee4dd977ca78bb1f77fff8b0",
+      "from": "20261211T2200Z",
+      "name": "united-kingdom.areas.from-6aaa7846a176.patch",
+      "sha256": "50b9fc80fb1e574bab50d0d82f2700e24d59ce7adeba9ed7af074a3de89b47b3",
+      "size": 21236
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "b3890d0d8268939329737d847d6b15afe54595e711a0691f8e94853ccafba99e",
+      "from": "20261211T2200Z",
+      "name": "united-kingdom.1m.from-b3890d0d8268.patch",
+      "sha256": "a46bc69540e65c5d09fa663a64262db5aa0cb71273a413624ac11599c8ee0e70",
+      "size": 9571504
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "56b3f54db9cd773702410f624ad0dc5da8c7983b6f4af16332249e7f03fd8b2a",
+      "from": "20261211T2200Z",
+      "name": "united-kingdom.route.from-56b3f54db9cd.patch",
+      "sha256": "428f482de76c55a66cc907fd9e9e27f471d1bd6d98b02244e8457a1792565928",
+      "size": 4522957
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "5ea2122b7726359b281752fcc439d8daf3209e42643736010c993ccaf0840e9f",
+      "from": "20261211T2200Z",
+      "name": "united-kingdom.search.from-5ea2122b7726.patch",
+      "sha256": "669c0bedefebc7b6b690526bf9a5cbc722c4b01dd586b8faf4aa36c9329c3bbb",
+      "size": 36611
+     }
+    ]
+   },
+   "region": "united-kingdom",
+   "release": "data-2026-12-12-r48987217074",
+   "sequenceNumber": 124903,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-12T14:00:00Z"
+  }
+ ],
+ "day": "20261212",
+ "epoch": "10ceda60bcf8670d",
+ "region": "united-kingdom",
+ "schema": 1
+}
