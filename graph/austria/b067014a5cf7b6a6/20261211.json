@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:07:25Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "austria.1m.hxb",
+      "sha256": "ddcc6be64a0968d8f6c6a35286b600a5c2f6e7c81e7520452f64f9dc4151552a",
+      "size": 213462662
+     },
+     {
+      "name": "austria.route",
+      "sha256": "27349c6d7867bbf35fd1462951ce8dffd9f937e4903e8f0a3f557f5d71e49e4e",
+      "size": 81925040
+     },
+     {
+      "name": "austria.areas",
+      "sha256": "5f8073e2b24f2c025e8102c33d840f49de2d2f9fa1f2704a712a3af3e0fcf6a0",
+      "size": 674770
+     },
+     {
+      "name": "austria.search",
+      "sha256": "e6effd2e09726d0412e98c295530701722152b677de382299f3cc0561d9267f7",
+      "size": 70773114
+     },
+     {
+      "name": "austria.coverage.geojson",
+      "sha256": "eb0bbe3863ad1474f07e400c98bc840524332b9f2a159de0c11e5c0e0c751d32",
+      "size": 13226
+     }
+    ],
+    "name": "austria.tar.zst",
+    "sha256": "ba6e171dd26114f59bb4de0279d6d70616e57d661ddae01722757dc7d9c79bc1",
+    "size": 307653343
+   },
+   "epoch": "b067014a5cf7b6a6",
+   "epoch_started": "2026-12-11T23:07:25Z",
+   "files": {
+    "areas": {
+     "name": "austria.areas",
+     "sha256": "5f8073e2b24f2c025e8102c33d840f49de2d2f9fa1f2704a712a3af3e0fcf6a0",
+     "size": 674770
+    },
+    "hxb": {
+     "name": "austria.1m.hxb",
+     "sha256": "ddcc6be64a0968d8f6c6a35286b600a5c2f6e7c81e7520452f64f9dc4151552a",
+     "size": 213462662
+    },
+    "route": {
+     "name": "austria.route",
+     "sha256": "27349c6d7867bbf35fd1462951ce8dffd9f937e4903e8f0a3f557f5d71e49e4e",
+     "size": 81925040
+    },
+    "search": {
+     "name": "austria.search",
+     "sha256": "e6effd2e09726d0412e98c295530701722152b677de382299f3cc0561d9267f7",
+     "size": 70773114
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "austria",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "b067014a5cf7b6a6",
+ "region": "austria",
+ "schema": 1
+}
