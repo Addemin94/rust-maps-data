@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:23:32Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "kosovo.1m.hxb",
+      "sha256": "1805ac0bdf4867af10b780c68c0ff5b2cad9765fb359cbbc7d445aa205679792",
+      "size": 8344108
+     },
+     {
+      "name": "kosovo.route",
+      "sha256": "809a8c5c0a121acb2fe0e6a5962c8a15b3aa4133a6fe0f5d137c80a610c1a70b",
+      "size": 2862528
+     },
+     {
+      "name": "kosovo.areas",
+      "sha256": "1badb17223eacfc31ede08d16af561f222c93a818c7128c76c047238938b3b73",
+      "size": 16426
+     },
+     {
+      "name": "kosovo.search",
+      "sha256": "33001207da76fc0e74c9d0dbbde1f36d8aa315dc89670ce81d1fce8c22ba0f50",
+      "size": 5744452
+     },
+     {
+      "name": "kosovo.coverage.geojson",
+      "sha256": "88c7ac8667418c2cd65fd66f1e9900a759ccee1126e79e8997d73f8889d1a60a",
+      "size": 47999
+     }
+    ],
+    "name": "kosovo.tar.zst",
+    "sha256": "72745ac0e2039bdfbfa8e28ab89660e683c6b42a355fc9c00f9844b99075d214",
+    "size": 13652031
+   },
+   "epoch": "e2ae5cf5142845b4",
+   "epoch_started": "2026-12-11T23:23:32Z",
+   "files": {
+    "areas": {
+     "name": "kosovo.areas",
+     "sha256": "1badb17223eacfc31ede08d16af561f222c93a818c7128c76c047238938b3b73",
+     "size": 16426
+    },
+    "hxb": {
+     "name": "kosovo.1m.hxb",
+     "sha256": "1805ac0bdf4867af10b780c68c0ff5b2cad9765fb359cbbc7d445aa205679792",
+     "size": 8344108
+    },
+    "route": {
+     "name": "kosovo.route",
+     "sha256": "809a8c5c0a121acb2fe0e6a5962c8a15b3aa4133a6fe0f5d137c80a610c1a70b",
+     "size": 2862528
+    },
+    "search": {
+     "name": "kosovo.search",
+     "sha256": "33001207da76fc0e74c9d0dbbde1f36d8aa315dc89670ce81d1fce8c22ba0f50",
+     "size": 5744452
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "kosovo",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "e2ae5cf5142845b4",
+ "region": "kosovo",
+ "schema": 1
+}
