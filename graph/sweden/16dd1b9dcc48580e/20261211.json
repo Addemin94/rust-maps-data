@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:47:09Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "sweden.1m.hxb",
+      "sha256": "daeb7661aefff117a61153276d795eddf7a1f0384ea929ee119598d1be1282e0",
+      "size": 303890784
+     },
+     {
+      "name": "sweden.route",
+      "sha256": "d2713ded7fa588e6ba351fa2d40fb2027bb2acd36cacaf1b8b8c8cf28bd50419",
+      "size": 74534304
+     },
+     {
+      "name": "sweden.areas",
+      "sha256": "4378f319e42c3b13e963ee7593af0930c6cae7b97b008763a3673dc24f52b50d",
+      "size": 111982
+     },
+     {
+      "name": "sweden.search",
+      "sha256": "b923125266a0a338d3c8c9c79ccadbbc70e29698dc46647d05132f68becad081",
+      "size": 56465413
+     },
+     {
+      "name": "sweden.coverage.geojson",
+      "sha256": "deccc355237e4ecafa5d7942859578205ed3c9caa2418641febf449f34f6977f",
+      "size": 5691
+     }
+    ],
+    "name": "sweden.tar.zst",
+    "sha256": "69805016c1f0341b26d72900ee74561b36512537b966c00c1347c0f3f26a4248",
+    "size": 381839700
+   },
+   "epoch": "16dd1b9dcc48580e",
+   "epoch_started": "2026-12-11T23:47:09Z",
+   "files": {
+    "areas": {
+     "name": "sweden.areas",
+     "sha256": "4378f319e42c3b13e963ee7593af0930c6cae7b97b008763a3673dc24f52b50d",
+     "size": 111982
+    },
+    "hxb": {
+     "name": "sweden.1m.hxb",
+     "sha256": "daeb7661aefff117a61153276d795eddf7a1f0384ea929ee119598d1be1282e0",
+     "size": 303890784
+    },
+    "route": {
+     "name": "sweden.route",
+     "sha256": "d2713ded7fa588e6ba351fa2d40fb2027bb2acd36cacaf1b8b8c8cf28bd50419",
+     "size": 74534304
+    },
+    "search": {
+     "name": "sweden.search",
+     "sha256": "b923125266a0a338d3c8c9c79ccadbbc70e29698dc46647d05132f68becad081",
+     "size": 56465413
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "sweden",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "16dd1b9dcc48580e",
+ "region": "sweden",
+ "schema": 1
+}
