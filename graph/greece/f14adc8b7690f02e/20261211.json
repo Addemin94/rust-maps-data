@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:15:58Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "greece.1m.hxb",
+      "sha256": "e6dd3bd7a7d2f7cc28943ac46b3936e7b0b7893d8ed785b05fd00b44b731e3b8",
+      "size": 80849570
+     },
+     {
+      "name": "greece.route",
+      "sha256": "74e8c3f17aebb2198216447854bf0898706ea6281fa4dca3afd5c67e3b06e4a6",
+      "size": 45025608
+     },
+     {
+      "name": "greece.areas",
+      "sha256": "4fa829481d12a20fc697a6eabd1f74eeb4e0d53a3180e999da7015e616ab1083",
+      "size": 214410
+     },
+     {
+      "name": "greece.search",
+      "sha256": "ec273ed73daafa98506155ea8559ee2f57eaa6f48114a171f10fe63d729b3030",
+      "size": 27163635
+     },
+     {
+      "name": "greece.coverage.geojson",
+      "sha256": "226e3042941c9e1fdfc9ee9d34c98f7c2433137143acb7763dfed27806c89547",
+      "size": 300260
+     }
+    ],
+    "name": "greece.tar.zst",
+    "sha256": "079b6f77bca0a9ea7650a70eb2ff3d60425cc209e4c5da17c9e8c0618b4d566c",
+    "size": 122408032
+   },
+   "epoch": "f14adc8b7690f02e",
+   "epoch_started": "2026-12-11T23:15:58Z",
+   "files": {
+    "areas": {
+     "name": "greece.areas",
+     "sha256": "4fa829481d12a20fc697a6eabd1f74eeb4e0d53a3180e999da7015e616ab1083",
+     "size": 214410
+    },
+    "hxb": {
+     "name": "greece.1m.hxb",
+     "sha256": "e6dd3bd7a7d2f7cc28943ac46b3936e7b0b7893d8ed785b05fd00b44b731e3b8",
+     "size": 80849570
+    },
+    "route": {
+     "name": "greece.route",
+     "sha256": "74e8c3f17aebb2198216447854bf0898706ea6281fa4dca3afd5c67e3b06e4a6",
+     "size": 45025608
+    },
+    "search": {
+     "name": "greece.search",
+     "sha256": "ec273ed73daafa98506155ea8559ee2f57eaa6f48114a171f10fe63d729b3030",
+     "size": 27163635
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "greece",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "f14adc8b7690f02e",
+ "region": "greece",
+ "schema": 1
+}
