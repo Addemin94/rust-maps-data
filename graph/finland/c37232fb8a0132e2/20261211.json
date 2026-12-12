@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:15:29Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "finland.1m.hxb",
+      "sha256": "c28991e796072fa5dc7e302e984385d4f1d86f0749479052134e08380945340e",
+      "size": 199384544
+     },
+     {
+      "name": "finland.route",
+      "sha256": "da3b934dfe3baa066821fa6e4dee15bcdab0ee10a35679149bcc98078a719544",
+      "size": 70130840
+     },
+     {
+      "name": "finland.areas",
+      "sha256": "97f415e0a26618cadc8fa4b99c7ca5f9b4809996a1821f6cc6da15826c9696e0",
+      "size": 188046
+     },
+     {
+      "name": "finland.search",
+      "sha256": "7aa16eb04ab5dd3fd4ecf16408e840bc941ae2d16dd06323e92283df32e78a0d",
+      "size": 47753784
+     },
+     {
+      "name": "finland.coverage.geojson",
+      "sha256": "d4304c4d2634d9567b644e6efaf58ec92bf4d639187cf2ad282218d5daba7892",
+      "size": 6323
+     }
+    ],
+    "name": "finland.tar.zst",
+    "sha256": "2bf10afab8adfd25f43f23f0441989123e2cd68302a38da9cca99cfdc4923eb8",
+    "size": 270378479
+   },
+   "epoch": "c37232fb8a0132e2",
+   "epoch_started": "2026-12-11T23:15:29Z",
+   "files": {
+    "areas": {
+     "name": "finland.areas",
+     "sha256": "97f415e0a26618cadc8fa4b99c7ca5f9b4809996a1821f6cc6da15826c9696e0",
+     "size": 188046
+    },
+    "hxb": {
+     "name": "finland.1m.hxb",
+     "sha256": "c28991e796072fa5dc7e302e984385d4f1d86f0749479052134e08380945340e",
+     "size": 199384544
+    },
+    "route": {
+     "name": "finland.route",
+     "sha256": "da3b934dfe3baa066821fa6e4dee15bcdab0ee10a35679149bcc98078a719544",
+     "size": 70130840
+    },
+    "search": {
+     "name": "finland.search",
+     "sha256": "7aa16eb04ab5dd3fd4ecf16408e840bc941ae2d16dd06323e92283df32e78a0d",
+     "size": 47753784
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "finland",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "c37232fb8a0132e2",
+ "region": "finland",
+ "schema": 1
+}
