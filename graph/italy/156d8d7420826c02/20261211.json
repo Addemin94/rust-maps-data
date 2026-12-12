@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:28:27Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "italy.1m.hxb",
+      "sha256": "14fb9c447ccf200ce36e8d45016c5608d9567b659658ad1339ecb9cff80c035f",
+      "size": 577069977
+     },
+     {
+      "name": "italy.route",
+      "sha256": "d730816c998dfc3fa8a7fbd05b0da203499504d2f60a02c7f5f4010bede14b55",
+      "size": 223447032
+     },
+     {
+      "name": "italy.areas",
+      "sha256": "29881fc601cf87909645928cc3a41c862ed3b9bac1b252786b98830806ba4489",
+      "size": 651071
+     },
+     {
+      "name": "italy.search",
+      "sha256": "b8db5595b2584b939a2965c56b499628079aecbae18f67ddb8d15830fbfda014",
+      "size": 192736707
+     },
+     {
+      "name": "italy.coverage.geojson",
+      "sha256": "099a75329974ba15e2103b2d02021b395da071b60c558e2c3b65595be97c844a",
+      "size": 8502
+     }
+    ],
+    "name": "italy.tar.zst",
+    "sha256": "dad1ab7a92ee35b5964b76f947fce17d6113f88d26329e2e44c3b4212a324f8e",
+    "size": 822960185
+   },
+   "epoch": "156d8d7420826c02",
+   "epoch_started": "2026-12-11T23:28:27Z",
+   "files": {
+    "areas": {
+     "name": "italy.areas",
+     "sha256": "29881fc601cf87909645928cc3a41c862ed3b9bac1b252786b98830806ba4489",
+     "size": 651071
+    },
+    "hxb": {
+     "name": "italy.1m.hxb",
+     "sha256": "14fb9c447ccf200ce36e8d45016c5608d9567b659658ad1339ecb9cff80c035f",
+     "size": 577069977
+    },
+    "route": {
+     "name": "italy.route",
+     "sha256": "d730816c998dfc3fa8a7fbd05b0da203499504d2f60a02c7f5f4010bede14b55",
+     "size": 223447032
+    },
+    "search": {
+     "name": "italy.search",
+     "sha256": "b8db5595b2584b939a2965c56b499628079aecbae18f67ddb8d15830fbfda014",
+     "size": 192736707
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "italy",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "156d8d7420826c02",
+ "region": "italy",
+ "schema": 1
+}
