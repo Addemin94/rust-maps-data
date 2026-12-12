@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:04:43Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "estonia.1m.hxb",
+      "sha256": "abb2cf6dc984c31e813c149c06d4cf49caf026cbebb821e7632c228c415d11d9",
+      "size": 34653807
+     },
+     {
+      "name": "estonia.route",
+      "sha256": "92c406413037d4a8f9e1d5997a64c19dea37560b750705d43e05544441998394",
+      "size": 10448216
+     },
+     {
+      "name": "estonia.areas",
+      "sha256": "78cbb4d5b49cf90544cbf754e7a5851578d64fe0282c19496b3d244b2433d799",
+      "size": 287261
+     },
+     {
+      "name": "estonia.search",
+      "sha256": "31850e51ec59fd93a05e8a85198193f0084e6c4bd32d71eb7225b03a0c582ab5",
+      "size": 10254447
+     },
+     {
+      "name": "estonia.coverage.geojson",
+      "sha256": "5d3b5e5f3ec95a8d914f13cef7ecb089582c990597710dd2e8818c0b88fca82e",
+      "size": 47825
+     }
+    ],
+    "name": "estonia.tar.zst",
+    "sha256": "b835456b620331fccb7ddd55f491bd7fde27dd83a84b0575c157e5e5d45a731f",
+    "size": 48178273
+   },
+   "epoch": "628c4336e7475db5",
+   "epoch_started": "2026-12-11T23:04:43Z",
+   "files": {
+    "areas": {
+     "name": "estonia.areas",
+     "sha256": "78cbb4d5b49cf90544cbf754e7a5851578d64fe0282c19496b3d244b2433d799",
+     "size": 287261
+    },
+    "hxb": {
+     "name": "estonia.1m.hxb",
+     "sha256": "abb2cf6dc984c31e813c149c06d4cf49caf026cbebb821e7632c228c415d11d9",
+     "size": 34653807
+    },
+    "route": {
+     "name": "estonia.route",
+     "sha256": "92c406413037d4a8f9e1d5997a64c19dea37560b750705d43e05544441998394",
+     "size": 10448216
+    },
+    "search": {
+     "name": "estonia.search",
+     "sha256": "31850e51ec59fd93a05e8a85198193f0084e6c4bd32d71eb7225b03a0c582ab5",
+     "size": 10254447
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "estonia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "628c4336e7475db5",
+ "region": "estonia",
+ "schema": 1
+}
