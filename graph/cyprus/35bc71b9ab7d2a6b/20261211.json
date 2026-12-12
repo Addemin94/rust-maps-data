@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:07:56Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "cyprus.1m.hxb",
+      "sha256": "eaa727d60e96d8b23228c5f44a43ed0d54263852e1371fba9ef1a79cd46dd7e9",
+      "size": 10836964
+     },
+     {
+      "name": "cyprus.route",
+      "sha256": "3c9ab6d78ad2bce9f128506fecaa12c0fa9ed8152b341cf6aa1cbdb2ea163ae8",
+      "size": 5569224
+     },
+     {
+      "name": "cyprus.areas",
+      "sha256": "7ecdf955820e681740fc6940aa210b9c479743735181cc9a3ad5edb12365e3b7",
+      "size": 60991
+     },
+     {
+      "name": "cyprus.search",
+      "sha256": "da3e35fafb2d649a2fe3a1480e98434ee42758ce061bfb351c84d4bf27df7fe0",
+      "size": 4456456
+     },
+     {
+      "name": "cyprus.coverage.geojson",
+      "sha256": "45fe3dd055c4a3e5d67e50c39d0c4e4ac461af53da113582c181d08137753650",
+      "size": 29763
+     }
+    ],
+    "name": "cyprus.tar.zst",
+    "sha256": "173bb7ebb09c9d4aaeec890f655daac02a4631478bfc184417933901e4575ef6",
+    "size": 16991808
+   },
+   "epoch": "35bc71b9ab7d2a6b",
+   "epoch_started": "2026-12-11T23:07:56Z",
+   "files": {
+    "areas": {
+     "name": "cyprus.areas",
+     "sha256": "7ecdf955820e681740fc6940aa210b9c479743735181cc9a3ad5edb12365e3b7",
+     "size": 60991
+    },
+    "hxb": {
+     "name": "cyprus.1m.hxb",
+     "sha256": "eaa727d60e96d8b23228c5f44a43ed0d54263852e1371fba9ef1a79cd46dd7e9",
+     "size": 10836964
+    },
+    "route": {
+     "name": "cyprus.route",
+     "sha256": "3c9ab6d78ad2bce9f128506fecaa12c0fa9ed8152b341cf6aa1cbdb2ea163ae8",
+     "size": 5569224
+    },
+    "search": {
+     "name": "cyprus.search",
+     "sha256": "da3e35fafb2d649a2fe3a1480e98434ee42758ce061bfb351c84d4bf27df7fe0",
+     "size": 4456456
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "cyprus",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "35bc71b9ab7d2a6b",
+ "region": "cyprus",
+ "schema": 1
+}
