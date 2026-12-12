@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:48:47Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "spain.1m.hxb",
+      "sha256": "0c111df89ece57e177653c61eeb872714d5612b2346ce49d9f38199ce2317a48",
+      "size": 392537109
+     },
+     {
+      "name": "spain.route",
+      "sha256": "10248782452b090a589e226d4019152f5626b2f7df7ec3e7b19fce359445afc6",
+      "size": 214357840
+     },
+     {
+      "name": "spain.areas",
+      "sha256": "d03e56f726d7ee0c9ebb92c4aa0207cb9ff95ab9859f274725100b7f918fb957",
+      "size": 1086920
+     },
+     {
+      "name": "spain.search",
+      "sha256": "5cc7339e9e8ac6c6411de80a5c9335a81656f540f683bceed90513debd78fc8b",
+      "size": 180162118
+     },
+     {
+      "name": "spain.coverage.geojson",
+      "sha256": "e592948ea331075640a2e3384d7cb6cc4a9d04e6de4560941a2590a66d8fdf86",
+      "size": 9396
+     }
+    ],
+    "name": "spain.tar.zst",
+    "sha256": "d6a7b178f88efe80f30e22d8b573cd993e5afad94c603bb10bb8cc6d7eda3c54",
+    "size": 618202736
+   },
+   "epoch": "66c59fa64ca9b0a0",
+   "epoch_started": "2026-12-11T23:48:47Z",
+   "files": {
+    "areas": {
+     "name": "spain.areas",
+     "sha256": "d03e56f726d7ee0c9ebb92c4aa0207cb9ff95ab9859f274725100b7f918fb957",
+     "size": 1086920
+    },
+    "hxb": {
+     "name": "spain.1m.hxb",
+     "sha256": "0c111df89ece57e177653c61eeb872714d5612b2346ce49d9f38199ce2317a48",
+     "size": 392537109
+    },
+    "route": {
+     "name": "spain.route",
+     "sha256": "10248782452b090a589e226d4019152f5626b2f7df7ec3e7b19fce359445afc6",
+     "size": 214357840
+    },
+    "search": {
+     "name": "spain.search",
+     "sha256": "5cc7339e9e8ac6c6411de80a5c9335a81656f540f683bceed90513debd78fc8b",
+     "size": 180162118
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "spain",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "66c59fa64ca9b0a0",
+ "region": "spain",
+ "schema": 1
+}
