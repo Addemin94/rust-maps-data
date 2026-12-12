@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:27:20Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "moldova.1m.hxb",
+      "sha256": "c3dde4d84b3f82ab4440de09833fa41ba460587294a15f6935b8d77c9b5aeb1a",
+      "size": 29859945
+     },
+     {
+      "name": "moldova.route",
+      "sha256": "0ac30106c8bd2762e33a7e1c031ce0877a4eb4610be4b2fdc6c0e2d8c5d3c9fb",
+      "size": 8882648
+     },
+     {
+      "name": "moldova.areas",
+      "sha256": "066268052d7f81c53abc5a9758f4ede721e4d516914e6b39ece91ca3ced3e9e6",
+      "size": 126483
+     },
+     {
+      "name": "moldova.search",
+      "sha256": "23e1ac3015960ae7a663a181160442c39be4209d26d7da1fee3579c464e65556",
+      "size": 17986630
+     },
+     {
+      "name": "moldova.coverage.geojson",
+      "sha256": "d47c09a1e02fb42d07a81b9fd9a679867162f414e5322e129a0e31dfc52a0214",
+      "size": 47951
+     }
+    ],
+    "name": "moldova.tar.zst",
+    "sha256": "da70abe921550b2a088b08390b811b7c285835ee1376b2f1414c74413d00ae79",
+    "size": 47026490
+   },
+   "epoch": "0d824ed812b84417",
+   "epoch_started": "2026-12-11T23:27:20Z",
+   "files": {
+    "areas": {
+     "name": "moldova.areas",
+     "sha256": "066268052d7f81c53abc5a9758f4ede721e4d516914e6b39ece91ca3ced3e9e6",
+     "size": 126483
+    },
+    "hxb": {
+     "name": "moldova.1m.hxb",
+     "sha256": "c3dde4d84b3f82ab4440de09833fa41ba460587294a15f6935b8d77c9b5aeb1a",
+     "size": 29859945
+    },
+    "route": {
+     "name": "moldova.route",
+     "sha256": "0ac30106c8bd2762e33a7e1c031ce0877a4eb4610be4b2fdc6c0e2d8c5d3c9fb",
+     "size": 8882648
+    },
+    "search": {
+     "name": "moldova.search",
+     "sha256": "23e1ac3015960ae7a663a181160442c39be4209d26d7da1fee3579c464e65556",
+     "size": 17986630
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "moldova",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "0d824ed812b84417",
+ "region": "moldova",
+ "schema": 1
+}
