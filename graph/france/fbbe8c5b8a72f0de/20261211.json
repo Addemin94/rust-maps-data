@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:50:35Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "france.1m.hxb",
+      "sha256": "26fa99bb3c3956f7b7aa30e5a2bc483d642a2e08124e752c031c4667d84c928b",
+      "size": 1281676966
+     },
+     {
+      "name": "france.route",
+      "sha256": "dad07ad84033287a7aa8bad5aedb2091a571a6c221812faab6c46069a76d8451",
+      "size": 463682392
+     },
+     {
+      "name": "france.areas",
+      "sha256": "00a0d1469eb5dbdadf18162bb36d173c3b4a1f7419cfb7f4a1c68ec9378c5f59",
+      "size": 3351223
+     },
+     {
+      "name": "france.search",
+      "sha256": "097ae690ec5a8ce70b5ee526cd2509fb89e30ddb5c381874511eba50d78ad5d0",
+      "size": 396418144
+     },
+     {
+      "name": "france.coverage.geojson",
+      "sha256": "9c1cf0cc5e6bd43636985073b11965dfc8a6f145f3018aa047ddf89711dcf859",
+      "size": 7912
+     }
+    ],
+    "name": "france.tar.zst",
+    "sha256": "be1196353bd5eee1d4cf2bdd1a926ee566e6cda5fe78ad02a1a2ee94edea57cd",
+    "size": 1782527588
+   },
+   "epoch": "fbbe8c5b8a72f0de",
+   "epoch_started": "2026-12-11T23:50:35Z",
+   "files": {
+    "areas": {
+     "name": "france.areas",
+     "sha256": "00a0d1469eb5dbdadf18162bb36d173c3b4a1f7419cfb7f4a1c68ec9378c5f59",
+     "size": 3351223
+    },
+    "hxb": {
+     "name": "france.1m.hxb",
+     "sha256": "26fa99bb3c3956f7b7aa30e5a2bc483d642a2e08124e752c031c4667d84c928b",
+     "size": 1281676966
+    },
+    "route": {
+     "name": "france.route",
+     "sha256": "dad07ad84033287a7aa8bad5aedb2091a571a6c221812faab6c46069a76d8451",
+     "size": 463682392
+    },
+    "search": {
+     "name": "france.search",
+     "sha256": "097ae690ec5a8ce70b5ee526cd2509fb89e30ddb5c381874511eba50d78ad5d0",
+     "size": 396418144
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "france",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "fbbe8c5b8a72f0de",
+ "region": "france",
+ "schema": 1
+}
