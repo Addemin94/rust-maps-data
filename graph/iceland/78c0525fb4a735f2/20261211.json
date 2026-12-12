@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:16:45Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "iceland.1m.hxb",
+      "sha256": "eb06a02dbe9a9276d86a42250d3883850cef2f9767ef5ffaef156819d41d98e0",
+      "size": 18138999
+     },
+     {
+      "name": "iceland.route",
+      "sha256": "fb19a914245b66b94456c8342c4279ce978fa27f77b58eaf62627a041eddaff6",
+      "size": 3176096
+     },
+     {
+      "name": "iceland.areas",
+      "sha256": "6e67a3b5bb496417ce2b38e1bf263fd5d1db45621738cac760f0e61ccaea5fdb",
+      "size": 25363
+     },
+     {
+      "name": "iceland.search",
+      "sha256": "3d9dd34daa146edefb1c173a0d33f78e3aa1d1dc8b8893fc69eb4c2c77672439",
+      "size": 3533154
+     },
+     {
+      "name": "iceland.coverage.geojson",
+      "sha256": "8108b758fb78bba724a39655ae0fcec8a2ada26dad622d1d6a0d28c63cd33049",
+      "size": 17806
+     }
+    ],
+    "name": "iceland.tar.zst",
+    "sha256": "ba06586af20eee0bf6e80bcbd015b79b9f67a127df4f9c0f299f9a71373d5d19",
+    "size": 22264696
+   },
+   "epoch": "78c0525fb4a735f2",
+   "epoch_started": "2026-12-11T23:16:45Z",
+   "files": {
+    "areas": {
+     "name": "iceland.areas",
+     "sha256": "6e67a3b5bb496417ce2b38e1bf263fd5d1db45621738cac760f0e61ccaea5fdb",
+     "size": 25363
+    },
+    "hxb": {
+     "name": "iceland.1m.hxb",
+     "sha256": "eb06a02dbe9a9276d86a42250d3883850cef2f9767ef5ffaef156819d41d98e0",
+     "size": 18138999
+    },
+    "route": {
+     "name": "iceland.route",
+     "sha256": "fb19a914245b66b94456c8342c4279ce978fa27f77b58eaf62627a041eddaff6",
+     "size": 3176096
+    },
+    "search": {
+     "name": "iceland.search",
+     "sha256": "3d9dd34daa146edefb1c173a0d33f78e3aa1d1dc8b8893fc69eb4c2c77672439",
+     "size": 3533154
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "iceland",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "78c0525fb4a735f2",
+ "region": "iceland",
+ "schema": 1
+}
