@@ -1,0 +1,76 @@
+{
+ "builds": [
+  {
+   "build": "20261211T2200Z",
+   "built": "2026-12-11T23:26:53Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "macedonia.1m.hxb",
+      "sha256": "955c80098d4674f6b0460ddf9a80cdf6f00558947ad4eb0cf68249e53d2d6d39",
+      "size": 7716543
+     },
+     {
+      "name": "macedonia.route",
+      "sha256": "d8cf47ddb024466bf1395840808039ee5704937aeb1f644678872f309a8ff3a2",
+      "size": 2576784
+     },
+     {
+      "name": "macedonia.areas",
+      "sha256": "3ebb246735864f2039280238ea5b69d1e06eae8c34ec96fe5b794fa9e3b2af7c",
+      "size": 92123
+     },
+     {
+      "name": "macedonia.search",
+      "sha256": "4eb4b1a4afe6b622f5e1d3324f04b091a40a14380ebed17168f6a35ba45d47d2",
+      "size": 2195088
+     },
+     {
+      "name": "macedonia.coverage.geojson",
+      "sha256": "3378777a14505cb5ef2d2edc7bf642636a6456faeb5e212c1196135689341cfb",
+      "size": 47503
+     }
+    ],
+    "name": "macedonia.tar.zst",
+    "sha256": "1614baa50bcb717e71742d522ce89a0a9aff381519173cbda8eb202bc365bbab",
+    "size": 10633226
+   },
+   "epoch": "1f4bbc888801efc4",
+   "epoch_started": "2026-12-11T23:26:53Z",
+   "files": {
+    "areas": {
+     "name": "macedonia.areas",
+     "sha256": "3ebb246735864f2039280238ea5b69d1e06eae8c34ec96fe5b794fa9e3b2af7c",
+     "size": 92123
+    },
+    "hxb": {
+     "name": "macedonia.1m.hxb",
+     "sha256": "955c80098d4674f6b0460ddf9a80cdf6f00558947ad4eb0cf68249e53d2d6d39",
+     "size": 7716543
+    },
+    "route": {
+     "name": "macedonia.route",
+     "sha256": "d8cf47ddb024466bf1395840808039ee5704937aeb1f644678872f309a8ff3a2",
+     "size": 2576784
+    },
+    "search": {
+     "name": "macedonia.search",
+     "sha256": "4eb4b1a4afe6b622f5e1d3324f04b091a40a14380ebed17168f6a35ba45d47d2",
+     "size": 2195088
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {},
+   "region": "macedonia",
+   "release": "data-2026-12-11-r48893286630",
+   "sequenceNumber": 124887,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-11T22:00:00Z"
+  }
+ ],
+ "day": "20261211",
+ "epoch": "1f4bbc888801efc4",
+ "region": "macedonia",
+ "schema": 1
+}
