@@ -1,0 +1,113 @@
+{
+ "builds": [
+  {
+   "build": "20261213T0700Z",
+   "built": "2026-12-13T07:45:32Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "guernsey.1m.hxb",
+      "sha256": "625aa9efee4d022e6c1baffc88aa220547543cbac4c45885ce99d1ec7b7911e4",
+      "size": 592068
+     },
+     {
+      "name": "guernsey.route",
+      "sha256": "5127818b8af02646ec498b03e155e9b6d087c9650771c3063851d831af97e4fd",
+      "size": 186824
+     },
+     {
+      "name": "guernsey.areas",
+      "sha256": "b91ce9f8e6147bd695f88987ad41f9b33dac7005d26a4eaa5defb94fd12eb305",
+      "size": 1645
+     },
+     {
+      "name": "guernsey.search",
+      "sha256": "365f8829bf30c6ad83ead5df47a6215a6c0ed324fde8439491fb38bebcd97299",
+      "size": 306710
+     },
+     {
+      "name": "guernsey.coverage.geojson",
+      "sha256": "fd1defa454ac9e14b68dbac0f65bfb71e9297fba857afd2b32b7039f996506d7",
+      "size": 1166
+     }
+    ],
+    "name": "guernsey.tar.zst",
+    "sha256": "0b9ac7654456fa5f7412173022f14c462c69595b5ef5dcde9311dc644cdf7238",
+    "size": 879974
+   },
+   "epoch": "d443d2b866559701",
+   "epoch_started": "2026-12-11T23:14:06Z",
+   "files": {
+    "areas": {
+     "name": "guernsey.areas",
+     "sha256": "b91ce9f8e6147bd695f88987ad41f9b33dac7005d26a4eaa5defb94fd12eb305",
+     "size": 1645
+    },
+    "hxb": {
+     "name": "guernsey.1m.hxb",
+     "sha256": "625aa9efee4d022e6c1baffc88aa220547543cbac4c45885ce99d1ec7b7911e4",
+     "size": 592068
+    },
+    "route": {
+     "name": "guernsey.route",
+     "sha256": "5127818b8af02646ec498b03e155e9b6d087c9650771c3063851d831af97e4fd",
+     "size": 186824
+    },
+    "search": {
+     "name": "guernsey.search",
+     "sha256": "365f8829bf30c6ad83ead5df47a6215a6c0ed324fde8439491fb38bebcd97299",
+     "size": 306710
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "b91ce9f8e6147bd695f88987ad41f9b33dac7005d26a4eaa5defb94fd12eb305",
+      "from": "20261212T1400Z",
+      "name": "guernsey.areas.from-b91ce9f8e614.patch",
+      "sha256": "40c71e38d845db0ed2203855b1a885aa98ea00d96de0edb97d3ed0aee2179180",
+      "size": 107
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "625aa9efee4d022e6c1baffc88aa220547543cbac4c45885ce99d1ec7b7911e4",
+      "from": "20261212T1400Z",
+      "name": "guernsey.1m.from-625aa9efee4d.patch",
+      "sha256": "4e1d88a68a945033b18eaa4ff8df0e139c7333d3c0e4fb4a8221c1edfbcd8703",
+      "size": 1002
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "4cfa2fb1a9918e2c5ddb54c97503ec83dd8a588fd4b0f7cb0438c181b2e45ed2",
+      "from": "20261212T1400Z",
+      "name": "guernsey.route.from-4cfa2fb1a991.patch",
+      "sha256": "6f4e67b13f0f2733d1b00ed1107d551ff16766b997217b0490888baa8b1e12e6",
+      "size": 1654
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "365f8829bf30c6ad83ead5df47a6215a6c0ed324fde8439491fb38bebcd97299",
+      "from": "20261212T1400Z",
+      "name": "guernsey.search.from-365f8829bf30.patch",
+      "sha256": "b187b83dac921821637fb3b2fd1ce1d7a2b7ba99124f251934dedd8c13916192",
+      "size": 597
+     }
+    ]
+   },
+   "region": "guernsey",
+   "release": "data-2026-12-13-r49082354498",
+   "sequenceNumber": 124920,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-13T07:00:00Z"
+  }
+ ],
+ "day": "20261213",
+ "epoch": "d443d2b866559701",
+ "region": "guernsey",
+ "schema": 1
+}
