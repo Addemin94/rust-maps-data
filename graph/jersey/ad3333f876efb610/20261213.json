@@ -1,0 +1,113 @@
+{
+ "builds": [
+  {
+   "build": "20261213T0700Z",
+   "built": "2026-12-13T07:50:18Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "jersey.1m.hxb",
+      "sha256": "8c75ae5125f807685453c09b8375636ee96f3a1613ad45515b2fb1b215bb0620",
+      "size": 824333
+     },
+     {
+      "name": "jersey.route",
+      "sha256": "0158af96bd15a164787949a7eb9b1d4abedaa21d9746f6d11bf54f83a8853d4f",
+      "size": 198328
+     },
+     {
+      "name": "jersey.areas",
+      "sha256": "d660f18359ef6fbf84b4d9afbf0f13e89310187a50152bbdba858e069d2d130c",
+      "size": 4544
+     },
+     {
+      "name": "jersey.search",
+      "sha256": "74e66d1c045c3540af30dd26a0768de771ce3acc0252a4e6664d749b37f4f138",
+      "size": 358066
+     },
+     {
+      "name": "jersey.coverage.geojson",
+      "sha256": "11a354a5aac7cd0a4cc2eef8d070e7c155d7c9cb7807c06a0ef4f55e3931b6bb",
+      "size": 788
+     }
+    ],
+    "name": "jersey.tar.zst",
+    "sha256": "53383d994909d7b030b420302d0bb5ff631b239759dc95796a117aa9d1c0a6ad",
+    "size": 1134537
+   },
+   "epoch": "ad3333f876efb610",
+   "epoch_started": "2026-12-11T23:18:26Z",
+   "files": {
+    "areas": {
+     "name": "jersey.areas",
+     "sha256": "d660f18359ef6fbf84b4d9afbf0f13e89310187a50152bbdba858e069d2d130c",
+     "size": 4544
+    },
+    "hxb": {
+     "name": "jersey.1m.hxb",
+     "sha256": "8c75ae5125f807685453c09b8375636ee96f3a1613ad45515b2fb1b215bb0620",
+     "size": 824333
+    },
+    "route": {
+     "name": "jersey.route",
+     "sha256": "0158af96bd15a164787949a7eb9b1d4abedaa21d9746f6d11bf54f83a8853d4f",
+     "size": 198328
+    },
+    "search": {
+     "name": "jersey.search",
+     "sha256": "74e66d1c045c3540af30dd26a0768de771ce3acc0252a4e6664d749b37f4f138",
+     "size": 358066
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "d660f18359ef6fbf84b4d9afbf0f13e89310187a50152bbdba858e069d2d130c",
+      "from": "20261212T1400Z",
+      "name": "jersey.areas.from-d660f18359ef.patch",
+      "sha256": "743131a4142b6c00921f2c7f3a49e8b4243f0551e2bfd0052b803c8f1a20260e",
+      "size": 108
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "8c75ae5125f807685453c09b8375636ee96f3a1613ad45515b2fb1b215bb0620",
+      "from": "20261212T1400Z",
+      "name": "jersey.1m.from-8c75ae5125f8.patch",
+      "sha256": "7673ff60c425cbefa8290412107a9b37651dad3514cbc417a66ef292047590c7",
+      "size": 1002
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "1b96a432007b73d5471d4d829f7385463ae7c370ba4ca9043fb30e5eb0e13999",
+      "from": "20261212T1400Z",
+      "name": "jersey.route.from-1b96a432007b.patch",
+      "sha256": "cb021adb8c6e7e0b27d272b7ee7d647746198813cb1ac7019bf231031744b875",
+      "size": 1651
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "74e66d1c045c3540af30dd26a0768de771ce3acc0252a4e6664d749b37f4f138",
+      "from": "20261212T1400Z",
+      "name": "jersey.search.from-74e66d1c045c.patch",
+      "sha256": "8c13e5508623aed4b6b900692cb6928284b707a3d11032c125a6c6f20bf32452",
+      "size": 603
+     }
+    ]
+   },
+   "region": "jersey",
+   "release": "data-2026-12-13-r49082354498",
+   "sequenceNumber": 124920,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-13T07:00:00Z"
+  }
+ ],
+ "day": "20261213",
+ "epoch": "ad3333f876efb610",
+ "region": "jersey",
+ "schema": 1
+}
