@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T10:58:53Z",
+   "epoch": "27530960232641f6",
+   "epoch_started": "2026-12-11T23:05:05Z",
+   "files": {
+    "areas": {
+     "name": "albania.areas",
+     "sha256": "844da2ee9ce3de4504eb10ae0f3dd4d26875ef6b62b35a0a2bf07b953c2cc3dc",
+     "size": 34233
+    },
+    "hxb": {
+     "name": "albania.1m.hxb",
+     "sha256": "ddc238e2f51903037e905250b1b85968bf9e7cd6e41e919fb7b83ab0b400ca85",
+     "size": 13196648
+    },
+    "route": {
+     "name": "albania.route",
+     "sha256": "a0e14bd09704bcee7e946d3d67ecd2a07b5c7dfb07b38cc572e168d18bacd124",
+     "size": 4513960
+    },
+    "search": {
+     "name": "albania.search",
+     "sha256": "e2e4865b7e6f2ecfd701bf338b45558bb1e295dd3d64866cf73c15c6401e9927",
+     "size": 3333873
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "506b17e4855b96949adff1c32f85991f7302f262ac322755b658d12d51daedaa",
+      "from": "20261214T0300Z",
+      "name": "albania.20261214T1000Z.areas.from-506b17e4855b.patch",
+      "sha256": "7d1c5e1c85ccdfb6c10ebc9c80765e5a6aee23d205e8fcb4ea66f0b4e33595d1",
+      "size": 121
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "f650ed78c76a9f44ca6fb3b9df2574fa1f378c3338a5eadcd8fcf9e440f1adbb",
+      "from": "20261214T0300Z",
+      "name": "albania.20261214T1000Z.1m.from-f650ed78c76a.patch",
+      "sha256": "27880de256d0878c7854de6c28e51594ebb22a5e5478b63dccf384f3ddcf9354",
+      "size": 4874
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "2b83b3d6d5915435239f36c4b9d6bb9d499bdd43a45cb9a96f775f2be8231441",
+      "from": "20261214T0300Z",
+      "name": "albania.20261214T1000Z.route.from-2b83b3d6d591.patch",
+      "sha256": "4db9399b69b843e34905482d7a7108f2ea05504c78ffc07c99243786fdb5e165",
+      "size": 2414
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "793173d67d20dd778b22659789ad0f32565e562b420baf79780023f14cedbdf8",
+      "from": "20261214T0300Z",
+      "name": "albania.20261214T1000Z.search.from-793173d67d20.patch",
+      "sha256": "6873b965e3b861553e4bc18aebceaf29170aa2524b9a82174984e97772fc2e29",
+      "size": 606
+     }
+    ]
+   },
+   "region": "albania",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
