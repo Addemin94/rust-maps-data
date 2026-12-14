@@ -8763,66 +8763,66 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261214T0300Z",
-        "release": "data-2026-12-14-r49207566029",
-        "full": true,
-        "level": 1,
-        "timestamp": "2026-12-14T03:00:00Z",
-        "sequenceNumber": 124940,
-        "built": "2026-12-14T04:17:48Z",
+        "build": "20261214T1000Z",
+        "release": "patches-2026-12-14",
+        "full": false,
+        "level": 0,
+        "timestamp": "2026-12-14T10:00:00Z",
+        "sequenceNumber": 124947,
+        "built": "2026-12-14T10:57:15Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "25c67b7789deefd5",
         "epoch_started": "2026-12-11T23:47:34Z",
         "files": {
           "hxb": {
             "name": "poland.1m.hxb",
-            "size": 572241241,
-            "sha256": "b43f19644094b8e41deb6f30545cdc3333a6dad4d58254dffaef27da005a01ce",
+            "size": 572281975,
+            "sha256": "a03e6283e6c931dd786d0a1278deefbaccf772e124034946fc170a1de3630839",
             "patches": [
               {
-                "name": "poland.1m.from-0a6290d0ec48.patch",
-                "size": 19479059,
-                "sha256": "45a1839bfb100b5f9faa959ffcbe90a9eaa2655da3e95ab32a078d73ccc13eff",
-                "base_sha256": "0a6290d0ec487f83c042632d931869215eb590d2deda624b2122e819e3bb39d1"
+                "name": "poland.20261214T1000Z.1m.from-b43f19644094.patch",
+                "size": 5084450,
+                "sha256": "7566a3f5fb82aa97fd704ee4f29f81736e1cf4c696a8636e975db5f213a81b09",
+                "base_sha256": "b43f19644094b8e41deb6f30545cdc3333a6dad4d58254dffaef27da005a01ce"
               }
             ]
           },
           "route": {
             "name": "poland.route",
-            "size": 239651032,
-            "sha256": "39409e5c57474ae8e32da624d569acd6ed268e6c95f2d77ebf3351e018607bb4",
+            "size": 239673032,
+            "sha256": "4155913b09e752e635262f28166efbabc632d585d9af97d1d67a029f6cf414b8",
             "patches": [
               {
-                "name": "poland.route.from-d26d064eabe2.patch",
-                "size": 2936130,
-                "sha256": "d4fabe58c7b7a076bb0f2e42bbea25bac75f781f382b063df603231cdeea1e1f",
-                "base_sha256": "d26d064eabe275610f90b8d8e4be40ad2ab394619689eb92de6e8b29a273ca73"
+                "name": "poland.20261214T1000Z.route.from-39409e5c5747.patch",
+                "size": 470186,
+                "sha256": "51158190fa65400e1f8610fb3f0253de7776203cb3ff3c27723cf311603df1f1",
+                "base_sha256": "39409e5c57474ae8e32da624d569acd6ed268e6c95f2d77ebf3351e018607bb4"
               }
             ]
           },
           "areas": {
             "name": "poland.areas",
-            "size": 2086402,
-            "sha256": "1482ab64e8ea6e76296b594d1041b78df14b4e38bb3839b47b2e1129a19c0775",
+            "size": 2086476,
+            "sha256": "d3c525ff2398b7109fad39bbd1f6d1d484a2965af258bce83d50b20a7773dde7",
             "patches": [
               {
-                "name": "poland.areas.from-a42ed4825f2b.patch",
-                "size": 31480,
-                "sha256": "cccfe59b9439bf05c363fc7da0e3d9e42fd9a5a8e1aafa7333073f435d3318c4",
-                "base_sha256": "a42ed4825f2b47d388a1a7a0005162f1e0f7dd187b44e3bd57ae633ba91b5ec9"
+                "name": "poland.20261214T1000Z.areas.from-1482ab64e8ea.patch",
+                "size": 46541,
+                "sha256": "add0536515fc57018165ee2d9e27764a6848ffaf62bcb09293e6cb933b8e8aaf",
+                "base_sha256": "1482ab64e8ea6e76296b594d1041b78df14b4e38bb3839b47b2e1129a19c0775"
               }
             ]
           },
           "search": {
             "name": "poland.search",
-            "size": 178551962,
-            "sha256": "e62706c99f4938e34245cb81a294edf840d3b1fd2ee70c8cef91062f8c7c0aaa",
+            "size": 178553640,
+            "sha256": "89fb86886e590fd99e1ae72021ec8a0dd02047dfe39fa92e814bcd5000c323da",
             "patches": [
               {
-                "name": "poland.search.from-263cbba394e1.patch",
-                "size": 32609,
-                "sha256": "ebf24c491d059cd05441f62e27c386519c1d4b7f8b2f44c6e54d45832448a1ff",
-                "base_sha256": "263cbba394e16d03895ed37bd586cf5c9715b7e7693a4d98d7accde18f51ddc6"
+                "name": "poland.20261214T1000Z.search.from-e62706c99f49.patch",
+                "size": 5118,
+                "sha256": "ff76e4de1420630ef048ce3198d8ecbb2c8f9607928355ae80b26e2cf1b71c2d",
+                "base_sha256": "e62706c99f4938e34245cb81a294edf840d3b1fd2ee70c8cef91062f8c7c0aaa"
               }
             ]
           }
@@ -8834,38 +8834,6 @@
             "20261212",
             "20261213",
             "20261214"
-          ]
-        },
-        "bundle": {
-          "name": "poland.tar.zst",
-          "size": 831922550,
-          "sha256": "b998a68485718b1daec9bda2a6e926af30dfe92ed5a4121859b26ecfb732d5c6",
-          "members": [
-            {
-              "name": "poland.1m.hxb",
-              "size": 572241241,
-              "sha256": "b43f19644094b8e41deb6f30545cdc3333a6dad4d58254dffaef27da005a01ce"
-            },
-            {
-              "name": "poland.route",
-              "size": 239651032,
-              "sha256": "39409e5c57474ae8e32da624d569acd6ed268e6c95f2d77ebf3351e018607bb4"
-            },
-            {
-              "name": "poland.areas",
-              "size": 2086402,
-              "sha256": "1482ab64e8ea6e76296b594d1041b78df14b4e38bb3839b47b2e1129a19c0775"
-            },
-            {
-              "name": "poland.search",
-              "size": 178551962,
-              "sha256": "e62706c99f4938e34245cb81a294edf840d3b1fd2ee70c8cef91062f8c7c0aaa"
-            },
-            {
-              "name": "poland.coverage.geojson",
-              "size": 5743,
-              "sha256": "6750b390fd539bb9823fc2a4ffec6ff3c98d66d988c0c2edccea4ab2a3ee6be8"
-            }
           ]
         }
       }
@@ -11177,6 +11145,6 @@
       }
     }
   },
-  "updated": "2026-12-14T10:57:40Z",
+  "updated": "2026-12-14T10:57:45Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
