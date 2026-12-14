@@ -9885,13 +9885,13 @@
       }
     },
     "ukraine": {
-      "release": "data-2026-12-11-r48839658941",
-      "timestamp": "2026-12-11T17:00:00Z",
-      "sequenceNumber": 124882,
-      "pipeline_version": "hxb5-route8-ovl2-areas3-search2",
+      "release": "data-2026-12-14-r49268303739",
+      "timestamp": "2026-12-14T10:00:00Z",
+      "sequenceNumber": 124947,
+      "pipeline_version": "hxb5-route8-ovl2-areas3-search2-r2",
       "tolerance_m": 1,
-      "code_sha": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e",
-      "built": "2026-12-11T18:29:31Z",
+      "code_sha": "efb55476b0a57a19215bb3f404e26c80e56c230c",
+      "built": "2026-12-14T11:01:15Z",
       "formats": {
         "hxb": 5,
         "route": 8,
@@ -9903,125 +9903,158 @@
       "files": {
         "hxb": {
           "name": "ukraine.1m.hxb",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.1m.hxb",
-          "size": 246260702,
-          "sha256": "7304231c39fa882bb8c05e1a67d7c15207664a5b0d585082fda61c0851f78add",
+          "size": 245346581,
+          "sha256": "250a32bb65be5bf6a765028c13dedd8ef44052ca2c45b913884d52250cd98958",
           "patches": []
         },
         "route": {
           "name": "ukraine.route",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.route",
-          "size": 91335344,
-          "sha256": "1e2e8539fb291efd62699376ab924ffda67654d2f7049d2c82af45f78707fd33"
+          "size": 91290680,
+          "sha256": "c7f73d637d0d52bd1ef7738d6dd921e6cc667967193608a8a7e764080fde988d"
         },
         "areas": {
           "name": "ukraine.areas",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.areas",
-          "size": 526237,
-          "sha256": "613eed574ef1a5894dcb5ae8ce545dc9085c596a97a2d285dde28bfd69d06d3a"
+          "size": 515498,
+          "sha256": "9f6674a60fd1c12ce77c7b6ac4b7eb12337fd64065ee3717f2adf2d9379a6c86"
         },
         "search": {
           "name": "ukraine.search",
-          "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.search",
-          "size": 77052976,
-          "sha256": "2ae6167f84e1501a95d62acc8e24c4aab3df83053a6bade070dbe559d4a8c4a4"
+          "size": 76858779,
+          "sha256": "4ed64bfce328d156cad66d934559542b60ed70cb7827b0d57427e7ece2974b0b"
         }
       },
-      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.manifest.json",
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49268303739/ukraine.manifest.json",
+      "bundle": {
+        "name": "ukraine.tar.zst",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49268303739/ukraine.tar.zst",
+        "size": 339722872,
+        "sha256": "6259bdc22bd6d344abd3c9d3853301e38b6b91b372886e2b0481f520cc60ffdb",
+        "members": [
+          {
+            "name": "ukraine.1m.hxb",
+            "size": 245346581,
+            "sha256": "250a32bb65be5bf6a765028c13dedd8ef44052ca2c45b913884d52250cd98958"
+          },
+          {
+            "name": "ukraine.route",
+            "size": 91290680,
+            "sha256": "c7f73d637d0d52bd1ef7738d6dd921e6cc667967193608a8a7e764080fde988d"
+          },
+          {
+            "name": "ukraine.areas",
+            "size": 515498,
+            "sha256": "9f6674a60fd1c12ce77c7b6ac4b7eb12337fd64065ee3717f2adf2d9379a6c86"
+          },
+          {
+            "name": "ukraine.search",
+            "size": 76858779,
+            "sha256": "4ed64bfce328d156cad66d934559542b60ed70cb7827b0d57427e7ece2974b0b"
+          },
+          {
+            "name": "ukraine.coverage.geojson",
+            "size": 47877,
+            "sha256": "86f65a6a7cad97e5b2c55b2d72039b39e6f2cc433f85879f811ef19be2abf8e0"
+          }
+        ]
+      },
       "binaries": {
-        "tag": "bin-0.1.0-3faf7be",
-        "version": "0.1.0-3faf7be",
-        "commit": "3faf7bea41c7d69ff624b3c7be41aeefd2b0368e"
+        "tag": "bin-0.1.0-efb5547",
+        "version": "0.1.0-efb5547",
+        "commit": "efb55476b0a57a19215bb3f404e26c80e56c230c"
       },
       "source": {
-        "name": "geofabrik",
-        "url": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf",
-        "sha256": "0447f0aceaec9cb32a3f02f1ffce24803f34f93a9c4ff65400a17eb747e5a766",
-        "size": 887221491,
-        "timestamp": "2026-12-11T17:00:00Z"
+        "name": "openstreetmap.fr-europe",
+        "url": "https://download.openstreetmap.fr/extracts/europe-latest.osm.pbf",
+        "sha256": "d03cc504af17f2db34ec675aab0dde44c7add78293472c8f943d4a230f6ec241",
+        "size": 1048200729,
+        "timestamp": "2026-12-14T10:00:00Z"
       },
       "coverage": {
         "name": "ukraine.coverage.geojson",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-11-r48839658941/ukraine.coverage.geojson",
-        "size": 13004,
-        "sha256": "75b2be841f4eb720b75368408bddd19565eac54f6828ddbc2e4cfe0dfd7ea40a",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49268303739/ukraine.coverage.geojson",
+        "size": 47877,
+        "sha256": "86f65a6a7cad97e5b2c55b2d72039b39e6f2cc433f85879f811ef19be2abf8e0",
         "bbox": [
-          22.13264,
-          44.00862,
-          40.23811,
-          52.3865
+          22.137059,
+          44.184598,
+          40.2278093,
+          52.3797464
         ],
-        "source": "geofabrik"
+        "source": "openstreetmap.fr-europe"
       },
       "head": {
-        "build": "20261211T2000Z",
-        "release": "patches-2026-12-11",
-        "full": false,
-        "level": 0,
-        "timestamp": "2026-12-11T20:00:00Z",
-        "sequenceNumber": 124885,
-        "built": "2026-12-11T20:58:50Z",
+        "build": "20261214T1000Z",
+        "release": "data-2026-12-14-r49268303739",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-14T10:00:00Z",
+        "sequenceNumber": 124947,
+        "built": "2026-12-14T11:01:15Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
-        "epoch": "09c059c4769343bf",
-        "epoch_started": "2026-12-11T18:29:31Z",
+        "epoch": "4e3eaa10440a5a8f",
+        "epoch_started": "2026-12-14T11:01:15Z",
         "files": {
           "hxb": {
             "name": "ukraine.1m.hxb",
-            "size": 246266856,
-            "sha256": "e749956a98ead1183add961d9fbf558a6738801154745b397e929a84892bfca6",
-            "patches": [
-              {
-                "name": "ukraine.20261211T2000Z.1m.from-7304231c39fa.patch",
-                "size": 1856570,
-                "sha256": "b5ca899fa1881c84a297e7cdd2ae474abeda0257ef934f69a9d977bdfd42ed30",
-                "base_sha256": "7304231c39fa882bb8c05e1a67d7c15207664a5b0d585082fda61c0851f78add"
-              }
-            ]
+            "size": 245346581,
+            "sha256": "250a32bb65be5bf6a765028c13dedd8ef44052ca2c45b913884d52250cd98958",
+            "patches": []
           },
           "route": {
             "name": "ukraine.route",
-            "size": 91336176,
-            "sha256": "4aefa45f14afcff025903f28b85373ecdd373089716a07f31867fa9c9426eaa5",
-            "patches": [
-              {
-                "name": "ukraine.20261211T2000Z.route.from-1e2e8539fb29.patch",
-                "size": 129732,
-                "sha256": "f21f929f0acfb1d0dce82735dfe5a6293d956325cdb80acb2af93510be856234",
-                "base_sha256": "1e2e8539fb291efd62699376ab924ffda67654d2f7049d2c82af45f78707fd33"
-              }
-            ]
+            "size": 91290680,
+            "sha256": "c7f73d637d0d52bd1ef7738d6dd921e6cc667967193608a8a7e764080fde988d",
+            "patches": []
           },
           "areas": {
             "name": "ukraine.areas",
-            "size": 526237,
-            "sha256": "7259e22fd2a4cdb70ac548e12f10a666d93f4ad608a5a4a3aa3fedb33b428d9b",
-            "patches": [
-              {
-                "name": "ukraine.20261211T2000Z.areas.from-613eed574ef1.patch",
-                "size": 181,
-                "sha256": "4089bc31063f467cc4c6a514279459b0e137ec4b8ebc3818a2e870e1b75fbb34",
-                "base_sha256": "613eed574ef1a5894dcb5ae8ce545dc9085c596a97a2d285dde28bfd69d06d3a"
-              }
-            ]
+            "size": 515498,
+            "sha256": "9f6674a60fd1c12ce77c7b6ac4b7eb12337fd64065ee3717f2adf2d9379a6c86",
+            "patches": []
           },
           "search": {
             "name": "ukraine.search",
-            "size": 77054477,
-            "sha256": "c85939f4ee0c28b59fdcbe25c0e253846d598ff0f6e0baa6056e3c87b01ce03b",
-            "patches": [
-              {
-                "name": "ukraine.20261211T2000Z.search.from-2ae6167f84e1.patch",
-                "size": 2847,
-                "sha256": "310f51b07a5133c57b234b2f0faf6e26e5b1be863d71122648a1e1846b3eb24b",
-                "base_sha256": "2ae6167f84e1501a95d62acc8e24c4aab3df83053a6bade070dbe559d4a8c4a4"
-              }
-            ]
+            "size": 76858779,
+            "sha256": "4ed64bfce328d156cad66d934559542b60ed70cb7827b0d57427e7ece2974b0b",
+            "patches": []
           }
         },
         "graph": {
-          "path": "graph/ukraine/09c059c4769343bf",
+          "path": "graph/ukraine/4e3eaa10440a5a8f",
           "days": [
-            "20261211"
+            "20261214"
+          ]
+        },
+        "bundle": {
+          "name": "ukraine.tar.zst",
+          "size": 339722872,
+          "sha256": "6259bdc22bd6d344abd3c9d3853301e38b6b91b372886e2b0481f520cc60ffdb",
+          "members": [
+            {
+              "name": "ukraine.1m.hxb",
+              "size": 245346581,
+              "sha256": "250a32bb65be5bf6a765028c13dedd8ef44052ca2c45b913884d52250cd98958"
+            },
+            {
+              "name": "ukraine.route",
+              "size": 91290680,
+              "sha256": "c7f73d637d0d52bd1ef7738d6dd921e6cc667967193608a8a7e764080fde988d"
+            },
+            {
+              "name": "ukraine.areas",
+              "size": 515498,
+              "sha256": "9f6674a60fd1c12ce77c7b6ac4b7eb12337fd64065ee3717f2adf2d9379a6c86"
+            },
+            {
+              "name": "ukraine.search",
+              "size": 76858779,
+              "sha256": "4ed64bfce328d156cad66d934559542b60ed70cb7827b0d57427e7ece2974b0b"
+            },
+            {
+              "name": "ukraine.coverage.geojson",
+              "size": 47877,
+              "sha256": "86f65a6a7cad97e5b2c55b2d72039b39e6f2cc433f85879f811ef19be2abf8e0"
+            }
           ]
         }
       }
@@ -10237,6 +10270,6 @@
       }
     }
   },
-  "updated": "2026-12-14T11:14:42Z",
+  "updated": "2026-12-14T11:15:07Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
