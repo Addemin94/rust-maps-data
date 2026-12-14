@@ -1321,3 +1321,116 @@ class Bundles(unittest.TestCase):
 def argparse_ns(**k):
     import argparse
     return argparse.Namespace(**k)
+
+
+planet_diffs = load("planet_diffs")
+schedule = load("schedule")
+
+
+class PlanetDiffs(unittest.TestCase):
+    """planet_diffs.py: the planet-diffs release store, per-region fetch."""
+
+    def test_wanted_and_names(self):
+        self.assertEqual(planet_diffs.wanted(10, 12), [(10, "osc.gz"), (11, "osc.gz"), (12, "osc.gz"), (9, "state.txt"), (12, "state.txt")])
+        self.assertEqual(planet_diffs.asset_name(124941, "osc.gz"), "000124941.osc.gz")
+        self.assertEqual(planet_diffs.parse_asset("000124941.state.txt"), (124941, "state.txt"))
+        self.assertIsNone(planet_diffs.parse_asset("x.osc.gz"))
+
+    def test_expired(self):
+        names = ["000000100.osc.gz", "000000100.state.txt", "000000150.osc.gz", "README"]
+        self.assertEqual(planet_diffs.expired(names, 300, 192), ["000000100.osc.gz", "000000100.state.txt"])
+
+    def test_fetch_only_the_range_from_the_bases_sequence(self):
+        got = []
+        files = {f"{s:09d}.osc.gz": b"\x1f\x8bdiff" for s in range(95, 106)}
+        files |= {f"{s:09d}.state.txt": b"sequenceNumber=%d\n" % s for s in range(95, 106)}
+
+        def fake_get(url, tries=4, sleep=None):
+            name = url.rsplit("/", 1)[1]
+            got.append(name)
+            if "/releases/download/planet-diffs/" not in url or name not in files:
+                raise RuntimeError("404")
+            return files[name]
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(planet_diffs, "get", fake_get):
+            bases = os.path.join(d, "bases.json")
+            with open(bases, "w") as f:
+                json.dump({"pbf": {"sequence": 99, "base_url": "https://planet.example/replication/hour/"}}, f)
+            planet_diffs.main(["fetch", "--from", "101", "--to", "103", "--dir", os.path.join(d, "diffs"),
+                               "--url", "https://planet.example/replication/hour", "--bases", bases, "--repo", "o/r"])
+            self.assertEqual(sorted(got), sorted(["000000100.osc.gz", "000000101.osc.gz", "000000102.osc.gz", "000000103.osc.gz",
+                                                  "000000099.state.txt", "000000103.state.txt"]))
+            self.assertTrue(os.path.isfile(os.path.join(d, "diffs", "000", "000", "100.osc.gz")))
+            self.assertTrue(os.path.isfile(os.path.join(d, "diffs", "000", "000", "099.state.txt")))
+
+    def test_fetch_missing_file_comes_from_the_planet(self):
+        def fake_get(url, tries=4, sleep=None):
+            if "/releases/download/" in url:
+                raise RuntimeError("404")
+            return b"sequenceNumber=1\n" if url.endswith(".state.txt") else b"\x1f\x8bdiff"
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(planet_diffs, "get", fake_get), \
+                mock.patch.object(planet_diffs.time, "sleep", lambda s: None):
+            planet_diffs.main(["fetch", "--from", "5", "--to", "5", "--dir", d, "--url", "https://planet.example/h", "--repo", "o/r"])
+            self.assertTrue(os.path.isfile(os.path.join(d, "000", "000", "005.osc.gz")))
+
+
+class StateSave(unittest.TestCase):
+    def test_state_save_days_and_diffs_retention(self):
+        cfg = {"patches": {}, "regions": [{"id": "a", "enabled": True}, {"id": "b", "enabled": True, "state_save_days": 7},
+                                          {"id": "c", "enabled": False, "state_save_days": 30}]}
+        pc = builder_state.patch_cfg(cfg)
+        self.assertEqual(builder_state.state_save_days(pc, cfg["regions"][0]), 1)
+        self.assertEqual(builder_state.state_save_days(pc, cfg["regions"][1]), 7)
+        self.assertEqual(builder_state.diffs_keep_hours(cfg), 9 * 24)
+        self.assertEqual(builder_state.diffs_keep_hours({"regions": [{"id": "a", "enabled": True}]}), 8 * 24)
+
+    def test_pbf_size_order(self):
+        self.assertEqual(check_updates.pbf_size({"size": 5}, {"source": {"size": 9}}), 5)
+        self.assertEqual(check_updates.pbf_size(None, {"source": {"size": 9}}), 9)
+        self.assertIsNone(check_updates.pbf_size(None, {}))
+
+
+class Schedule(unittest.TestCase):
+    """schedule.py: one build per 6-hour slot, robust to dropped ticks."""
+
+    import datetime as _dt
+    T = staticmethod(lambda s: Schedule._dt.datetime.fromisoformat(s + "+00:00"))
+
+    def latest(self, ts):
+        return {"regions": {"a": {"timestamp": "2026-12-14T00:00:00Z", "head": {"timestamp": ts}}, "b": {"timestamp": "2026-12-13T00:00:00Z"}}}
+
+    def mkrun(self, status="completed", event="workflow_dispatch", actor="github-actions[bot]", created="2026-12-14T06:17:00Z", wf="build-maps"):
+        return {"workflow": wf, "status": status, "event": event, "actor": actor, "created_at": created}
+
+    def test_due_when_the_slot_has_no_data(self):
+        go, why = schedule.decide(self.T("2026-12-14T06:17:00"), self.latest("2026-12-14T03:00:00Z"), [])
+        self.assertTrue(go, why)
+
+    def test_dropped_ticks_dispatch_later_in_the_slot(self):
+        go, _ = schedule.decide(self.T("2026-12-14T09:47:00"), self.latest("2026-12-14T03:00:00Z"), [self.mkrun(created="2026-12-14T00:20:00Z")])
+        self.assertTrue(go)
+
+    def test_slot_already_built(self):
+        go, why = schedule.decide(self.T("2026-12-14T07:17:00"), self.latest("2026-12-14T06:00:00Z"), [])
+        self.assertFalse(go)
+        self.assertIn("already built", why)
+
+    def test_active_run_blocks(self):
+        for st in ("queued", "in_progress", "waiting", "pending"):
+            go, _ = schedule.decide(self.T("2026-12-14T12:17:00"), self.latest("2026-12-14T03:00:00Z"), [self.mkrun(status=st, wf="bases")])
+            self.assertFalse(go)
+
+    def test_one_gate_dispatch_per_slot(self):
+        # The slot's run finished without data of this slot (or failed): retried next slot, not every 30 minutes.
+        go, why = schedule.decide(self.T("2026-12-14T07:47:00"), self.latest("2026-12-14T05:00:00Z"), [self.mkrun(created="2026-12-14T06:17:30Z")])
+        self.assertFalse(go)
+        self.assertIn("next slot", why)
+        # A manual dispatch does not use up the slot; the gate's own does.
+        go, _ = schedule.decide(self.T("2026-12-14T07:47:00"), self.latest("2026-12-14T05:00:00Z"), [self.mkrun(actor="someone", created="2026-12-14T06:17:30Z")])
+        self.assertTrue(go)
+
+    def test_late_run_does_not_use_up_the_next_slot(self):
+        # Dispatched at 11:47, data to 11:00, finished 12:40: slot 12 is still due.
+        go, _ = schedule.decide(self.T("2026-12-14T12:47:00"), self.latest("2026-12-14T11:00:00Z"), [self.mkrun(created="2026-12-14T11:47:00Z")])
+        self.assertTrue(go)

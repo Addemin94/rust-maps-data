@@ -1,23 +1,44 @@
 #!/usr/bin/env python3
-"""Downloads the OSM planet's replication diffs once per pipeline run (the `diffs` job of
-build-maps.yml), for every region job to clip to its own polygon (`rust-maps builder --poly`).
+"""The OSM planet's hourly replication diffs for the region jobs (build-maps.yml), each clipped
+per region (`rust-maps builder --poly`). They are kept as assets of the release `planet-diffs`
+(a prerelease, not map data: `check`, `prune` and latest.json ignore it), one asset per file:
+`<sequence:09d>.osc.gz` and `<sequence:09d>.state.txt`. Each diff is downloaded from the planet
+once, whatever the number of regions and runs, and each region job fetches only the files of its
+own range from the release's public download URLs (no API calls).
 
-  planet_diffs.py --url https://planet.openstreetmap.org/replication/hour --from N --to M --dir DIR
+  planet_diffs.py sync --url https://planet.openstreetmap.org/replication/hour --from N --to M
+                       [--repo R] [--keep-hours H] [--dir DIR]
+      (the `diffs` job; GH_TOKEN with contents: write) Uploads the diffs N..M (and their state
+      files, plus the state of N-1) that the release lacks, downloading them from the planet one
+      request per file with a pause, IPv4 first (runners may resolve IPv6 addresses they cannot
+      reach), each retried; then deletes the assets more than H hours (sequences) older than M.
 
-Writes DIR/AAA/BBB/CCC.osc.gz for N..M and the state files of N-1 and M (osmosis layout, as
-`rust-maps osc-fetch` does), one request per file with a pause, IPv4 first (runners may resolve
-IPv6 addresses they cannot reach), each retried. 6 hourly files per 6-hour run, whatever the number
-of regions.
+  planet_diffs.py fetch --from N --to M --dir DIR [--repo R] [--url PLANET_URL]
+      (a region job) Writes DIR/AAA/BBB/CCC.osc.gz for N..M and the state files of N-1 and M
+      (osmosis layout, as `rust-maps osc-fetch` does) from the release, a few in parallel; a
+      file the release lacks (a race with `sync`, a pruned one) comes from the planet instead.
+
+  planet_diffs.py --url URL --from N --to M --dir DIR
+      (the old form) Downloads N..M from the planet into DIR (osmosis layout), skipping files
+      present.
 """
 
 import argparse
+import concurrent.futures
+import json
 import os
+import re
 import socket
+import subprocess
 import sys
+import tempfile
 import time
+import urllib.error
 import urllib.request
 
 UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
+TAG = "planet-diffs"
+MAX_RANGE = 24 * 31
 _orig_getaddrinfo = socket.getaddrinfo
 
 
@@ -29,16 +50,21 @@ def _ipv4_first(*a, **k):
 socket.getaddrinfo = _ipv4_first
 
 
-def get(url, tries=4):
+def get(url, tries=4, sleep=time.sleep):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=120) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 404:
+                break
+            sleep(5 * (i + 1))
         except Exception as e:
             last = e
-            time.sleep(5 * (i + 1))
+            sleep(5 * (i + 1))
     raise RuntimeError(f"{url}: {last}")
 
 
@@ -47,38 +73,222 @@ def path(seq):
     return f"{s[:3]}/{s[3:6]}/{s[6:]}"
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--url", required=True)
-    ap.add_argument("--from", dest="first", type=int, required=True)
-    ap.add_argument("--to", dest="last", type=int, required=True)
-    ap.add_argument("--dir", required=True)
-    ap.add_argument("--delay", type=float, default=1.0)
-    a = ap.parse_args()
-    url = a.url.rstrip("/")
-    if a.last - a.first > 24 * 31:
-        sys.exit(f"{a.last - a.first + 1} diffs: more than a month; refusing (start regions from fresher extracts)")
+def asset_name(seq, kind):
+    """kind: 'osc.gz' | 'state.txt'."""
+    return f"{seq:09d}.{kind}"
+
+
+def parse_asset(name):
+    m = re.fullmatch(r"(\d{9})\.(osc\.gz|state\.txt)", name)
+    return (int(m.group(1)), m.group(2)) if m else None
+
+
+def wanted(first, last):
+    """[(seq, kind)] a region building first..last needs."""
+    out = [(s, "osc.gz") for s in range(first, last + 1)]
+    out += [(s, "state.txt") for s in sorted({first - 1, last}) if s >= 0]
+    return out
+
+
+def check_range(first, last):
+    if last < first - 1:
+        sys.exit(f"bad range {first}..{last}")
+    if last - first > MAX_RANGE:
+        sys.exit(f"{last - first + 1} diffs: more than a month; refusing (start regions from fresher extracts)")
+
+
+def valid(kind, b):
+    return b.startswith(b"\x1f\x8b") if kind == "osc.gz" else b"sequenceNumber" in b
+
+
+def planet_get(url, seq, kind):
+    b = get(f"{url.rstrip('/')}/{path(seq)}.{kind}")
+    if not valid(kind, b):
+        raise RuntimeError(f"planet {path(seq)}.{kind}: not a valid {kind}")
+    return b
+
+
+def expired(names, last, keep_hours):
+    """Asset names older than keep_hours sequences before `last` (hourly stream)."""
+    out = []
+    for n in names:
+        p = parse_asset(n)
+        if p and p[0] < last - keep_hours:
+            out.append(n)
+    return out
+
+
+# ---- sync (the diffs job) ----
+
+def gh(args, check=True):
+    p = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.strip()}")
+    return p.stdout
+
+
+def release(repo):
+    p = subprocess.run(["gh", "api", f"repos/{repo}/releases/tags/{TAG}"], capture_output=True, text=True)
+    if p.returncode == 0:
+        return json.loads(p.stdout)
+    body = json.dumps({"tag_name": TAG, "name": "Planet diffs cache (not map data)", "prerelease": True, "make_latest": "false",
+                       "body": "The planet's hourly replication diffs the region builds clip (build-maps.yml, scripts/planet_diffs.py). "
+                               "A cache, not map data: replaced continuously."})
+    p = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/releases", "--input", "-"], input=body, capture_output=True, text=True)
+    if p.returncode == 0:
+        return json.loads(p.stdout)
+    time.sleep(5)  # created meanwhile by another run
+    return json.loads(gh(["api", f"repos/{repo}/releases/tags/{TAG}"]))
+
+
+def list_assets(repo, rel_id):
+    out = gh(["api", "--paginate", f"repos/{repo}/releases/{rel_id}/assets?per_page=100", "--jq", ".[] | [.id, .name, .size] | @tsv"])
+    res = {}
+    for line in out.splitlines():
+        i, n, s = line.split("\t")
+        res[n] = {"id": int(i), "name": n, "size": int(s)}
+    return res
+
+
+def cmd_sync(a):
+    check_range(a.first, a.last)
+    if a.keep_hours is None:
+        a.keep_hours = 24 * 8
+        if a.config:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import builder_state
+            with open(a.config) as f:
+                a.keep_hours = builder_state.diffs_keep_hours(json.load(f))
+    rel = release(a.repo)
+    have = list_assets(a.repo, rel["id"])
+    todo = [(s, k) for s, k in wanted(a.first, a.last) if asset_name(s, k) not in have or have[asset_name(s, k)]["size"] == 0]
+    d = a.dir or tempfile.mkdtemp(prefix="planet-diffs-")
+    os.makedirs(d, exist_ok=True)
+    size, files = 0, []
+    for i, (s, k) in enumerate(todo):
+        b = planet_get(a.url, s, k)
+        p = os.path.join(d, asset_name(s, k))
+        with open(p, "wb") as f:
+            f.write(b)
+        files.append(p)
+        size += len(b)
+        if len(files) == 20 or i == len(todo) - 1:  # gh uploads the files of one call concurrently
+            gh(["release", "upload", TAG, *files, "--repo", a.repo, "--clobber"])
+            for x in files:
+                os.remove(x)
+            files = []
+        time.sleep(a.delay)
+    old = expired(have, a.last, a.keep_hours)
+    for n in old:
+        gh(["api", "-X", "DELETE", f"repos/{a.repo}/releases/assets/{have[n]['id']}"], check=False)
+    print(f"planet diffs {a.first}..{a.last}: {len(todo)} files downloaded from the planet ({size / 1e6:.1f} MB) and uploaded to "
+          f"{TAG}; {len(have) - len(old) + len(todo)} assets kept, {len(old)} older than {a.keep_hours} h deleted")
+
+
+# ---- fetch (a region job) ----
+
+def cmd_fetch(a):
+    if a.bases and os.path.isfile(a.bases):
+        # The restored OSM state's own sequence (same stream): exactly where the builder starts.
+        with open(a.bases) as f:
+            pbf = (json.load(f) or {}).get("pbf") or {}
+        same = a.url and (pbf.get("base_url") or "").rstrip("/") == a.url.rstrip("/")
+        if same and isinstance(pbf.get("sequence"), int):
+            a.first = pbf["sequence"] + 1 if a.first is None else min(a.first, pbf["sequence"] + 1)
+    if a.first is None:
+        sys.exit("no start: neither --from nor an OSM state of this stream in --bases")
+    check_range(a.first, a.last)
+    base = f"https://github.com/{a.repo}/releases/download/{TAG}"
+    todo = []
+    for s, k in wanted(a.first, a.last):
+        p = os.path.join(a.dir, f"{path(s)}.{k}")
+        if not os.path.isfile(p):
+            todo.append((s, k, p))
+    missing = []
+
+    def one(item):
+        s, k, p = item
+        try:
+            b = get(f"{base}/{asset_name(s, k)}", tries=3)
+            if not valid(k, b):
+                raise RuntimeError("invalid")
+        except Exception:
+            return item, None
+        return item, b
+
+    t, size = time.time(), 0
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        for (s, k, p), b in ex.map(one, todo):
+            if b is None:
+                missing.append((s, k, p))
+                continue
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p + ".part", "wb") as f:
+                f.write(b)
+            os.replace(p + ".part", p)
+            size += len(b)
+    for s, k, p in missing:  # rare: from the planet itself, gently
+        if not a.url:
+            sys.exit(f"{asset_name(s, k)} is not in the {TAG} release and no --url to fetch it from")
+        b = planet_get(a.url, s, k)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f:
+            f.write(b)
+        size += len(b)
+        time.sleep(1.0)
+    print(f"planet diffs {a.first}..{a.last}: {len(todo)} files ({size / 1e6:.1f} MB) in {time.time() - t:.1f} s from {TAG}"
+          + (f", {len(missing)} from the planet" if missing else ""))
+
+
+def cmd_legacy(a):
+    check_range(a.first, a.last)
     n, size = 0, 0
-    for seq in range(a.first, a.last + 1):
-        p = os.path.join(a.dir, path(seq) + ".osc.gz")
+    for s, k in wanted(a.first, a.last):
+        p = os.path.join(a.dir, f"{path(s)}.{k}")
         if os.path.isfile(p):
             continue
-        b = get(f"{url}/{path(seq)}.osc.gz")
-        if not b.startswith(b"\x1f\x8b"):
-            sys.exit(f"diff {seq} is not gzip")
+        b = planet_get(a.url, s, k)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p + ".part", "wb") as f:
             f.write(b)
         os.replace(p + ".part", p)
         n, size = n + 1, size + len(b)
         time.sleep(a.delay)
-    for seq in (a.first - 1, a.last):
-        p = os.path.join(a.dir, path(seq) + ".state.txt")
-        if seq >= 0 and not os.path.isfile(p):
-            os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, "wb") as f:
-                f.write(get(f"{url}/{path(seq)}.state.txt"))
     print(f"planet diffs {a.first}..{a.last}: {n} downloaded ({size / 1e6:.1f} MB) into {a.dir}")
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    repo = os.environ.get("DATA_REPO", "Addemin94/rust-maps-data")
+    if argv and argv[0] in ("sync", "fetch"):
+        ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+        sub = ap.add_subparsers(dest="cmd", required=True)
+        s = sub.add_parser("sync")
+        s.add_argument("--url", required=True)
+        s.add_argument("--from", dest="first", type=int, required=True)
+        s.add_argument("--to", dest="last", type=int, required=True)
+        s.add_argument("--repo", default=repo)
+        s.add_argument("--keep-hours", type=int, default=None, help="default: from --config (builder_state.diffs_keep_hours), else 192")
+        s.add_argument("--config", default=None)
+        s.add_argument("--dir", default=None)
+        s.add_argument("--delay", type=float, default=1.0)
+        f = sub.add_parser("fetch")
+        f.add_argument("--from", dest="first", type=lambda v: int(v) if v else None, default=None)
+        f.add_argument("--to", dest="last", type=int, required=True)
+        f.add_argument("--dir", required=True)
+        f.add_argument("--bases", default=None, help="builder_state fetch's bases.json: start at its OSM state's sequence + 1 when earlier")
+        f.add_argument("--repo", default=repo)
+        f.add_argument("--url", default=None, help="the planet replication URL, for files the release lacks")
+        a = ap.parse_args(argv)
+        {"sync": cmd_sync, "fetch": cmd_fetch}[a.cmd](a)
+        return
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--url", required=True)
+    ap.add_argument("--from", dest="first", type=int, required=True)
+    ap.add_argument("--to", dest="last", type=int, required=True)
+    ap.add_argument("--dir", required=True)
+    ap.add_argument("--delay", type=float, default=1.0)
+    cmd_legacy(ap.parse_args(argv))
 
 
 if __name__ == "__main__":

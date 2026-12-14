@@ -1,7 +1,7 @@
 # Map data pipeline
 
-`.github/workflows/build-maps.yml` runs **every 6 hours** (00:17, 06:17, 12:17, 18:17 UTC), when
-new binaries are released, and by hand. It turns OSM data into the on-device files and publishes
+`.github/workflows/build-maps.yml` runs **once per 6-hour UTC slot** (00, 06, 12, 18; see
+[Schedule](#schedule)), when new binaries are released, and by hand. It turns OSM data into the on-device files and publishes
 them in releases of this repository (`Addemin94/rust-maps-data`). Every region keeps its OSM data
 current with replication diffs (`patches.hourly`; see
 [Hourly builds and the patch graph](#hourly-builds-and-the-patch-graph), which despite the name
@@ -24,8 +24,13 @@ are included), each on its own, all from **openstreetmap.fr** (no other provider
 
 **Diffs and how gentle:** every region rolls forward with the **planet's hourly diffs**
 (`patches.replication`: https://planet.openstreetmap.org/replication/hour), downloaded **once per
-run** by the `diffs` job (6 files per 6-hour run whatever the number of regions; an Actions cache
-keeps the last week, so each diff is fetched once) and shared with the region jobs as an artifact.
+run** by the `diffs` job (6 files per 6-hour run whatever the number of regions, each fetched once)
+into the release **`planet-diffs`** (a prerelease, not map data; one asset per file,
+`<sequence:09d>.osc.gz` and `.state.txt`, the last 8 days or `state_save_days` + 2 days if longer;
+`scripts/planet_diffs.py sync`). Each region job fetches **only its own range** (from its OSM
+state's sequence to the run's cut-off; ~24 files, ~110 MB for a daily anchor) from the release's
+public download URLs (`planet_diffs.py fetch`, a few in parallel, no API calls); a file the
+release lacks comes from the planet.
 Each region clips them to its extract polygon (`rust-maps builder --poly`, rust-maps
 `src/osc_clip.rs`): changes to elements the region has are kept, new nodes inside the polygon,
 new ways with a node inside (with all their nodes) and relations with a member in the region;
@@ -42,7 +47,26 @@ The **base extract** is openstreetmap.fr's (or, for the regions above, cut from 
 extract), downloaded only for the first build, or every `patches.resync_days` (35) when the source has a newer one;
 a fresh extract also gets the missing nodes of ways crossing its polygon's edge (osm.fr extracts
 leave them out). The extract polygon (exact, unsimplified) is the clip polygon and the published
-coverage polygon, kept with the OSM state. Hourly instead of 6-hourly is a cron change only.
+coverage polygon, kept with the OSM state. Hourly instead of 6-hourly is a change of
+`SLOT_HOURS` in `scripts/schedule.py` only.
+
+### Schedule
+
+GitHub's scheduled events are best effort: build-maps' own cron `17 0,6,12,18 * * *` fired about
+once a day from 2026-12-12 to 12-14 (03:45, 07:32, 14:44 UTC; the other ticks were dropped — no
+run was cancelled or skipped by the concurrency group). So build-maps has no cron:
+`.github/workflows/schedule.yml` runs every 30 minutes (`17,47 * * * *`, ~15 s, no concurrency
+group, so it never waits for, replaces or cancels a build) and `scripts/schedule.py` dispatches
+build-maps (`gh workflow run`, default inputs: a normal run, not forced) when
+- no build-maps or bases run is queued, waiting or in progress;
+- the current 6-hour slot has no data yet: the newest region data time in latest.json (read
+  through the API, `head.timestamp`) is before the slot's start (a run dispatched late in a slot,
+  whose data predates the next slot, does not use that one up);
+- the gate has not dispatched in this slot already (a failed run is retried in the next slot,
+  not every 30 minutes).
+A dropped tick just means the next one, 30 minutes later, dispatches. Running it by hand with
+`dry_run` prints the decision. The concurrency group `build-maps` (`cancel-in-progress: false`)
+never cancels a running build; at most one run waits behind it.
 
 | File | What |
 |---|---|
@@ -104,8 +128,10 @@ public, and the release only becomes visible after the publish job has verified 
 2. **prepare** (`publish.py prepare`) deletes drafts older than a day (left by killed runs) and
    creates the draft release `data-YYYY-MM-DD-r<run_id>` (`-<attempt>` appended for a "re-run
    all jobs"), targeting `main`. Its tag is created only when it is published.
-3. **build** (one job per selected region, at most 2 in parallel, `fail-fast: false`): frees
-   runner disk in the background; **downloads the binaries** (`binaries.py fetch`: the x86_64
+3. **build** (one job per selected region, at most 12 in parallel, the largest PBF first so the
+   longest job starts first, `fail-fast: false`): deletes the runner's preinstalled toolchains
+   only when the region could need the space (8× its PBF + 15 GB, `pbf_size` in the matrix, above
+   what is free; ubuntu-24.04 has ~85 GB free, so no region does today); **downloads the binaries** (`binaries.py fetch`: the x86_64
    tarball and `SHA256SUMS`; the tarball's sha256 must match both `SHA256SUMS` and the resolved
    `binaries.json` **before** anything is extracted; the extraction accepts only regular files and
    directories under one top-level directory; every binary must match the tarball's
@@ -375,10 +401,17 @@ the last daily anchor:
   (`<id>.tar.zst`) over 1.9 GB is split the same way (`bundle.parts`).
 - **OSM state saves**: with planet diffs each **daily anchor** saves the rolled-forward PBF (and its
   clip polygon); the builds in between restore it and apply the diffs since the anchor again (≤ 24
-  hourly files from the run's cached download; clipping takes seconds), so the big uploads happen
-  once a day per region. With per-region diffs (no `patches.replication`) a daily anchor saves it
+  hourly files from `planet-diffs`), so the big uploads happen once a day per region. A region's
+  `state_save_days` (else `patches.state_save_days`, default 1) saves it only every N days; the
+  builds in between replay the diffs since the saved one (the release keeps N + 2 days). Measured
+  on 2026-12-14 (run 49207566029), replaying costs ~1.35 s per hourly diff for any region (the
+  prefilter reads the world-wide diffs) and ~10.6 s for Germany (prefilter, clip, blob rewrite),
+  while Germany's PBF save (5.6 GB) takes ~6 minutes: a weekly save would cost Germany more replay
+  per build (~250 s per day of age) than it saves, so every region stays at 1. The state files
+  over 1.9 GB are uploaded as parts in one `gh` call (concurrently). With per-region diffs (no `patches.replication`) a daily anchor saves it
   every `pbf_save_days` and each build keeps the diffs since in `<id>.diffs.tar`.
-- **Runner disk**: the build job deletes the runner's preinstalled toolchains (~20–30 GB), works
+- **Runner disk**: the build job deletes the runner's preinstalled toolchains (~35 GB, ~2 minutes)
+  only when the region's PBF × 8 + 15 GB exceeds the free space (~85 GB), works
   on the larger of `/` and `/mnt`, and `build_region.py` fails with a clear message when the free
   space is below ~5× the region's PBF.
 - **Asset counts** (GitHub: 1,000 per release): a daily `data-…` release holds per region its 4
@@ -602,6 +635,8 @@ release assets are limited to 2 GiB per file.
 | File | Purpose |
 |---|---|
 | `.github/workflows/build-maps.yml` | the workflow (binaries → check → prepare → build matrix → publish) |
+| `.github/workflows/schedule.yml`, `scripts/schedule.py` | the schedule: a gate every 30 minutes that dispatches build-maps once per 6-hour slot |
+| `scripts/planet_diffs.py` | the planet's hourly diffs: `sync` into the `planet-diffs` release (diffs job), `fetch` a region's range (build job) |
 | `.github/workflows/test-scripts.yml` | unit tests of the scripts on pushes and pull requests |
 | `pipeline/regions.json` | regions, tolerance, test routes, test searches, binaries, `pipeline_suffix`, pruning |
 | `scripts/binaries.py` | `resolve`: pick the `bin-…` release, derive `pipeline_version`; `fetch`: download, verify, extract the binaries |

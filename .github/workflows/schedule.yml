@@ -1,0 +1,42 @@
+# The map builds' schedule: every 30 minutes a cheap gate (scripts/schedule.py, ~15 s) dispatches
+# build-maps.yml once per 6-hour UTC slot (00, 06, 12, 18) when that slot has no build yet, the
+# gate has not dispatched in it already, and no build-maps / bases run is queued or running.
+# GitHub's scheduled events are best effort: build-maps' own 6-hourly cron fired about once a
+# day (2026-12-12..14). With ticks every 30 minutes a dropped one only delays the slot's build.
+# No concurrency group: the gate never waits for, replaces or cancels a build.
+
+name: Schedule map builds
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print the decision"
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  gate:
+    name: Dispatch the slot's build if due
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # gh workflow run build-maps.yml (and reading the runs)
+      contents: read # latest.json through the API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+
+      - name: Decide, dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_REPO: ${{ github.repository }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 -I scripts/schedule.py --repo "$DATA_REPO" $DRY

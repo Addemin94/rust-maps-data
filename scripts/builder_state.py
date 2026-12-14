@@ -76,6 +76,23 @@ def patch_cfg(cfg):
     return DEFAULTS | (cfg.get("patches") or {})
 
 
+def state_save_days(pc, region):
+    """Days between saves of a region's rolled-forward PBF with planet diffs (its
+    `state_save_days`, else patches.state_save_days, default 1)."""
+    v = region.get("state_save_days") or pc.get("state_save_days") or 1
+    return max(1, int(v))
+
+
+def diffs_keep_hours(cfg):
+    """Hours of planet diffs the planet-diffs release keeps: the longest replay any region can
+    need (its state_save_days) plus two days of slack (late anchors, missed runs), at least 8
+    days (a region whose anchors failed for days catches up from it; older files come from the
+    planet). Two assets per hour: 8 days are ~390 of the release's 1,000."""
+    pc = patch_cfg(cfg)
+    days = max([state_save_days(pc, r) for r in cfg.get("regions") or [] if r.get("enabled")] or [1])
+    return max(8 * 24, (days + 2) * 24)
+
+
 def sha256_file(p):
     return publish.sha256_file(p)
 
@@ -326,8 +343,8 @@ def put_state_file(repo, tag, rel, path):
     parts = split.split(path)
     if parts:
         fe["parts"] = parts
-    for x in split.assets(fe):
-        publish.gh(["release", "upload", tag, os.path.join(os.path.dirname(path), x["name"]), "--repo", repo, "--clobber"])
+    # One call for all parts: gh uploads the files of one call concurrently (Germany's PBF: 3 parts).
+    publish.gh(["release", "upload", tag, *[os.path.join(os.path.dirname(path), x["name"]) for x in split.assets(fe)], "--repo", repo, "--clobber"])
     for x in parts or []:
         os.remove(os.path.join(os.path.dirname(path), x["name"]))
     return fe
@@ -511,7 +528,8 @@ def save_osm(a, rel, tag, rid):
     # when the saved one is older than pbf_save_days (until then the next builds roll the saved
     # PBF forward with the diffs since: one big upload a week instead of one a day).
     with open(a.config) as f:
-        pc = patch_cfg(json.load(f))
+        cfg = json.load(f)
+    pc = patch_cfg(cfg)
     age = None
     try:
         age = (now_utc() - publish.parse_time(old.get("saved"))).days if old else None
@@ -521,10 +539,22 @@ def save_osm(a, rel, tag, rid):
         a.pbf = True
     planet = bool(pc.get("replication"))
     if planet:
-        # World-wide diffs (planet): the PBF is saved by each daily anchor (and after a new
-        # extract); the builds in between restore it and re-apply the run's cached planet diffs
-        # since (seconds to clip), so no diffs are kept here.
-        a.pbf = m.get("mode") == "anchor" or bool(m.get("source_extract")) or old is None
+        # World-wide diffs (planet): the PBF is saved by a daily anchor (and after a new extract)
+        # when the saved one is state_save_days old (the region's, else patches.state_save_days;
+        # default 1: every daily anchor); the builds in between restore it and re-apply the cached
+        # planet diffs since (the planet-diffs release keeps them), so no diffs are kept here.
+        rcfg = next((r for r in cfg.get("regions") or [] if r.get("id") == rid), {})
+        days = state_save_days(pc, rcfg)
+        hours = None
+        try:
+            hours = (now_utc() - publish.parse_time(old.get("saved"))).total_seconds() / 3600 if old else None
+        except Exception:
+            pass
+        # 12 h of slack: anchors are about a day apart, not exactly.
+        due = days <= 1 or hours is None or hours >= days * 24 - 12
+        a.pbf = (m.get("mode") == "anchor" and due) or bool(m.get("source_extract")) or old is None
+        if m.get("mode") == "anchor" and not a.pbf:
+            print(f"OSM state: the saved PBF is {hours:.0f} h old, saved every {days} days (state_save_days): not saved this time")
     hdr = pbf_header(pbf)
     if a.pbf or old is None:
         carry = {k: v for k, v in (old or {}).items() if k.startswith("extract_")}

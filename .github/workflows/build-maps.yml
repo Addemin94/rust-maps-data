@@ -16,8 +16,8 @@
 # green; with no source reachable the check fails (nothing built, no draft). See pipeline/README.md.
 #
 # Builds from replication diffs (pipeline/regions.json patches.hourly; patches.replication: the
-# planet's hourly diffs, downloaded once per run by the `diffs` job and clipped per region):
-# the run is hourly. `check` reads the minute replication state.txt; per region the matrix entry has
+# planet's hourly diffs, each downloaded once by the `diffs` job into the `planet-diffs` release;
+# every region job fetches its own range and clips it to its polygon): a run every 6 hours. `check` reads the minute replication state.txt; per region the matrix entry has
 # `mode` "anchor" (the first build of a UTC day, or any full-rebuild reason: a data release with full
 # files and patches, through prepare / upload / publish as before) or "hourly" (patches only: the
 # build job uploads them to the day's `patches-YYYY-MM-DD` release and writes the graph day file
@@ -32,12 +32,13 @@
 name: Build maps
 
 on:
-  schedule:
-    # Every 6 hours: regions with replication (patches.hourly) get a build between anchors (patches
-    # only) when their diffs have new data, and a daily anchor (full files) per UTC day; the others
-    # are rebuilt when their extract is newer. Builds of one epoch ship patches (rust-maps builder;
-    # scripts/builder_state.py).
-    - cron: "17 0,6,12,18 * * *" # every 6 hours at :17 UTC
+  # No cron here: .github/workflows/schedule.yml (every 30 minutes, a cheap gate) dispatches this
+  # workflow once per 6-hour UTC slot (00, 06, 12, 18) when the slot has no build yet and no run
+  # is active. GitHub's own 6-hourly cron fired about once a day (dropped ticks; 2026-12-12..14).
+  # Each run: regions with replication (patches.hourly) get a build between anchors (patches only)
+  # when their diffs have new data, and a daily anchor (full files) per UTC day; the others are
+  # rebuilt when their extract is newer. Builds of one epoch ship patches (rust-maps builder;
+  # scripts/builder_state.py).
   workflow_dispatch:
     inputs:
       force:
@@ -178,8 +179,9 @@ jobs:
           python3 -I scripts/check_updates.py --config pipeline/regions.json --force "$FORCE" --regions "$REGIONS" \
             --pipeline-version "$PV" --mode "$MODE" --binaries "$BIN_TAG" --source "$SOURCE"
 
-  # The planet's replication diffs, downloaded once per run for every region job (which clips them
-  # to its polygon). An Actions cache keeps the last week of them, so each diff is downloaded once.
+  # The planet's replication diffs: each downloaded from the planet once (whatever the number of
+  # regions and runs) into the release `planet-diffs` (one asset per file, the last 8+ days:
+  # scripts/planet_diffs.py sync); each region job then fetches only its own range from it.
   diffs:
     name: Planet diffs
     needs: [check]
@@ -187,46 +189,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
-      contents: read
+      contents: write # the planet-diffs release; only the sync step gets the token
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
+            pipeline
             scripts
 
-      - name: Restore the diffs cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: planet-diffs
-          key: planet-diffs-${{ needs.check.outputs.diffs_to }}
-          restore-keys: planet-diffs-
-
-      - name: Download the missing diffs
+      - name: The missing diffs into the planet-diffs release, expired ones out
         env:
+          GH_TOKEN: ${{ github.token }}
           URL: ${{ needs.check.outputs.diffs_url }}
           FROM: ${{ needs.check.outputs.diffs_from }}
           TO: ${{ needs.check.outputs.diffs_to }}
         run: |
           [[ "$URL" =~ ^https://[A-Za-z0-9./_-]+$ && "$FROM" =~ ^[0-9]+$ && "$TO" =~ ^[0-9]+$ ]] || { echo "::error::bad diffs range"; exit 1; }
-          # Keep the last 8 days in the cache (older ones are never needed again).
-          find planet-diffs -name '*.osc.gz' -mtime +8 -delete 2>/dev/null || true
-          python3 -I scripts/planet_diffs.py --url "$URL" --from "$FROM" --to "$TO" --dir planet-diffs
-          du -sh planet-diffs
-
-      - name: Save the diffs cache
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: planet-diffs
-          key: planet-diffs-${{ needs.check.outputs.diffs_to }}
-
-      - name: Share the run's diffs with the region jobs
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: planet-diffs
-          path: planet-diffs
-          retention-days: 1
-          if-no-files-found: error
+          python3 -I scripts/planet_diffs.py sync --url "$URL" --from "$FROM" --to "$TO" --repo "$DATA_REPO" \
+            --config pipeline/regions.json --dir "$RUNNER_TEMP/planet-diffs"
 
   prepare:
     name: Create draft release
@@ -291,17 +272,35 @@ jobs:
           printf '%s\n' "$RESOLVED" > "$RUNNER_TEMP/binaries.json"
           python3 -I scripts/binaries.py fetch --repo "$DATA_REPO" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
 
-      # Disk: free the runner's preinstalled toolchains (we need none of them; ~20-30 GB), then
-      # put the scratch work on the larger of / and /mnt. build_region.py checks the free space
-      # against the region's PBF before converting and fails with a clear message when short.
+      # Disk: the scratch work goes on the larger of / and /mnt. The runner's preinstalled
+      # toolchains (~35 GB, ~2 minutes to delete) are deleted only when the region could need the
+      # space: 8x its PBF + 15 GB (the conversion's scratch ~4x, outputs, bases, bundle, the new
+      # OSM state) above what is free (~85 GB on ubuntu-24.04: even Germany, 5.6 GB, peaks at
+      # ~38 GB), or when its size is unknown. build_region.py still checks the free space against
+      # the PBF before converting and fails with a clear message when short.
       - name: Scratch disk, network
+        env:
+          PBF_SIZE: ${{ matrix.pbf_size || '' }}
         run: |
           df -h / /mnt 2>/dev/null || true
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+          free_now() {
+            local r m
+            r=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+            m=$(df --output=avail -B1 /mnt 2>/dev/null | tail -1 || echo 0)
+            if [ "${m:-0}" -gt "$r" ]; then echo "$m"; else echo "$r"; fi
+          }
+          need=""
+          if [[ "$PBF_SIZE" =~ ^[0-9]+$ ]]; then need=$(( PBF_SIZE * 8 + 15000000000 )); fi
+          if [ -n "$need" ] && [ "$(free_now)" -ge "$need" ]; then
+            echo "disk: $(free_now) bytes free, the region needs ~$need (PBF $PBF_SIZE bytes): no cleanup"
+          else
+            echo "disk: $(free_now) bytes free, the region needs ~${need:-unknown}: deleting the preinstalled toolchains"
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
             /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
             /usr/local/share/chromium /usr/local/julia* /usr/lib/jvm /opt/microsoft /opt/google \
             /usr/local/share/boost /opt/az || true
-          sudo docker image prune --all --force >/dev/null 2>&1 || true
+            sudo docker image prune --all --force >/dev/null 2>&1 || true
+          fi
           work="$RUNNER_TEMP/work"
           root_free=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
           mnt_free=$(df --output=avail -B1 /mnt 2>/dev/null | tail -1 || echo 0)
@@ -329,12 +328,24 @@ jobs:
             --pipeline-version "$PV" --dest "$RUNNER_TEMP/builder" --mode "$MODE" --timestamp "$TS" --root . --bin "$BIN_DIR/rust-maps"
           python3 -I -c 'import json,sys; b=json.load(open(sys.argv[1])); b.pop("bases", None); print(json.dumps(b, indent=1))' "$RUNNER_TEMP/builder/bases.json"
 
-      - name: The run's planet diffs
-        if: needs.diffs.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: planet-diffs
-          path: ${{ runner.temp }}/builder/diffs
+      # Only this region's diffs (from its OSM state to the run's cut-off), from the planet-diffs
+      # release's public download URLs; a file it lacks comes from the planet. Without a start
+      # (none known) the build fetches its diffs itself (osc-fetch).
+      - name: Planet diffs of ${{ matrix.id }}
+        id: diffs
+        if: needs.diffs.result == 'success' && matrix.replication
+        env:
+          FROM: ${{ matrix.diffs_from || '' }}
+          TO: ${{ matrix.sequence }}
+          URL: ${{ matrix.replication }}
+        run: |
+          [[ "$URL" =~ ^https://[A-Za-z0-9./_-]+$ && "$TO" =~ ^[0-9]+$ && "$FROM" =~ ^[0-9]*$ ]] || { echo "::error::bad diffs range"; exit 1; }
+          if python3 -I scripts/planet_diffs.py fetch --from "$FROM" --to "$TO" --url "$URL" --repo "$DATA_REPO" \
+              --dir "$RUNNER_TEMP/builder/diffs" --bases "$RUNNER_TEMP/builder/bases.json"; then
+            echo "provided=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::planet diffs not prefetched; the build fetches them itself"
+          fi
 
       - name: Download, convert, verify, smoke-test ${{ matrix.id }}
         id: convert
@@ -347,7 +358,7 @@ jobs:
           MODE: ${{ matrix.mode || '' }}
           REPLICATION: ${{ matrix.replication || '' }}
           TO_SEQ: ${{ matrix.sequence || '' }}
-          PROVIDED: ${{ needs.diffs.result == 'success' && '--diffs-provided' || '' }}
+          PROVIDED: ${{ steps.diffs.outputs.provided == 'true' && '--diffs-provided' || '' }}
           API_BUDGET: ${{ needs.check.outputs.api_budget || '20' }}
           API_PENDING: ${{ matrix.api_pending || '0' }}
         run: |

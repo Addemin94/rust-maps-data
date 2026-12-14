@@ -273,8 +273,18 @@ def hourly_check(cfg, r, pub, rsrcs, args, pv, force, down, warnings, rows, incl
             "sequence": st["sequenceNumber"], "timestamp": st["timestamp"], "reason": "; ".join(reasons),
             "mode": mode, "replication": rep["replication"], "diffs_from": start,
             "api_pending": pending_want(info, mode, r),
+            "pbf_size": pbf_size(info, pub),
         })
     return True
+
+
+def pbf_size(info, pub):
+    """The region's PBF size in bytes, for the build job's disk decision and the job order: its
+    saved OSM state, else the published build's source extract; None when unknown."""
+    for v in ((info or {}).get("size"), ((pub or {}).get("source") or {}).get("size")):
+        if isinstance(v, int) and v > 0:
+            return v
+    return None
 
 
 PENDING_BATCH = 600      # node ids per /nodes request (src/osc_clip.rs API_BATCH)
@@ -422,8 +432,12 @@ def main():
                 "sequence": st["sequenceNumber"],
                 "timestamp": st["timestamp"],
                 "reason": "; ".join(reasons),
+                "pbf_size": pbf_size(None, pub),
             })
 
+    # The largest regions first: the matrix starts its jobs in this order (max-parallel), so the
+    # longest job is not queued behind small ones (the run's wall time is about the largest job's).
+    include.sort(key=lambda i: -(i.get("pbf_size") or 0))
     api_per_region = api_budgets(cfg, include)
     matrix = {"include": include}
     any_ = "true" if include else "false"
