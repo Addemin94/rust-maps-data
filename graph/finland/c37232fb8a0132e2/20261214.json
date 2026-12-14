@@ -1,0 +1,113 @@
+{
+ "builds": [
+  {
+   "build": "20261214T0300Z",
+   "built": "2026-12-14T03:58:30Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "finland.1m.hxb",
+      "sha256": "166d7ef300781977dca40ef9258ddebc00d7d342438e3ad4c1943907b7566f7c",
+      "size": 199572524
+     },
+     {
+      "name": "finland.route",
+      "sha256": "63faf85798490fedfd2bd3cc5dfbc89fb589c238b01700baddb7caaccaf2ade6",
+      "size": 70192880
+     },
+     {
+      "name": "finland.areas",
+      "sha256": "d9aecde39f93589e46c73f4ff2e9d3c58d65c5f751f613a23d42dc3d14b7b1cd",
+      "size": 188047
+     },
+     {
+      "name": "finland.search",
+      "sha256": "59c3ad31e04915a27b450d413ff311b0466d357b86e328e4bad113687547dd91",
+      "size": 47764511
+     },
+     {
+      "name": "finland.coverage.geojson",
+      "sha256": "d4304c4d2634d9567b644e6efaf58ec92bf4d639187cf2ad282218d5daba7892",
+      "size": 6323
+     }
+    ],
+    "name": "finland.tar.zst",
+    "sha256": "6f327c54df2000c09166f469c435ca6b39634ad3e17666edd0bd7bce91865125",
+    "size": 270835834
+   },
+   "epoch": "c37232fb8a0132e2",
+   "epoch_started": "2026-12-11T23:15:29Z",
+   "files": {
+    "areas": {
+     "name": "finland.areas",
+     "sha256": "d9aecde39f93589e46c73f4ff2e9d3c58d65c5f751f613a23d42dc3d14b7b1cd",
+     "size": 188047
+    },
+    "hxb": {
+     "name": "finland.1m.hxb",
+     "sha256": "166d7ef300781977dca40ef9258ddebc00d7d342438e3ad4c1943907b7566f7c",
+     "size": 199572524
+    },
+    "route": {
+     "name": "finland.route",
+     "sha256": "63faf85798490fedfd2bd3cc5dfbc89fb589c238b01700baddb7caaccaf2ade6",
+     "size": 70192880
+    },
+    "search": {
+     "name": "finland.search",
+     "sha256": "59c3ad31e04915a27b450d413ff311b0466d357b86e328e4bad113687547dd91",
+     "size": 47764511
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "69a9c06a47480c7db7f1032bb5ca2fe25b5b52494860c2a78d51fd529ae1d5db",
+      "from": "20261213T0700Z",
+      "name": "finland.areas.from-69a9c06a4748.patch",
+      "sha256": "07f0deeae13b2f3700e6e6ecaf39a22e820da72058458fd854959092901b35d7",
+      "size": 1578
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "657c99f4718e8f6b96f5405a7d15635f2ecf31fab25a7570800d6dd970ca86fe",
+      "from": "20261213T0700Z",
+      "name": "finland.1m.from-657c99f4718e.patch",
+      "sha256": "54dd67a1a842d89959b65490531cf8d7c1e1b3090cfe3c4874ac90d5c4f21f30",
+      "size": 4184497
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "ca2a4f04c8a605e155fa87fe8d8a4e8094813c8be78977e5adadb9410c57fd8b",
+      "from": "20261213T0700Z",
+      "name": "finland.route.from-ca2a4f04c8a6.patch",
+      "sha256": "a6432b68bf0e908694c59fce4a2a54abfecaaa66072dec8e918b127844b0efe5",
+      "size": 801082
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "1af1931a6fc804de05838bb70bc8353861e7c833e297903f6740356387a2800f",
+      "from": "20261213T0700Z",
+      "name": "finland.search.from-1af1931a6fc8.patch",
+      "sha256": "16677da5f963c615e437fe86488b5a68e02cdadad71a26a2d781231d9884cc9d",
+      "size": 6002
+     }
+    ]
+   },
+   "region": "finland",
+   "release": "data-2026-12-14-r49207566029",
+   "sequenceNumber": 124940,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T03:00:00Z"
+  }
+ ],
+ "day": "20261214",
+ "epoch": "c37232fb8a0132e2",
+ "region": "finland",
+ "schema": 1
+}
