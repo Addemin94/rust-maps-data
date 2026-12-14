@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T10:58:34Z",
+   "epoch": "409791a05f53e70e",
+   "epoch_started": "2026-12-11T23:28:06Z",
+   "files": {
+    "areas": {
+     "name": "latvia.areas",
+     "sha256": "93489bad3a7aad20852e799960c4b1f04058bbb926e57e936ab4f966060fa121",
+     "size": 106841
+    },
+    "hxb": {
+     "name": "latvia.1m.hxb",
+     "sha256": "bd1db261250e0bd5c2153caea4c337db3c7b0deb071c764de01bc0ab73b9c1ae",
+     "size": 37900403
+    },
+    "route": {
+     "name": "latvia.route",
+     "sha256": "8ff92ce3fe2d68ca9b4a2d0ee023ec1db33fcab30c4c6c4774d3f1b4d088bcb9",
+     "size": 14773424
+    },
+    "search": {
+     "name": "latvia.search",
+     "sha256": "d326e1b739c6cc6ba6b657ad5d9dbad706d8a5df0ebfdf2df2aaee005e9ee4f9",
+     "size": 12722556
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "e0483cd2c4afde5f3807f1086ee53f3990887f40dedf0d81f81c647bdc761555",
+      "from": "20261214T0300Z",
+      "name": "latvia.20261214T1000Z.areas.from-e0483cd2c4af.patch",
+      "sha256": "bdb366a7090ebf6414459ab771199962574f460baff83ffe888b13d8f2be235f",
+      "size": 149
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "9b3290de7e2afc1a20d4edeaf261edf2f2e25b8ffafdeb86a6ab656cd4052217",
+      "from": "20261214T0300Z",
+      "name": "latvia.20261214T1000Z.1m.from-9b3290de7e2a.patch",
+      "sha256": "7077d58ff01845f2a2727163b4400dc80467fcb634a9e947f3bb998037a70a0b",
+      "size": 584578
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "d827a385058946ce60b0710e74a187eee18f44be5d286f54d9e56e0262a0bd2e",
+      "from": "20261214T0300Z",
+      "name": "latvia.20261214T1000Z.route.from-d827a3850589.patch",
+      "sha256": "ac91bca0e31ff63197f52076589e7e7d595090496cf90cefba6d0c10300d6d75",
+      "size": 16854
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "4b9cf3fef8e48630584f213888c4f7f91d3fbc23b1336148b13790cdeaabaa7e",
+      "from": "20261214T0300Z",
+      "name": "latvia.20261214T1000Z.search.from-4b9cf3fef8e4.patch",
+      "sha256": "5662bd3259cc794a52c9cb4c636fdb0182996611c05890f7d7726d9abc471914",
+      "size": 1226
+     }
+    ]
+   },
+   "region": "latvia",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
