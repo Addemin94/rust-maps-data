@@ -1250,66 +1250,66 @@
         "source": "openstreetmap.fr-europe"
       },
       "head": {
-        "build": "20261214T0300Z",
-        "release": "data-2026-12-14-r49207566029",
-        "full": true,
-        "level": 1,
-        "timestamp": "2026-12-14T03:00:00Z",
-        "sequenceNumber": 124940,
-        "built": "2026-12-14T03:52:55Z",
+        "build": "20261214T1000Z",
+        "release": "patches-2026-12-14",
+        "full": false,
+        "level": 0,
+        "timestamp": "2026-12-14T10:00:00Z",
+        "sequenceNumber": 124947,
+        "built": "2026-12-14T10:57:55Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "46518a81f4213cd2",
         "epoch_started": "2026-12-11T23:06:30Z",
         "files": {
           "hxb": {
             "name": "bosnia-herzegovina.1m.hxb",
-            "size": 40736488,
-            "sha256": "f304d0e6db84a0875dfec21f69c8af0c8dbca2e007c8180919d4c75a4849a83d",
+            "size": 40736773,
+            "sha256": "71b8e50c7d9c297eb89e9c4fd31e2a8dfaca4835a004622d418bba2faba8e852",
             "patches": [
               {
-                "name": "bosnia-herzegovina.1m.from-4d39f797159b.patch",
-                "size": 583915,
-                "sha256": "65d64eb16c403bc6c79d1ac1e08cbd7979b579e79915e098880647093c590f03",
-                "base_sha256": "4d39f797159b8b4c41126a92845e8fcc939f231a9c285b6c6d03c19e0455b5b8"
+                "name": "bosnia-herzegovina.20261214T1000Z.1m.from-f304d0e6db84.patch",
+                "size": 124254,
+                "sha256": "dea4b52fca8b2d0162f55c9cfbed558153e3aa20f49cc370069ad3b73d70c21a",
+                "base_sha256": "f304d0e6db84a0875dfec21f69c8af0c8dbca2e007c8180919d4c75a4849a83d"
               }
             ]
           },
           "route": {
             "name": "bosnia-herzegovina.route",
             "size": 7686568,
-            "sha256": "36dde0d8eb7add0afae47284ca5af932dae6b76ad09963edd8c2ba81b90759b9",
+            "sha256": "757ff1dc7298f1e105bffee72cb540abb0ef5cd2dd6b750017254a732bed9ba9",
             "patches": [
               {
-                "name": "bosnia-herzegovina.route.from-0b940caa7997.patch",
-                "size": 12963,
-                "sha256": "ba6d8699aac27df0433ee1fdd8050e1fc026e8519819d19bd877d237b986ba0a",
-                "base_sha256": "0b940caa7997587d3c14038bcfde20bb02f222f33aa810f6dfec689e93ef2a4b"
+                "name": "bosnia-herzegovina.20261214T1000Z.route.from-36dde0d8eb7a.patch",
+                "size": 4572,
+                "sha256": "00e74ce5452813bc53be0265893e336e61739a9c4f368425a3442446efbe0d54",
+                "base_sha256": "36dde0d8eb7add0afae47284ca5af932dae6b76ad09963edd8c2ba81b90759b9"
               }
             ]
           },
           "areas": {
             "name": "bosnia-herzegovina.areas",
             "size": 220482,
-            "sha256": "e19af48010ab9741d1ceeb09dc5a993206fb9f6c6b90258693a5a55b6ec53d69",
+            "sha256": "1b73462354a795c318818ab9885bebe563f835d622e8fab9f955b678e119c3ab",
             "patches": [
               {
-                "name": "bosnia-herzegovina.areas.from-002fdf0f6b83.patch",
-                "size": 346,
-                "sha256": "6845439a8e0a52b6645f9ffa1ef44f946dee9356ff2dcadac7664ac959f78ed3",
-                "base_sha256": "002fdf0f6b83753fb67dd35a22a74a31f6a146a069876a263cbfdbec36aa0e7d"
+                "name": "bosnia-herzegovina.20261214T1000Z.areas.from-e19af48010ab.patch",
+                "size": 161,
+                "sha256": "3031e36e2b861a35ca78cdfb3d869b0a6f8efc545f7c7da7d9d364148d5ff15b",
+                "base_sha256": "e19af48010ab9741d1ceeb09dc5a993206fb9f6c6b90258693a5a55b6ec53d69"
               }
             ]
           },
           "search": {
             "name": "bosnia-herzegovina.search",
-            "size": 7662607,
-            "sha256": "b9c6f9414c52e1be8b12abecbabb7c52160c2bf53880201b46d099a9dfe652ab",
+            "size": 7662829,
+            "sha256": "e9334a58291abca2fdf193d02ee2c53c5c9010827c0f36841f4936297d389de1",
             "patches": [
               {
-                "name": "bosnia-herzegovina.search.from-24a2ccf619bc.patch",
-                "size": 1093,
-                "sha256": "be39457124b31c522d2536174bf183d5c56720639e9f1b6ea13e2d26133c0b12",
-                "base_sha256": "24a2ccf619bc2d37eac7dde1f22524f6ced8dd155fbbafb8c5a3d8ee2c001ca0"
+                "name": "bosnia-herzegovina.20261214T1000Z.search.from-b9c6f9414c52.patch",
+                "size": 962,
+                "sha256": "1ad60f26656448fba46c62bab55088e1f661fb153834499ba39c14de5e11c98f",
+                "base_sha256": "b9c6f9414c52e1be8b12abecbabb7c52160c2bf53880201b46d099a9dfe652ab"
               }
             ]
           }
@@ -1321,38 +1321,6 @@
             "20261212",
             "20261213",
             "20261214"
-          ]
-        },
-        "bundle": {
-          "name": "bosnia-herzegovina.tar.zst",
-          "size": 50151935,
-          "sha256": "85c357aa79751ed2cfc5a1518bf455ce77d132b3cec064e053b7c83b0184e099",
-          "members": [
-            {
-              "name": "bosnia-herzegovina.1m.hxb",
-              "size": 40736488,
-              "sha256": "f304d0e6db84a0875dfec21f69c8af0c8dbca2e007c8180919d4c75a4849a83d"
-            },
-            {
-              "name": "bosnia-herzegovina.route",
-              "size": 7686568,
-              "sha256": "36dde0d8eb7add0afae47284ca5af932dae6b76ad09963edd8c2ba81b90759b9"
-            },
-            {
-              "name": "bosnia-herzegovina.areas",
-              "size": 220482,
-              "sha256": "e19af48010ab9741d1ceeb09dc5a993206fb9f6c6b90258693a5a55b6ec53d69"
-            },
-            {
-              "name": "bosnia-herzegovina.search",
-              "size": 7662607,
-              "sha256": "b9c6f9414c52e1be8b12abecbabb7c52160c2bf53880201b46d099a9dfe652ab"
-            },
-            {
-              "name": "bosnia-herzegovina.coverage.geojson",
-              "size": 47988,
-              "sha256": "a21f74bd145b34497b825f725d1365b0ec1123bc488b42a409eb5761fe0ff5a1"
-            }
           ]
         }
       }
@@ -11049,6 +11017,6 @@
       }
     }
   },
-  "updated": "2026-12-14T10:58:00Z",
+  "updated": "2026-12-14T10:58:18Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
