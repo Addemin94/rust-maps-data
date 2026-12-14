@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T10:57:33Z",
+   "epoch": "9378fe49cdaa7caa",
+   "epoch_started": "2026-12-11T23:16:29Z",
+   "files": {
+    "areas": {
+     "name": "ireland-and-northern-ireland.areas",
+     "sha256": "3d2e21367c6bb0dd68415628e0c92e7adc615af2e2f37373c6962b311a6eadb3",
+     "size": 3065616
+    },
+    "hxb": {
+     "name": "ireland-and-northern-ireland.1m.hxb",
+     "sha256": "d12f2f28cc2d21d9b458d78b53f049b75f6fec38f05dbd5deec5e348621e4582",
+     "size": 93585762
+    },
+    "route": {
+     "name": "ireland-and-northern-ireland.route",
+     "sha256": "53d58e3bfa8306a6def3cfe0cd1e666b0e0b94d0f7050243d05f40a499214f25",
+     "size": 34596376
+    },
+    "search": {
+     "name": "ireland-and-northern-ireland.search",
+     "sha256": "22f90d65456909fbb46ce16771ab597a70e8ae2b637b9efdcb6b4f2b275a0f23",
+     "size": 21966019
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "c2fce9e5d921d950c3ef7001c7d6de7d6520be7a62c7c4eb801df5ab1f0caf47",
+      "from": "20261214T0300Z",
+      "name": "ireland-and-northern-ireland.20261214T1000Z.areas.from-c2fce9e5d921.patch",
+      "sha256": "f564572530f66af8b73ba6fa7a3d3af12ddcfddb2491fd4fc7a596450eb6da80",
+      "size": 1417
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "3d67af611d7782821d333e2ab6c596ecf773626928b1be2a4f212c05af309ee1",
+      "from": "20261214T0300Z",
+      "name": "ireland-and-northern-ireland.20261214T1000Z.1m.from-3d67af611d77.patch",
+      "sha256": "15cffb8ed2a240b038c7b2617108b9dbb680c94ae324467cc7dc94e8718ba2f5",
+      "size": 7343409
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "7ac2ec0cc3ab7b8c1da04e235317d216e9598807fa311ef9268bff21f1492c48",
+      "from": "20261214T0300Z",
+      "name": "ireland-and-northern-ireland.20261214T1000Z.route.from-7ac2ec0cc3ab.patch",
+      "sha256": "0abb11357fa1929a3026dd8bd9b84d7daae5d546446cc5a7c42351c0c9432a70",
+      "size": 189815
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "154ab4ae7f5f7f34418b27e73a953692ea8770dd77cf1fcd7ffe77dc418c6bfb",
+      "from": "20261214T0300Z",
+      "name": "ireland-and-northern-ireland.20261214T1000Z.search.from-154ab4ae7f5f.patch",
+      "sha256": "832ba77b5a4de3ffdc84e67683410b8c9483d83735816fb4315ad16eb5ef1ef8",
+      "size": 2069
+     }
+    ]
+   },
+   "region": "ireland-and-northern-ireland",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
