@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T11:00:00Z",
+   "epoch": "68ba512f04dc8880",
+   "epoch_started": "2026-12-11T23:24:34Z",
+   "files": {
+    "areas": {
+     "name": "monaco.areas",
+     "sha256": "d27b0293bfd5618ed7043bf931eb4d360f8ed098e306106d3957c2b5b16c5856",
+     "size": 772
+    },
+    "hxb": {
+     "name": "monaco.1m.hxb",
+     "sha256": "1970833241384637fe16d99d237bd476b688f4277c17c1ba0a18b1d50ddabdf0",
+     "size": 478748
+    },
+    "route": {
+     "name": "monaco.route",
+     "sha256": "d0aade437b9b60190a710499c8169d1b1326ec4b356d864ff7ab49a6da466471",
+     "size": 90008
+    },
+    "search": {
+     "name": "monaco.search",
+     "sha256": "f48a016792818a625907c10899cfcb047f8d719b3497374abc34e8902b50b0a5",
+     "size": 139930
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "0185de9a6b1fbe66f68d6daa7df754d9bc404e6eb0ad0887dc8750fb623950f0",
+      "from": "20261214T0300Z",
+      "name": "monaco.20261214T1000Z.areas.from-0185de9a6b1f.patch",
+      "sha256": "c2499782df86493df55248628325c0be8afa069995a1a82e4a76b1e94ae40cd6",
+      "size": 121
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "d9d11d8f27cf2f2b0159020e669d1abd3d140e30d853cfcdb56bec15ca36bc76",
+      "from": "20261214T0300Z",
+      "name": "monaco.20261214T1000Z.1m.from-d9d11d8f27cf.patch",
+      "sha256": "33fed111d79207ef6de2ae5688f6c48721cd6d35b961449f2ab88a6751e80b41",
+      "size": 30287
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "44ebba5d962ee36e7372a10ec84d2244bde1f61f136d369910bf59c005e0b1e6",
+      "from": "20261214T0300Z",
+      "name": "monaco.20261214T1000Z.route.from-44ebba5d962e.patch",
+      "sha256": "546571c48da5d8e3b2defe5faf75734cd3bd3e3eb788965eda4f0056b6ce4738",
+      "size": 1458
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "88f86392d9e8de5ba4797e7d9d0508fa306d4bc078fca750c3254018d0e89f9c",
+      "from": "20261214T0300Z",
+      "name": "monaco.20261214T1000Z.search.from-88f86392d9e8.patch",
+      "sha256": "9b81a7801e9cc02f94e934414fd05701081c59b332ee27d614ee6294a47e31c9",
+      "size": 598
+     }
+    ]
+   },
+   "region": "monaco",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
