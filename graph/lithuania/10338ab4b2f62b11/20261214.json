@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T10:57:24Z",
+   "epoch": "10338ab4b2f62b11",
+   "epoch_started": "2026-12-11T23:27:03Z",
+   "files": {
+    "areas": {
+     "name": "lithuania.areas",
+     "sha256": "cf83ba911931f0140fd514887960f3a1f1f691786cb2a5eaa43339600b866974",
+     "size": 297998
+    },
+    "hxb": {
+     "name": "lithuania.1m.hxb",
+     "sha256": "dee2abb1b9b663cd72be3ff9e5d03cb0e42e150a43cde80a6da6dfc886585b95",
+     "size": 55086628
+    },
+    "route": {
+     "name": "lithuania.route",
+     "sha256": "1d15b1c62a9f028c18ae35cc264c8a4a7401340e84dacb3d65a7a7b4d8237b37",
+     "size": 16806000
+    },
+    "search": {
+     "name": "lithuania.search",
+     "sha256": "3d7719a3379d455a3a000627530605805ac89f612eb3520fb12ece127c6a78eb",
+     "size": 22129948
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "3ab10eafeb7091dbd71542d1671f84900a9199dfb72e44fe27b05f7493339d67",
+      "from": "20261214T0300Z",
+      "name": "lithuania.20261214T1000Z.areas.from-3ab10eafeb70.patch",
+      "sha256": "ec292bdee5cedcf3edcd2f3e16f3e3d5070d6013529fedb1526ecbeb839a408a",
+      "size": 17864
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "7adbdcb747a251de3637172dd39bf0a3405c77d6a7e1d44dede77c808ea8f894",
+      "from": "20261214T0300Z",
+      "name": "lithuania.20261214T1000Z.1m.from-7adbdcb747a2.patch",
+      "sha256": "15c2c94560722282fbc29e90267a5fb3a5cf17be26cf4cad0145e18a378d14e3",
+      "size": 1235361
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "0858a1b3f904f6b59691e881409e1a962ec03a43593c024ead4deed23476be46",
+      "from": "20261214T0300Z",
+      "name": "lithuania.20261214T1000Z.route.from-0858a1b3f904.patch",
+      "sha256": "251b6bd21ea328c7755a919fe2648725deef15b98459119603d99ba950574bd1",
+      "size": 53434
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "19cacded9618475b417ccea591215960bc8090e0e816d1eddbc09a05ec9a9dc9",
+      "from": "20261214T0300Z",
+      "name": "lithuania.20261214T1000Z.search.from-19cacded9618.patch",
+      "sha256": "e61cba0cf5a44c6098eb58f4df00f90e4fe34a2adce5f91b6876f1c2596172ac",
+      "size": 5614
+     }
+    ]
+   },
+   "region": "lithuania",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
