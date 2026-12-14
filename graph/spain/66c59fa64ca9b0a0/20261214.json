@@ -104,6 +104,79 @@
    "sequenceNumber": 124940,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-14T03:00:00Z"
+  },
+  {
+   "build": "20261214T1000Z",
+   "built": "2026-12-14T10:52:42Z",
+   "epoch": "66c59fa64ca9b0a0",
+   "epoch_started": "2026-12-11T23:48:47Z",
+   "files": {
+    "areas": {
+     "name": "spain.areas",
+     "sha256": "b44f70cfdbd8bfee558d55549a1440b7973abc24b69eba7c243efe840c3efecd",
+     "size": 1087467
+    },
+    "hxb": {
+     "name": "spain.1m.hxb",
+     "sha256": "d68afe18bd519210a2c50396be6b6f65b77838996a8082178af5ec068dffc567",
+     "size": 393316556
+    },
+    "route": {
+     "name": "spain.route",
+     "sha256": "fa50531ec1e68beeabbd58a26b2138411fcabbe794ecbe1dfb3e9e3f92b9b7fe",
+     "size": 214723312
+    },
+    "search": {
+     "name": "spain.search",
+     "sha256": "dc8968ac7ebfcf0c2c34ecdb796a578b178bd49a597311518d4b08e428da443a",
+     "size": 180222758
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "9948db13a1b52c014f5a0550bc5377d4e8e5c9975e6412a31a227c90d7a13b0a",
+      "from": "20261214T0300Z",
+      "name": "spain.20261214T1000Z.areas.from-9948db13a1b5.patch",
+      "sha256": "3059b8558b6e427aa735fc3b2188e9d09b44082edf6ed008626e98eb56a32839",
+      "size": 24211
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "4d0e5dba513b41aca639fbc6cfb209f6d7cb8ca7aec1ecc620962837892827ff",
+      "from": "20261214T0300Z",
+      "name": "spain.20261214T1000Z.1m.from-4d0e5dba513b.patch",
+      "sha256": "fbc2cc68167dd2a3f3d5bc6979e1da1d7d8a41d177d35ab22a274f0db47f03cd",
+      "size": 4991408
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "fbb0a08f7e49b581f2425d549f4863136760029ef2c3464cceeb4696c788c7e5",
+      "from": "20261214T0300Z",
+      "name": "spain.20261214T1000Z.route.from-fbb0a08f7e49.patch",
+      "sha256": "376856f1f9ce448f6ce11e9d0c6bc552969461c6fb09550d3a8cebe24bc20cde",
+      "size": 868771
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "0a19b21047d635e11bd4f15ffffa00a25e566f115f07dfc68cab0343d5308053",
+      "from": "20261214T0300Z",
+      "name": "spain.20261214T1000Z.search.from-0a19b21047d6.patch",
+      "sha256": "8b261dbfbe0c85856617498469dacc9221f646d41a3c41f393ef44d5983c81e8",
+      "size": 5620
+     }
+    ]
+   },
+   "region": "spain",
+   "release": "patches-2026-12-14",
+   "sequenceNumber": 124947,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T10:00:00Z"
   }
  ],
  "day": "20261214",
