@@ -178,7 +178,8 @@ def cmd_sync(a):
                 os.remove(x)
             files = []
         time.sleep(a.delay)
-    old = expired(have, a.last, a.keep_hours)
+    # Never one this run's regions need (a region catching up from further back).
+    old = expired(have, min(a.last, a.first - 1 + a.keep_hours), a.keep_hours)
     for n in old:
         gh(["api", "-X", "DELETE", f"repos/{a.repo}/releases/assets/{have[n]['id']}"], check=False)
     print(f"planet diffs {a.first}..{a.last}: {len(todo)} files downloaded from the planet ({size / 1e6:.1f} MB) and uploaded to "
