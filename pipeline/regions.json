@@ -532,9 +532,10 @@
     },
     {
       "id": "ukraine",
-      "osmfr": "europe/ukraine",
+      "osmfr_parent": "europe",
+      "poly": "pipeline/polys/ukraine.geojson",
       "sources": [
-        "openstreetmap.fr"
+        "openstreetmap.fr-europe"
       ],
       "enabled": true,
       "tolerance": 1
