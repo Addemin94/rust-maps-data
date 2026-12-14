@@ -1,0 +1,113 @@
+{
+ "builds": [
+  {
+   "build": "20261214T0300Z",
+   "built": "2026-12-14T04:17:48Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "poland.1m.hxb",
+      "sha256": "b43f19644094b8e41deb6f30545cdc3333a6dad4d58254dffaef27da005a01ce",
+      "size": 572241241
+     },
+     {
+      "name": "poland.route",
+      "sha256": "39409e5c57474ae8e32da624d569acd6ed268e6c95f2d77ebf3351e018607bb4",
+      "size": 239651032
+     },
+     {
+      "name": "poland.areas",
+      "sha256": "1482ab64e8ea6e76296b594d1041b78df14b4e38bb3839b47b2e1129a19c0775",
+      "size": 2086402
+     },
+     {
+      "name": "poland.search",
+      "sha256": "e62706c99f4938e34245cb81a294edf840d3b1fd2ee70c8cef91062f8c7c0aaa",
+      "size": 178551962
+     },
+     {
+      "name": "poland.coverage.geojson",
+      "sha256": "6750b390fd539bb9823fc2a4ffec6ff3c98d66d988c0c2edccea4ab2a3ee6be8",
+      "size": 5743
+     }
+    ],
+    "name": "poland.tar.zst",
+    "sha256": "b998a68485718b1daec9bda2a6e926af30dfe92ed5a4121859b26ecfb732d5c6",
+    "size": 831922550
+   },
+   "epoch": "25c67b7789deefd5",
+   "epoch_started": "2026-12-11T23:47:34Z",
+   "files": {
+    "areas": {
+     "name": "poland.areas",
+     "sha256": "1482ab64e8ea6e76296b594d1041b78df14b4e38bb3839b47b2e1129a19c0775",
+     "size": 2086402
+    },
+    "hxb": {
+     "name": "poland.1m.hxb",
+     "sha256": "b43f19644094b8e41deb6f30545cdc3333a6dad4d58254dffaef27da005a01ce",
+     "size": 572241241
+    },
+    "route": {
+     "name": "poland.route",
+     "sha256": "39409e5c57474ae8e32da624d569acd6ed268e6c95f2d77ebf3351e018607bb4",
+     "size": 239651032
+    },
+    "search": {
+     "name": "poland.search",
+     "sha256": "e62706c99f4938e34245cb81a294edf840d3b1fd2ee70c8cef91062f8c7c0aaa",
+     "size": 178551962
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "a42ed4825f2b47d388a1a7a0005162f1e0f7dd187b44e3bd57ae633ba91b5ec9",
+      "from": "20261213T0700Z",
+      "name": "poland.areas.from-a42ed4825f2b.patch",
+      "sha256": "cccfe59b9439bf05c363fc7da0e3d9e42fd9a5a8e1aafa7333073f435d3318c4",
+      "size": 31480
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "0a6290d0ec487f83c042632d931869215eb590d2deda624b2122e819e3bb39d1",
+      "from": "20261213T0700Z",
+      "name": "poland.1m.from-0a6290d0ec48.patch",
+      "sha256": "45a1839bfb100b5f9faa959ffcbe90a9eaa2655da3e95ab32a078d73ccc13eff",
+      "size": 19479059
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "d26d064eabe275610f90b8d8e4be40ad2ab394619689eb92de6e8b29a273ca73",
+      "from": "20261213T0700Z",
+      "name": "poland.route.from-d26d064eabe2.patch",
+      "sha256": "d4fabe58c7b7a076bb0f2e42bbea25bac75f781f382b063df603231cdeea1e1f",
+      "size": 2936130
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "263cbba394e16d03895ed37bd586cf5c9715b7e7693a4d98d7accde18f51ddc6",
+      "from": "20261213T0700Z",
+      "name": "poland.search.from-263cbba394e1.patch",
+      "sha256": "ebf24c491d059cd05441f62e27c386519c1d4b7f8b2f44c6e54d45832448a1ff",
+      "size": 32609
+     }
+    ]
+   },
+   "region": "poland",
+   "release": "data-2026-12-14-r49207566029",
+   "sequenceNumber": 124940,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-14T03:00:00Z"
+  }
+ ],
+ "day": "20261214",
+ "epoch": "25c67b7789deefd5",
+ "region": "poland",
+ "schema": 1
+}
