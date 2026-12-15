@@ -1,0 +1,141 @@
+{
+ "builds": [
+  {
+   "build": "20261215T0700Z",
+   "built": "2026-12-15T08:07:22Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "luxembourg.1m.hxb",
+      "sha256": "9780cf6ab6a36ed34f250d97fb5971dd57b6fddbfd5dfef2a19b38e7f6c19133",
+      "size": 13689787
+     },
+     {
+      "name": "luxembourg.route",
+      "sha256": "5375d049dc78b358550f9a5a6ccca8bd368bb441d576fa16fba00c56c554892c",
+      "size": 3607208
+     },
+     {
+      "name": "luxembourg.areas",
+      "sha256": "05ff332d9e2d330830bcdc4b0788cc3dd1e1b4747ed6cce2125c02376bb10cd7",
+      "size": 21244
+     },
+     {
+      "name": "luxembourg.search",
+      "sha256": "4a2cd9f2aab74d6fbee81c870811c89fd4c32ec8901c541697e662e66f1193d2",
+      "size": 4401838
+     },
+     {
+      "name": "luxembourg.coverage.geojson",
+      "sha256": "da6213442a369ae70c5e770a9c0040bc35d0abeba5e00b8c0a0d35bbc5cacbb0",
+      "size": 8197
+     }
+    ],
+    "name": "luxembourg.tar.zst",
+    "sha256": "12cea38d89459d3382f46014d9bae415c665a3bb6feab4ab041f30b87d9fe5db",
+    "size": 18874939
+   },
+   "epoch": "b06f3a85cd7fb650",
+   "epoch_started": "2026-12-11T23:24:38Z",
+   "files": {
+    "areas": {
+     "name": "luxembourg.areas",
+     "sha256": "05ff332d9e2d330830bcdc4b0788cc3dd1e1b4747ed6cce2125c02376bb10cd7",
+     "size": 21244
+    },
+    "hxb": {
+     "name": "luxembourg.1m.hxb",
+     "sha256": "9780cf6ab6a36ed34f250d97fb5971dd57b6fddbfd5dfef2a19b38e7f6c19133",
+     "size": 13689787
+    },
+    "route": {
+     "name": "luxembourg.route",
+     "sha256": "5375d049dc78b358550f9a5a6ccca8bd368bb441d576fa16fba00c56c554892c",
+     "size": 3607208
+    },
+    "search": {
+     "name": "luxembourg.search",
+     "sha256": "4a2cd9f2aab74d6fbee81c870811c89fd4c32ec8901c541697e662e66f1193d2",
+     "size": 4401838
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "42b26e5009bee19b379c57c80f2fa677bb8a4605640393cf23a47259c41e35b9",
+      "from": "20261214T1000Z",
+      "name": "luxembourg.areas.from-42b26e5009be.patch",
+      "sha256": "064cb5597b223c77e3c25d883b8659033a4262a8114c78733f71eba9e971616c",
+      "size": 176
+     },
+     {
+      "base_sha256": "ad5a8de46d56d360c00f26120aa4e96a622a72378cec0d4d6d21573d19ce73c4",
+      "from": "20261214T0300Z",
+      "name": "luxembourg.areas.from-ad5a8de46d56.patch",
+      "sha256": "c1c7ce3d381b0334e7aa5ac2b36e608ed7d9523a0deab123bfb50258d1c457eb",
+      "size": 187
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "1b63fdada78b5d2b194ab4c815d01268d9669f48299aeafa231e4da9ce732607",
+      "from": "20261214T1000Z",
+      "name": "luxembourg.1m.from-1b63fdada78b.patch",
+      "sha256": "63811d1d4b3d386f0d7a70092e36105a6395a8c647f75938afea273ee6a8068d",
+      "size": 951640
+     },
+     {
+      "base_sha256": "4ccd13e8f35727af570c3752f2262970974ea7522360222caafb16193da54cea",
+      "from": "20261214T0300Z",
+      "name": "luxembourg.1m.from-4ccd13e8f357.patch",
+      "sha256": "55fd1c78f5b3811df9e67036897fbb762a6ddd19358b465ae8b29da123d7f178",
+      "size": 1312696
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "7a23fc45075c6259b9a460d4af270afba5856177c44a85c24966b8cdcd0bb9a9",
+      "from": "20261214T1000Z",
+      "name": "luxembourg.route.from-7a23fc45075c.patch",
+      "sha256": "b2db3380d192daf512646ef5d6b0ee88e70bee7223d2fbd27c00a124b2d1b983",
+      "size": 60855
+     },
+     {
+      "base_sha256": "4e90c3d20e270173d9e171219b4139ea3af4f53e6b109987b22b77c58bbbd3d4",
+      "from": "20261214T0300Z",
+      "name": "luxembourg.route.from-4e90c3d20e27.patch",
+      "sha256": "0149bbdc22046c3eaabcdb8648a96c0cab4bb3a4c25ae790efd30fe1ded6c4e6",
+      "size": 63102
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "21a2c95d2018a5c4b3e349aba279ce9ba82a5d83671f2135eed195a4cc9ad3b5",
+      "from": "20261214T1000Z",
+      "name": "luxembourg.search.from-21a2c95d2018.patch",
+      "sha256": "ed4c9450677212ced60c574affb82b286b319693fcff5fca0afdb651c99e4877",
+      "size": 7345
+     },
+     {
+      "base_sha256": "03c2bbb4989ee2044e359781a9c539f65549865415874600e576216346152402",
+      "from": "20261214T0300Z",
+      "name": "luxembourg.search.from-03c2bbb4989e.patch",
+      "sha256": "fc8741dc84a20269e6653d87f37d9245a248d9710035e049a8b73ff2493f6696",
+      "size": 7384
+     }
+    ]
+   },
+   "region": "luxembourg",
+   "release": "data-2026-12-15-r49490889871",
+   "sequenceNumber": 124968,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-15T07:00:00Z"
+  }
+ ],
+ "day": "20261215",
+ "epoch": "b06f3a85cd7fb650",
+ "region": "luxembourg",
+ "schema": 1
+}
