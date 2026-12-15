@@ -1,0 +1,141 @@
+{
+ "builds": [
+  {
+   "build": "20261215T0700Z",
+   "built": "2026-12-15T08:01:48Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "portugal.1m.hxb",
+      "sha256": "ed482ab8d891ee6c0a2a9e3caed85864d29e6360e8c24e396fb230cfaa4e949a",
+      "size": 115508312
+     },
+     {
+      "name": "portugal.route",
+      "sha256": "f5e5c6b268042131a1d7bbfe67a31f07cd962d7224f3ab7765f82b21525efc2b",
+      "size": 52203280
+     },
+     {
+      "name": "portugal.areas",
+      "sha256": "2677290bc3dfd75f3a71e76fac2324db8caae701d71de4af8f69d00bb40ace45",
+      "size": 256718
+     },
+     {
+      "name": "portugal.search",
+      "sha256": "dcce45d756cfc8658b70d837cd9b6844dfb42bf05237814f83e7ba87d878493e",
+      "size": 47996148
+     },
+     {
+      "name": "portugal.coverage.geojson",
+      "sha256": "63e9cfc1efd1db2c7db1b3005d7c706caff5e8376fead31331de8e4bfc075b0a",
+      "size": 5103
+     }
+    ],
+    "name": "portugal.tar.zst",
+    "sha256": "69c769294b38de36ed90cda8100b22f6a89fa7e8bb45b92a3863d0c77e1eb977",
+    "size": 174472360
+   },
+   "epoch": "f20894dcefe20642",
+   "epoch_started": "2026-12-11T23:36:55Z",
+   "files": {
+    "areas": {
+     "name": "portugal.areas",
+     "sha256": "2677290bc3dfd75f3a71e76fac2324db8caae701d71de4af8f69d00bb40ace45",
+     "size": 256718
+    },
+    "hxb": {
+     "name": "portugal.1m.hxb",
+     "sha256": "ed482ab8d891ee6c0a2a9e3caed85864d29e6360e8c24e396fb230cfaa4e949a",
+     "size": 115508312
+    },
+    "route": {
+     "name": "portugal.route",
+     "sha256": "f5e5c6b268042131a1d7bbfe67a31f07cd962d7224f3ab7765f82b21525efc2b",
+     "size": 52203280
+    },
+    "search": {
+     "name": "portugal.search",
+     "sha256": "dcce45d756cfc8658b70d837cd9b6844dfb42bf05237814f83e7ba87d878493e",
+     "size": 47996148
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "fdcc50a983e6901f344c07e363f00317b03434dc40618d26527ccd73ddc47b41",
+      "from": "20261214T1000Z",
+      "name": "portugal.areas.from-fdcc50a983e6.patch",
+      "sha256": "b0de7f3ed69efbdaef4c6e08f5daf93f2ca0bbca1fc9bd560820e9ab44feb10c",
+      "size": 2874
+     },
+     {
+      "base_sha256": "28e5c6f85fd31aa24bca28a243c46c9d61d0947ef70ddc7ce2b1a5daec5e462c",
+      "from": "20261214T0300Z",
+      "name": "portugal.areas.from-28e5c6f85fd3.patch",
+      "sha256": "a907c78359354eed4a2bd1d68b9ce9bd5830573237baebff1e66a955b7da3f26",
+      "size": 5448
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "78f91a187623f74b7e0dcfec15701e2ef03439f9af43b008fd8eb2ad1570219d",
+      "from": "20261214T1000Z",
+      "name": "portugal.1m.from-78f91a187623.patch",
+      "sha256": "7817a421b72ebfb216ec18428ce38e6d49a00885d47769ecd5840bbfef49aa6d",
+      "size": 6073123
+     },
+     {
+      "base_sha256": "af3f5f08353fae1ed17f3ae2550b49829efef56faae7b46a0670d681a55ab084",
+      "from": "20261214T0300Z",
+      "name": "portugal.1m.from-af3f5f08353f.patch",
+      "sha256": "2285e59d4dbfdb47fde84a44bb70fc33b58ac7b2e32362ab6e4f8e046fc6f6ab",
+      "size": 68360187
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "000c2e9575b88228e5a26431a4c97936b04b9ed69347d0e8f54a00f99bfd49f3",
+      "from": "20261214T1000Z",
+      "name": "portugal.route.from-000c2e9575b8.patch",
+      "sha256": "5915de6dde1e7884d609d4ad3544dc015e126757db038e30c3068200f8c71d81",
+      "size": 1188486
+     },
+     {
+      "base_sha256": "c455e84d19c358ad9d55a1c57e84fcf2b01414b47849e2521839b1cb8e5dd3e7",
+      "from": "20261214T0300Z",
+      "name": "portugal.route.from-c455e84d19c3.patch",
+      "sha256": "cc3186a6d54daef71a6887483db8caca623fbb1c9138be2a4e9e63a67ff81527",
+      "size": 1196769
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "bcc46868299098c36e738f3275fc3cb1a1f47ac697695aed6b9d74fc375ed626",
+      "from": "20261214T1000Z",
+      "name": "portugal.search.from-bcc468682990.patch",
+      "sha256": "b79f005d1bbdac80cc2a0e360d649688da934b8bf91be9bb6793d7a21d8d70f6",
+      "size": 10347
+     },
+     {
+      "base_sha256": "8a39fc0bd456c94f6000c4fae2f7af7528c19b8fc3d7d6e81680ee721d97e18d",
+      "from": "20261214T0300Z",
+      "name": "portugal.search.from-8a39fc0bd456.patch",
+      "sha256": "1a95c454c356e60b25fbde76555232fb27ba4c468995dc6d5825629f78d5a17f",
+      "size": 13032
+     }
+    ]
+   },
+   "region": "portugal",
+   "release": "data-2026-12-15-r49490889871",
+   "sequenceNumber": 124968,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-15T07:00:00Z"
+  }
+ ],
+ "day": "20261215",
+ "epoch": "f20894dcefe20642",
+ "region": "portugal",
+ "schema": 1
+}
