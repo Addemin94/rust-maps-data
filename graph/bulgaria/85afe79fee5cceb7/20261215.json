@@ -1,0 +1,141 @@
+{
+ "builds": [
+  {
+   "build": "20261215T0700Z",
+   "built": "2026-12-15T08:05:40Z",
+   "bundle": {
+    "members": [
+     {
+      "name": "bulgaria.1m.hxb",
+      "sha256": "200501a700120c98ca7d2adc8c97d0ddfb69cf85beaf78ce0f344f225c942e28",
+      "size": 49947317
+     },
+     {
+      "name": "bulgaria.route",
+      "sha256": "52f117e498ddf3eabb11277de3aefc470cb678836567c2bc8344e044dd8bee9f",
+      "size": 19396184
+     },
+     {
+      "name": "bulgaria.areas",
+      "sha256": "952aaad2d3723e58d9f07613c2c0f1abe48bc97de15e6bdb75bc2dfbf4446493",
+      "size": 149829
+     },
+     {
+      "name": "bulgaria.search",
+      "sha256": "5ad8e2e730e1cd8aaaa48895362927a41775e1075236df08c25ce2c638d687cb",
+      "size": 12458851
+     },
+     {
+      "name": "bulgaria.coverage.geojson",
+      "sha256": "f35aff3c4178ac29bfe7e9add935ffe8cd6278a49bda9c3dcde7b06cb26bd97c",
+      "size": 47688
+     }
+    ],
+    "name": "bulgaria.tar.zst",
+    "sha256": "273c304c6e6c3c599a4b36eda2a725dda220c065c4cd9364e9d149494f2f5264",
+    "size": 67312445
+   },
+   "epoch": "85afe79fee5cceb7",
+   "epoch_started": "2026-12-11T23:06:44Z",
+   "files": {
+    "areas": {
+     "name": "bulgaria.areas",
+     "sha256": "952aaad2d3723e58d9f07613c2c0f1abe48bc97de15e6bdb75bc2dfbf4446493",
+     "size": 149829
+    },
+    "hxb": {
+     "name": "bulgaria.1m.hxb",
+     "sha256": "200501a700120c98ca7d2adc8c97d0ddfb69cf85beaf78ce0f344f225c942e28",
+     "size": 49947317
+    },
+    "route": {
+     "name": "bulgaria.route",
+     "sha256": "52f117e498ddf3eabb11277de3aefc470cb678836567c2bc8344e044dd8bee9f",
+     "size": 19396184
+    },
+    "search": {
+     "name": "bulgaria.search",
+     "sha256": "5ad8e2e730e1cd8aaaa48895362927a41775e1075236df08c25ce2c638d687cb",
+     "size": 12458851
+    }
+   },
+   "full": true,
+   "level": 1,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2d429b579508ecd8b33c1a18bc20d38b24f83dfdd31ed0a41abdfec599652d06",
+      "from": "20261214T1000Z",
+      "name": "bulgaria.areas.from-2d429b579508.patch",
+      "sha256": "655b477df3ea77efb3a22f57c87c96a53fe7e9dde27508bc9af36fe78859ccf5",
+      "size": 3443
+     },
+     {
+      "base_sha256": "9950cfbc9e66b96aedaed23c67568fc639c96dc503a3f457684b0aba4f7e15be",
+      "from": "20261214T0300Z",
+      "name": "bulgaria.areas.from-9950cfbc9e66.patch",
+      "sha256": "3a0e49126807b10aba8df541125d489e1dbd057e03ce02b71e5b5b085b53c49c",
+      "size": 3513
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "a34735badb8711dd041a43ca467116180da10cb8f1132089b8906d4e98981f06",
+      "from": "20261214T1000Z",
+      "name": "bulgaria.1m.from-a34735badb87.patch",
+      "sha256": "7f1ea4485208688c2c4c6c71769d8593ad024e2589d4a3d6ca0a241701018031",
+      "size": 2670409
+     },
+     {
+      "base_sha256": "150e387ae7d6335f78a9e38d48f4c4c8e990684c21c7dc649e6e03e1821c4d24",
+      "from": "20261214T0300Z",
+      "name": "bulgaria.1m.from-150e387ae7d6.patch",
+      "sha256": "0ff57a67e743abb03a5c20db0cd30aae4992a7928ae0c826d366b95d08e39e63",
+      "size": 3080091
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "6b410d6b112d3c4a90d8c20da8e5abd44fce89f66fc257b810035ceffd84f71b",
+      "from": "20261214T1000Z",
+      "name": "bulgaria.route.from-6b410d6b112d.patch",
+      "sha256": "1b88e01d1e4fd245d28b202fd01e2388eabce74fb8592491eab9911e699d8f1b",
+      "size": 426421
+     },
+     {
+      "base_sha256": "e2ea52748f771c2c89320fd7cbd054ba4dfd237a0305a415f35aa78498ddcb24",
+      "from": "20261214T0300Z",
+      "name": "bulgaria.route.from-e2ea52748f77.patch",
+      "sha256": "fd14e8129a9c0276a95c00a6dd0c251ef268dd66535210453049ce4c18dda709",
+      "size": 432609
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "f3e406c0eefd51fae28c205e50a1ef7d9b7efd6b9d8adbcfa898dc8d8154fa67",
+      "from": "20261214T1000Z",
+      "name": "bulgaria.search.from-f3e406c0eefd.patch",
+      "sha256": "bb77a29dba9b4a15c0dc539b817155d9bbc2cab0c4ab8b82ab7b03e55311f4b0",
+      "size": 3204
+     },
+     {
+      "base_sha256": "b8f086134e0e6226f9d418446e2fc2278288ca440191b36afca95f148718adab",
+      "from": "20261214T0300Z",
+      "name": "bulgaria.search.from-b8f086134e0e.patch",
+      "sha256": "19f730ecd01813420c1ad94e4c9a9d42396701eeb29c209efbef05c7e0103408",
+      "size": 3616
+     }
+    ]
+   },
+   "region": "bulgaria",
+   "release": "data-2026-12-15-r49490889871",
+   "sequenceNumber": 124968,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-15T07:00:00Z"
+  }
+ ],
+ "day": "20261215",
+ "epoch": "85afe79fee5cceb7",
+ "region": "bulgaria",
+ "schema": 1
+}
