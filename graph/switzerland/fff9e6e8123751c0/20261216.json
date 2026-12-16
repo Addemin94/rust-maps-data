@@ -104,6 +104,79 @@
    "sequenceNumber": 124988,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T03:00:00Z"
+  },
+  {
+   "build": "20261216T1400Z",
+   "built": "2026-12-16T14:48:35Z",
+   "epoch": "fff9e6e8123751c0",
+   "epoch_started": "2026-12-11T23:47:43Z",
+   "files": {
+    "areas": {
+     "name": "switzerland.areas",
+     "sha256": "fcb8216fc055e7f09a38acd645f0afa1e644fdb7770913b0681fd1d68bf56210",
+     "size": 204121
+    },
+    "hxb": {
+     "name": "switzerland.1m.hxb",
+     "sha256": "67c2346b04336d48ac24ecbe5da0ff0d6bc9e52647f9b2942928562f4cff410b",
+     "size": 142874512
+    },
+    "route": {
+     "name": "switzerland.route",
+     "sha256": "a4f8e3b3925f6067c9694c121c20a45bdebcca7a88d41110ffe22ea74a4abfbb",
+     "size": 68445728
+    },
+    "search": {
+     "name": "switzerland.search",
+     "sha256": "748b8bb972ac640c2d25e8b7c04079e936346986e0e38479a511a864be0371d3",
+     "size": 63078466
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "ffe1f972aa2794a6bd77945597b9b61c48bd5c302b9e8d9168a09e2781f0ad11",
+      "from": "20261216T0300Z",
+      "name": "switzerland.20261216T1400Z.areas.from-ffe1f972aa27.patch",
+      "sha256": "70b7f22111c2dc20da2d8b904204b2ac5ee1b74cb7760dc028c474ebcaffd1ff",
+      "size": 688
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "19c1f452761bcba8774ef432a2f984df4a7ac5dc1092882a04ae96737c68f1ab",
+      "from": "20261216T0300Z",
+      "name": "switzerland.20261216T1400Z.1m.from-19c1f452761b.patch",
+      "sha256": "5b91022ce646a69175f40787f98a4fea65688971e3cd7690356b881b451c8e15",
+      "size": 5094617
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "08ac3d5973bed3ebfade5666d2db9f077db7544998671f6642a4e3e7b8c639d0",
+      "from": "20261216T0300Z",
+      "name": "switzerland.20261216T1400Z.route.from-08ac3d5973be.patch",
+      "sha256": "7d8e0f2f5c98080e84df87cf573185d089622d4583d2afe7a02a36f18bc33ebd",
+      "size": 889985
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "682e37e9580afd4fe0663e6fb0b8b21584dd8cf2048335f40af3e472c463d34e",
+      "from": "20261216T0300Z",
+      "name": "switzerland.20261216T1400Z.search.from-682e37e9580a.patch",
+      "sha256": "7f3b3d9daa3cf9ad99ebbd63ff4972ea175784bc5e4403c3dead8e04179b6732",
+      "size": 10721
+     }
+    ]
+   },
+   "region": "switzerland",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 124999,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T14:00:00Z"
   }
  ],
  "day": "20261216",
