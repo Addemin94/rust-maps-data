@@ -104,6 +104,79 @@
    "sequenceNumber": 124988,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T03:00:00Z"
+  },
+  {
+   "build": "20261216T1400Z",
+   "built": "2026-12-16T14:53:00Z",
+   "epoch": "85afe79fee5cceb7",
+   "epoch_started": "2026-12-11T23:06:44Z",
+   "files": {
+    "areas": {
+     "name": "bulgaria.areas",
+     "sha256": "02a284b9e92cc1580bec22e4338379106605de4c1a63edc12a3662dd61be5933",
+     "size": 149831
+    },
+    "hxb": {
+     "name": "bulgaria.1m.hxb",
+     "sha256": "02be7e48f08131a467715bc1b4337d8f12601008897a79873b20ebc67443aa96",
+     "size": 50015405
+    },
+    "route": {
+     "name": "bulgaria.route",
+     "sha256": "4ad88d4fd29c8d0fd1287a64127ff603020be84102517956d5e254923c2e2826",
+     "size": 19330448
+    },
+    "search": {
+     "name": "bulgaria.search",
+     "sha256": "176b6d6555a7aeb0d5eb1076c340c5bc8a8f20810dfc48a271cdb9fa8e8468c2",
+     "size": 12469424
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "1a3cc8896f9f1995a3cf078de8eee340d9b8f411cb9afe657ef8bf3e4c9db851",
+      "from": "20261216T0300Z",
+      "name": "bulgaria.20261216T1400Z.areas.from-1a3cc8896f9f.patch",
+      "sha256": "968664f2e0c25168df31f1ea6acc79f7b460fc81c25e2cec1a2defdd9c88397d",
+      "size": 2315
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "7558d993ec22f6c1ea6ed78708129191b3d1f2dee749b1969ff084748870d866",
+      "from": "20261216T0300Z",
+      "name": "bulgaria.20261216T1400Z.1m.from-7558d993ec22.patch",
+      "sha256": "cfab899ca8773063391257b3b511ff516ea7cef4510c182c4b381917282177e9",
+      "size": 1954049
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "4bc9fa5faef9c2ea1a719aa6c7cb615a0eb23286ff99f0e06cc6f29f9af3e076",
+      "from": "20261216T0300Z",
+      "name": "bulgaria.20261216T1400Z.route.from-4bc9fa5faef9.patch",
+      "sha256": "e72d1210cbce70a7eb2c4edc6516c47824befd048457cb2ba2457223086cea1c",
+      "size": 70606
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "c1f3bd4666281035f218a975ea6b4d8119073383cab9fa92c53c55232df84a16",
+      "from": "20261216T0300Z",
+      "name": "bulgaria.20261216T1400Z.search.from-c1f3bd466628.patch",
+      "sha256": "8971a3cc61e7d27b0e9a83338d55c3b8904e20cfde782bd57a8d26330d69d61c",
+      "size": 3031
+     }
+    ]
+   },
+   "region": "bulgaria",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 124999,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T14:00:00Z"
   }
  ],
  "day": "20261216",
