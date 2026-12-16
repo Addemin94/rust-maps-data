@@ -5091,66 +5091,66 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261216T0300Z",
-        "release": "data-2026-12-16-r49708459523",
-        "full": true,
-        "level": 1,
-        "timestamp": "2026-12-16T03:00:00Z",
-        "sequenceNumber": 124988,
-        "built": "2026-12-16T03:33:10Z",
+        "build": "20261216T1400Z",
+        "release": "patches-2026-12-16",
+        "full": false,
+        "level": 0,
+        "timestamp": "2026-12-16T14:00:00Z",
+        "sequenceNumber": 124999,
+        "built": "2026-12-16T14:50:59Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "9378fe49cdaa7caa",
         "epoch_started": "2026-12-11T23:16:29Z",
         "files": {
           "hxb": {
             "name": "ireland-and-northern-ireland.1m.hxb",
-            "size": 93719182,
-            "sha256": "aca8a28aca738f058b607cb10e9cac2d4485c4f419707ef72b7aaefb41677884",
+            "size": 93755406,
+            "sha256": "ba3b187410b563a95af97886d7a831452e35bb25ea85d48fa3834cead025bfc2",
             "patches": [
               {
-                "name": "ireland-and-northern-ireland.1m.from-4a0cc63dde67.patch",
-                "size": 3483195,
-                "sha256": "95969f472538aeee937cbc9025da6f4bece162befdf21e667a83078ba2fcd9b3",
-                "base_sha256": "4a0cc63dde674518147e9fe4b25293a99b8a81050c20ead7dec918aba7f52ed3"
+                "name": "ireland-and-northern-ireland.20261216T1400Z.1m.from-aca8a28aca73.patch",
+                "size": 1675597,
+                "sha256": "6cd8b762f9e269645ab7a5656ec34949f4e9c049589b99113da0a683e20b0d3a",
+                "base_sha256": "aca8a28aca738f058b607cb10e9cac2d4485c4f419707ef72b7aaefb41677884"
               }
             ]
           },
           "route": {
             "name": "ireland-and-northern-ireland.route",
-            "size": 34763608,
-            "sha256": "a984672cabeac6a7a0c217a4405f55de2c0d866369029f79a09bfcd60833e200",
+            "size": 34829848,
+            "sha256": "67d63fd914a990a0418eedecda601fce9876cce0a79580a09309254977d0b3fa",
             "patches": [
               {
-                "name": "ireland-and-northern-ireland.route.from-a8be9530e712.patch",
-                "size": 300578,
-                "sha256": "bb60d65d6375de8dee1018491013f27e5359f97d94f6463d28755d91603b2f5c",
-                "base_sha256": "a8be9530e7124bc5632b28e518f2080fc67814c557f25fd39fcac2ef639838a1"
+                "name": "ireland-and-northern-ireland.20261216T1400Z.route.from-a984672cabea.patch",
+                "size": 1180922,
+                "sha256": "71846d43935a99a4c8dec50a35326cbdefbf32da0dc684740367964038787ab6",
+                "base_sha256": "a984672cabeac6a7a0c217a4405f55de2c0d866369029f79a09bfcd60833e200"
               }
             ]
           },
           "areas": {
             "name": "ireland-and-northern-ireland.areas",
-            "size": 3065624,
-            "sha256": "65f7343d0bf5f1fb303b013ce7726062dd76a072421bfaa290a4403ae16e802c",
+            "size": 3065625,
+            "sha256": "cf0bb9012f92104e1511de991b5c743ca5d673fe5f0d22f197d40718edc71e75",
             "patches": [
               {
-                "name": "ireland-and-northern-ireland.areas.from-ce8f61815def.patch",
-                "size": 98326,
-                "sha256": "0cd4865de7f32b95583205027876d2eb6623431132e224aa188694034e3fbc56",
-                "base_sha256": "ce8f61815def51efb19e6670a59109b8d6d850428d1359651cf94a2c7e4020a3"
+                "name": "ireland-and-northern-ireland.20261216T1400Z.areas.from-65f7343d0bf5.patch",
+                "size": 52465,
+                "sha256": "a2203aad6635ff547f4e81aade627a770b4dfa5f7316749a2f95693da5ad3187",
+                "base_sha256": "65f7343d0bf5f1fb303b013ce7726062dd76a072421bfaa290a4403ae16e802c"
               }
             ]
           },
           "search": {
             "name": "ireland-and-northern-ireland.search",
-            "size": 21967009,
-            "sha256": "66f80618e31062e9af71797702db4f203fdd40c4e05d949f2ad62f4536ec8ec8",
+            "size": 21967289,
+            "sha256": "1249fd715e138ecb35c3b6ec011153cc624a847b97b824e18b57853dcf7f008f",
             "patches": [
               {
-                "name": "ireland-and-northern-ireland.search.from-81beff4f0d4d.patch",
-                "size": 6907,
-                "sha256": "a54ca902c4c4aea4ddda30aa80079d2dec934cdde97667b99e083a8bb39fc66a",
-                "base_sha256": "81beff4f0d4d70465a799afb83bbc43dd4dd51acc7cd9fc4b4e37d090bdde6d8"
+                "name": "ireland-and-northern-ireland.20261216T1400Z.search.from-66f80618e310.patch",
+                "size": 2423,
+                "sha256": "c4b9cb45211e95b35d8532df19cef86b95af2be02ee4def1b2f786e95495cec8",
+                "base_sha256": "66f80618e31062e9af71797702db4f203fdd40c4e05d949f2ad62f4536ec8ec8"
               }
             ]
           }
@@ -5164,38 +5164,6 @@
             "20261214",
             "20261215",
             "20261216"
-          ]
-        },
-        "bundle": {
-          "name": "ireland-and-northern-ireland.tar.zst",
-          "size": 128935280,
-          "sha256": "6bf8dd9f3f789a6a65fbe8ca40fb86fed181719bc2ede7edb2dbe0d54215333f",
-          "members": [
-            {
-              "name": "ireland-and-northern-ireland.1m.hxb",
-              "size": 93719182,
-              "sha256": "aca8a28aca738f058b607cb10e9cac2d4485c4f419707ef72b7aaefb41677884"
-            },
-            {
-              "name": "ireland-and-northern-ireland.route",
-              "size": 34763608,
-              "sha256": "a984672cabeac6a7a0c217a4405f55de2c0d866369029f79a09bfcd60833e200"
-            },
-            {
-              "name": "ireland-and-northern-ireland.areas",
-              "size": 3065624,
-              "sha256": "65f7343d0bf5f1fb303b013ce7726062dd76a072421bfaa290a4403ae16e802c"
-            },
-            {
-              "name": "ireland-and-northern-ireland.search",
-              "size": 21967009,
-              "sha256": "66f80618e31062e9af71797702db4f203fdd40c4e05d949f2ad62f4536ec8ec8"
-            },
-            {
-              "name": "ireland-and-northern-ireland.coverage.geojson",
-              "size": 6195,
-              "sha256": "595a27561862644d0ad0a032c2706e59e315df40c5d9e8c18a0de56e62266385"
-            }
           ]
         }
       }
@@ -11398,6 +11366,6 @@
       }
     }
   },
-  "updated": "2026-12-16T14:50:56Z",
+  "updated": "2026-12-16T14:51:22Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
