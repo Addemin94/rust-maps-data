@@ -177,6 +177,107 @@
    "sequenceNumber": 124999,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T14:00:00Z"
+  },
+  {
+   "build": "20261216T2200Z",
+   "built": "2026-12-16T22:32:29Z",
+   "epoch": "fe0701631713f975",
+   "epoch_started": "2026-12-11T23:38:35Z",
+   "files": {
+    "areas": {
+     "name": "norway.areas",
+     "sha256": "54b1c236f4d38ec80edb803ded568bbfa2a37bdba98edeec280ae3d5e28473da",
+     "size": 38570
+    },
+    "hxb": {
+     "name": "norway.1m.hxb",
+     "sha256": "ebfb3159e155f3ac95d8ccd8adac5835a95aeb1dd1709674a192112512e30420",
+     "size": 298525572
+    },
+    "route": {
+     "name": "norway.route",
+     "sha256": "a82fdc488ef230328e6d840009f176b89b5a79243a16f665c9b6d07457c6e2ea",
+     "size": 55440288
+    },
+    "search": {
+     "name": "norway.search",
+     "sha256": "e56594d004acd0d848bb773a9b8f76ef7d65c8949be1c7afb332e036e4435067",
+     "size": 68452580
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2f2c71e0a6d34bbdbd04c31003c5dac747343e09ebf16866344942dfad06db33",
+      "from": "20261216T1400Z",
+      "name": "norway.20261216T2200Z.areas.from-2f2c71e0a6d3.patch",
+      "sha256": "03788dc5e0486c01a657b899a67878da35e4a23a30ff3f5efd03dc6565840b87",
+      "size": 334
+     },
+     {
+      "base_sha256": "9d502889b29b21c8f1f607b1a5cadc3795caecf51de9adc99cc6c30b869c1f21",
+      "from": "20261216T0300Z",
+      "name": "norway.20261216T2200Z.areas.from-9d502889b29b.patch",
+      "sha256": "7dfef326077aa53e7ccdd951582619f6eb8db626df5ba059684b8d4b5228eae5",
+      "size": 479
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "aa3c061c951f59dd56be9e6fa52db16f8d1d21ffbcee9f26fa192bea66847e19",
+      "from": "20261216T1400Z",
+      "name": "norway.20261216T2200Z.1m.from-aa3c061c951f.patch",
+      "sha256": "942fbacc3f1c6ce65613595f250cf139528d3e6639657aee34f7820ebe55b80b",
+      "size": 2045236
+     },
+     {
+      "base_sha256": "dd0040afc6ca67f3318856d2e82cf9ceac18ca7bc929ffb5d16304c9f8b6d014",
+      "from": "20261216T0300Z",
+      "name": "norway.20261216T2200Z.1m.from-dd0040afc6ca.patch",
+      "sha256": "2dfc81b4c6bbbc24d5785cf6fb9a4f856c1e3d12e2828f07ebfb096c72e92d14",
+      "size": 4372483
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "88fd115e8df7179c0a0ad96cf6d15b6c826eaf0cb4a3e2e1b36c9feffb8f6ea3",
+      "from": "20261216T1400Z",
+      "name": "norway.20261216T2200Z.route.from-88fd115e8df7.patch",
+      "sha256": "2214e8e45298bbee216da50d814c33e33201b4970b04879aa7f370dd8da2a8f8",
+      "size": 32518
+     },
+     {
+      "base_sha256": "3454674d30819574ed4cfe12247a5a1dee6af74217b06285a600eb2bfc99317d",
+      "from": "20261216T0300Z",
+      "name": "norway.20261216T2200Z.route.from-3454674d3081.patch",
+      "sha256": "c7a29ce5b51af554bd71caf7fa22bc02854dca847d644a8022445f26496e3dc3",
+      "size": 71104
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "0ab0a8471295f9b348bf301c1dc82f813ada04d5a5c9ee598a39a6b953e538de",
+      "from": "20261216T1400Z",
+      "name": "norway.20261216T2200Z.search.from-0ab0a8471295.patch",
+      "sha256": "76c045afffbfada1a1903fd9b57ee145bfe7e07622bfe5802916459fe728642a",
+      "size": 7005
+     },
+     {
+      "base_sha256": "ea679aebee1c523a25fa427fbef512c4d16bb4b813c200dc55c860e005947859",
+      "from": "20261216T0300Z",
+      "name": "norway.20261216T2200Z.search.from-ea679aebee1c.patch",
+      "sha256": "7e2d6ae8a3d26fdbd1362c131172f81d7660d096b5bd5acb2e2b70a409be7fa6",
+      "size": 10566
+     }
+    ]
+   },
+   "region": "norway",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 125007,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T22:00:00Z"
   }
  ],
  "day": "20261216",
