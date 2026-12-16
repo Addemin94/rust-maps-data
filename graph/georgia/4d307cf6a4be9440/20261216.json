@@ -104,6 +104,79 @@
    "sequenceNumber": 124988,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T03:00:00Z"
+  },
+  {
+   "build": "20261216T1400Z",
+   "built": "2026-12-16T14:53:06Z",
+   "epoch": "4d307cf6a4be9440",
+   "epoch_started": "2026-12-11T23:15:37Z",
+   "files": {
+    "areas": {
+     "name": "georgia.areas",
+     "sha256": "8be1b2fd75f621b4354d0fe508909a4209881a3e12c826998dd3975904629074",
+     "size": 27635
+    },
+    "hxb": {
+     "name": "georgia.1m.hxb",
+     "sha256": "be45f1fa81c64ba4ea1b6c6b6d01aba39fc40053bcb16e88343df59dd2e55f90",
+     "size": 27176930
+    },
+    "route": {
+     "name": "georgia.route",
+     "sha256": "b4d510ceda5f37abfb04568573ec747d0f726867b388d112afb96f4853ff72e1",
+     "size": 9399736
+    },
+    "search": {
+     "name": "georgia.search",
+     "sha256": "dcb6366490cceb272a82bea256e47861994e52cd86bc7dad1d1d37c64c0bad5e",
+     "size": 10212727
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "d1388223247d6e3e4b914db242db23d82ed3f61b3e5221f4794c61b4bd5427d5",
+      "from": "20261216T0300Z",
+      "name": "georgia.20261216T1400Z.areas.from-d1388223247d.patch",
+      "sha256": "3416a263d2abc532a0f59738d43a3b20f7285b71af507adff9e7c994b278cb0f",
+      "size": 139
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "ddf181edf6816d20990b54d2c07145e01c42bb81ef88d9286820b0d945636ee5",
+      "from": "20261216T0300Z",
+      "name": "georgia.20261216T1400Z.1m.from-ddf181edf681.patch",
+      "sha256": "3aafa5825eef913b30f5aeb9422fa3a90920f0e66fc76f97286ef91da2aafdde",
+      "size": 630797
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "a57d0d9962cc17391b4adc488d229e8a9c09c1ab731fb412187fa542c518282f",
+      "from": "20261216T0300Z",
+      "name": "georgia.20261216T1400Z.route.from-a57d0d9962cc.patch",
+      "sha256": "04551b5de207744fb60d0f3e6a84405f6c9604c7f2380a4311e5470a0a3b5972",
+      "size": 39017
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "27a5831a636bc228cecf3f838415b43ca5b7a96600450d3e3f3dedd17fbea0bf",
+      "from": "20261216T0300Z",
+      "name": "georgia.20261216T1400Z.search.from-27a5831a636b.patch",
+      "sha256": "369945f01d02b4c49b1a8f5df1013d3c52ba12ab06ebd4aca740cc04dcee8354",
+      "size": 2075
+     }
+    ]
+   },
+   "region": "georgia",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 124999,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T14:00:00Z"
   }
  ],
  "day": "20261216",
