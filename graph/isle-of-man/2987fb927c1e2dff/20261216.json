@@ -104,6 +104,79 @@
    "sequenceNumber": 124988,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T03:00:00Z"
+  },
+  {
+   "build": "20261216T1400Z",
+   "built": "2026-12-16T14:54:25Z",
+   "epoch": "2987fb927c1e2dff",
+   "epoch_started": "2026-12-11T23:18:18Z",
+   "files": {
+    "areas": {
+     "name": "isle-of-man.areas",
+     "sha256": "b4e2cf114dc791eb82723eb965b8ea67e9ad2f506079e8b0326d35c6645b5d51",
+     "size": 2274
+    },
+    "hxb": {
+     "name": "isle-of-man.1m.hxb",
+     "sha256": "ccf21e4b7f5e9c236c8de9b0bd337a63eb86927a34b82eac71a3e3e6013b9f9c",
+     "size": 1802572
+    },
+    "route": {
+     "name": "isle-of-man.route",
+     "sha256": "6a8f37fa7d94a5721f2457cc504724c84b975dc7dc0a861e1d357ce674da3f89",
+     "size": 508752
+    },
+    "search": {
+     "name": "isle-of-man.search",
+     "sha256": "43e4cf217f115119163b7bf03e38ce3b6eb1706ebd3b9c08dc8005ba43d6435e",
+     "size": 648206
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "f5639186b9e86543e0416bd005fa7e735c617eaebbe316a3ab66dce10d617aaa",
+      "from": "20261216T0300Z",
+      "name": "isle-of-man.20261216T1400Z.areas.from-f5639186b9e8.patch",
+      "sha256": "ba0789f98d93c16c3be30ea2adffda38fbde969ca9e3fb2a1643952cf93f2c8e",
+      "size": 140
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "a76ad47fe60419607d8b569a2a1b20199e24c1348c46418ae3b1bd5d77d843ae",
+      "from": "20261216T0300Z",
+      "name": "isle-of-man.20261216T1400Z.1m.from-a76ad47fe604.patch",
+      "sha256": "3d104857ace4821e9287cd18dae40451b9cb0ace1e7127ebe9743f5591f7c4ac",
+      "size": 33672
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "18d0ad29a888dc9772e201d47600cb167a0069dd00b9935de6c2e054cd532594",
+      "from": "20261216T0300Z",
+      "name": "isle-of-man.20261216T1400Z.route.from-18d0ad29a888.patch",
+      "sha256": "ae19ac66204ac87e6adc8ca6b3a7765e2a6c5d329dc101f39b666f8946aab6c3",
+      "size": 2057
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "11ed659c34be99c2a060f97cb7230fb097961f06f6aa7f1b482c731b08317ef2",
+      "from": "20261216T0300Z",
+      "name": "isle-of-man.20261216T1400Z.search.from-11ed659c34be.patch",
+      "sha256": "45df4176a1444eb2e995dc89055ea803832f66fb567dc5c9db26ffa3356b47c9",
+      "size": 634
+     }
+    ]
+   },
+   "region": "isle-of-man",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 124999,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T14:00:00Z"
   }
  ],
  "day": "20261216",
