@@ -104,6 +104,79 @@
    "sequenceNumber": 124988,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T03:00:00Z"
+  },
+  {
+   "build": "20261216T1400Z",
+   "built": "2026-12-16T14:47:26Z",
+   "epoch": "2773d420a4297503",
+   "epoch_started": "2026-12-11T23:38:27Z",
+   "files": {
+    "areas": {
+     "name": "netherlands.areas",
+     "sha256": "40ab15ef8e95e003874df0e2318a3f351e789310317dad551411e2f926db2627",
+     "size": 208943
+    },
+    "hxb": {
+     "name": "netherlands.1m.hxb",
+     "sha256": "cf205e184b83e202a25363044c9df4b686e8483d636f36a5fba0ee87001ea8d5",
+     "size": 376255472
+    },
+    "route": {
+     "name": "netherlands.route",
+     "sha256": "c961d4790e103a9f93857cd6f6f6fecf8baf5811a78d9b957d468ac71818ebee",
+     "size": 94739000
+    },
+    "search": {
+     "name": "netherlands.search",
+     "sha256": "2c04315db1d3ea98325d80a5fd5dfe28288ee1874696067328fa057c59e32ba3",
+     "size": 193577346
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2331c82a1e0fd0541fad08e73e4451855c308168b1b60957aa133004517b8445",
+      "from": "20261216T0300Z",
+      "name": "netherlands.20261216T1400Z.areas.from-2331c82a1e0f.patch",
+      "sha256": "43d35ffe374b8f120dce3df40de48beea139d702fa8acbeffcaffc46d03ba8a1",
+      "size": 313
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "3a000a0936b6e6d83622e443101ccd6787f492579af3a8512ff1e650f1db18e0",
+      "from": "20261216T0300Z",
+      "name": "netherlands.20261216T1400Z.1m.from-3a000a0936b6.patch",
+      "sha256": "599395b2ae7123edad68e42cc5972aca70faebf53d52faa9c2ee94c77a29d4ae",
+      "size": 5163938
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "19d38182ae489c92326708e3da8b5fbc77d3abad22107df8afe799cd4303b54e",
+      "from": "20261216T0300Z",
+      "name": "netherlands.20261216T1400Z.route.from-19d38182ae48.patch",
+      "sha256": "cf1917ccf598aa8274e2b882918da9960b2cb2cbf233d1dedb4cba3ce7031ee9",
+      "size": 1018901
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "20a3118cb9ec0e0a8a3f30ba143b6ba78896d0a0c32a7feaae2d3560f0d18bd0",
+      "from": "20261216T0300Z",
+      "name": "netherlands.20261216T1400Z.search.from-20a3118cb9ec.patch",
+      "sha256": "0c60bfa498fa9d2b528da79490776f80c9f8c864e3a6e5b0496538facc5b0c14",
+      "size": 7112
+     }
+    ]
+   },
+   "region": "netherlands",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 124999,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T14:00:00Z"
   }
  ],
  "day": "20261216",
