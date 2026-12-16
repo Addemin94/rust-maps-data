@@ -177,6 +177,107 @@
    "sequenceNumber": 124999,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-16T14:00:00Z"
+  },
+  {
+   "build": "20261216T2200Z",
+   "built": "2026-12-16T22:36:10Z",
+   "epoch": "3e07cb5bf2ed8f44",
+   "epoch_started": "2026-12-11T23:49:43Z",
+   "files": {
+    "areas": {
+     "name": "turkey.areas",
+     "sha256": "be0cac03857b831b2af07d28917d9bd4c8775617959d4c997db054f9ebe25a0a",
+     "size": 875371
+    },
+    "hxb": {
+     "name": "turkey.1m.hxb",
+     "sha256": "9ab99f5b66b97ce3ab5ee0e2efcc1ee468f21f9a929c2ed41332ceaef3df1fcc",
+     "size": 176058069
+    },
+    "route": {
+     "name": "turkey.route",
+     "sha256": "fe2912c4bce49d6e97efa61fa5cb14480e0ea5199696b6f29d2d0272554574a6",
+     "size": 92832504
+    },
+    "search": {
+     "name": "turkey.search",
+     "sha256": "446945b2861452e9ae751d61c7a653dae9a226e83a3376efc9efe3f58ae5157f",
+     "size": 51750771
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "b2c1f172b8d9ef07356cef1078be0e124c533c6bf610dee3644b1c53816a04a5",
+      "from": "20261216T1400Z",
+      "name": "turkey.20261216T2200Z.areas.from-b2c1f172b8d9.patch",
+      "sha256": "d8596d8fbaf27a5848845064aa9c64f6b75c57716f129f06b9371fc9015c62e2",
+      "size": 24863
+     },
+     {
+      "base_sha256": "454be32a9e237b5a9064472bb4072f2ec2075dbbb5379dbfebbdc00ce5f59b5d",
+      "from": "20261216T0300Z",
+      "name": "turkey.20261216T2200Z.areas.from-454be32a9e23.patch",
+      "sha256": "ad4cd81a28bc1a21c43346e63290ab852f5b37567b4a52804d5b90e95c232576",
+      "size": 25731
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "63773b64f996f777d01406ec27989237b2c3ed4dd455e27cd22d4f41b2cb1aeb",
+      "from": "20261216T1400Z",
+      "name": "turkey.20261216T2200Z.1m.from-63773b64f996.patch",
+      "sha256": "adc63c4439a4ecfad48c460688e9834d45009be8c390aeb03f13add4e3969dae",
+      "size": 4196288
+     },
+     {
+      "base_sha256": "2b227648ea925ff4e2679a7e2af911e9b023802ee7aa46d0cf6d1f2f81f2337f",
+      "from": "20261216T0300Z",
+      "name": "turkey.20261216T2200Z.1m.from-2b227648ea92.patch",
+      "sha256": "3e6c49c2582c27199d69fbe424d071514ce2497c9ac00843596154af30a649a7",
+      "size": 6097433
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "fcf4adb58622182f98e2259fcc11786bba27924eb46f5e8cd02515fec878c9f8",
+      "from": "20261216T1400Z",
+      "name": "turkey.20261216T2200Z.route.from-fcf4adb58622.patch",
+      "sha256": "a9bb98623999c47dc9ecc5d1e66eb630c39e35170c04456b5df4c872c7cb1eec",
+      "size": 112777
+     },
+     {
+      "base_sha256": "8d3e2c7d28199e9958155009dc7042c4988103823acdc6ed8508e1913f2727c6",
+      "from": "20261216T0300Z",
+      "name": "turkey.20261216T2200Z.route.from-8d3e2c7d2819.patch",
+      "sha256": "bfa95971c6175859c55f4eb41e46661abcb03c23166cb73c35e8ceb1b10c3aba",
+      "size": 239435
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "cb929a9f05bf9d59161139ffcad6fe9cf2e6075c9e9eff35e4c7d97a214285fa",
+      "from": "20261216T1400Z",
+      "name": "turkey.20261216T2200Z.search.from-cb929a9f05bf.patch",
+      "sha256": "4c906005822f3eb6e2a05e5993eb26127bb32a38e6c75263aa868e42d1d0ccc5",
+      "size": 3571
+     },
+     {
+      "base_sha256": "0f33192f2483c604476cb30d844d951dde9cafabe5a63c8c0a16eb861e124f7a",
+      "from": "20261216T0300Z",
+      "name": "turkey.20261216T2200Z.search.from-0f33192f2483.patch",
+      "sha256": "c4ebde26f80ce983812668269a4108c1e47ff052985793ee747ab2c41b6d1ccc",
+      "size": 11790
+     }
+    ]
+   },
+   "region": "turkey",
+   "release": "patches-2026-12-16",
+   "sequenceNumber": 125007,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-16T22:00:00Z"
   }
  ],
  "day": "20261216",
