@@ -205,6 +205,107 @@
    "sequenceNumber": 125019,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T10:00:00Z"
+  },
+  {
+   "build": "20261217T1200Z",
+   "built": "2026-12-17T12:37:25Z",
+   "epoch": "0d824ed812b84417",
+   "epoch_started": "2026-12-11T23:27:20Z",
+   "files": {
+    "areas": {
+     "name": "moldova.areas",
+     "sha256": "bc1e84b0068ed2ce53550c724dcc0cc889350907c803570e49ad332bd22f34b5",
+     "size": 126483
+    },
+    "hxb": {
+     "name": "moldova.1m.hxb",
+     "sha256": "8a05b4ba6e3127b16fb994259a46c732473d03861052aec8cdd9b6f723975b17",
+     "size": 29900227
+    },
+    "route": {
+     "name": "moldova.route",
+     "sha256": "f245ecd87ee8631cf84800df5215ef3bd4cd86388e5fa9adfe788ed787274fda",
+     "size": 8907784
+    },
+    "search": {
+     "name": "moldova.search",
+     "sha256": "4e62433e698b0b2326d28e4ed3850323a012a8ee09b4336a686836dd44ce69e7",
+     "size": 17991840
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "82e8c29c536482a31ae38c78a18c50facccfc575b6d13cf7d37f255483c534af",
+      "from": "20261217T1000Z",
+      "name": "moldova.20261217T1200Z.areas.from-82e8c29c5364.patch",
+      "sha256": "08075a27f22b692d7f240626e400e4a9e3d5a9f53817313b0c27db709ead01bb",
+      "size": 143
+     },
+     {
+      "base_sha256": "f844f23135c1f723857d2084eb8d7fe513af4e9eea7cb333114e1ce27e373be8",
+      "from": "20261217T0200Z",
+      "name": "moldova.20261217T1200Z.areas.from-f844f23135c1.patch",
+      "sha256": "a6826a6763ca1f558fee0c71365562886b12b1248d9151bd744cc8b27caa8552",
+      "size": 223
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "f6a21651add508eaf0efbec14bab9fc86ed2ce41ce189587abcc9d4f3e8ec216",
+      "from": "20261217T1000Z",
+      "name": "moldova.20261217T1200Z.1m.from-f6a21651add5.patch",
+      "sha256": "c84c5905b7bf20684d0abb2934dc15e00a1756dd422d9ccb9082461be528b367",
+      "size": 212193
+     },
+     {
+      "base_sha256": "0eb7232fa7fa36ea18c2a9747cc5df515419ed88a43a98409c2be4e8e3ffb3a3",
+      "from": "20261217T0200Z",
+      "name": "moldova.20261217T1200Z.1m.from-0eb7232fa7fa.patch",
+      "sha256": "a7070cde3dc6bd4cc48007a9de58783e1a836a6899ee1cd7979613e142470387",
+      "size": 373714
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "84cb47e802bef1f3fb2dddbbd4d7113a3b40dbc94575f70a0fbc5acbb78f7281",
+      "from": "20261217T1000Z",
+      "name": "moldova.20261217T1200Z.route.from-84cb47e802be.patch",
+      "sha256": "954554990cfe4f97d653565984fa87ca3abd959ce80b9d1a1ce3c5536082dddb",
+      "size": 12536
+     },
+     {
+      "base_sha256": "ae42a63aab79c38f76501cb27951f1387176d6262bc661b9b450d4e141e8255d",
+      "from": "20261217T0200Z",
+      "name": "moldova.20261217T1200Z.route.from-ae42a63aab79.patch",
+      "sha256": "be876c46ca33eec82ad8996973d4597401e775bbe8f4966034b6f7dde3829eee",
+      "size": 22999
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "3d54681caf9bc092085e94d4ec04c39d5419ca0dfbc185e4b1afd7c1d5ca0f96",
+      "from": "20261217T1000Z",
+      "name": "moldova.20261217T1200Z.search.from-3d54681caf9b.patch",
+      "sha256": "01ec62dc55724b06896e714aabb88f552e5ad2c0595dddeac9748cee4be85103",
+      "size": 2301
+     },
+     {
+      "base_sha256": "844be56f919ef705859b3473aeea9da80120ec9a3c7df3fdfee3d3ea3374d201",
+      "from": "20261217T0200Z",
+      "name": "moldova.20261217T1200Z.search.from-844be56f919e.patch",
+      "sha256": "1cab82beca23b75129a1e48c70f25d268ed302153f843bf5ab435bf15a9be756",
+      "size": 2483
+     }
+    ]
+   },
+   "region": "moldova",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125021,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T12:00:00Z"
   }
  ],
  "day": "20261217",
