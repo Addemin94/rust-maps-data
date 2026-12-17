@@ -1229,89 +1229,89 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261217T1500Z",
-        "release": "patches-2026-12-17",
+        "build": "20261217T2000Z",
+        "release": "patches-2026-12-17-2",
         "full": false,
         "level": 0,
-        "timestamp": "2026-12-17T15:00:00Z",
-        "sequenceNumber": 125024,
-        "built": "2026-12-17T15:30:31Z",
+        "timestamp": "2026-12-17T20:00:00Z",
+        "sequenceNumber": 125029,
+        "built": "2026-12-17T20:59:53Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "5893d7002077dbb7",
         "epoch_started": "2026-12-11T23:08:31Z",
         "files": {
           "hxb": {
             "name": "belgium.1m.hxb",
-            "size": 189285544,
-            "sha256": "e04be266fa208dc04865d620a5203a69861825e15e8d8abbd3628350cee6f3fc",
+            "size": 189319169,
+            "sha256": "b63f12a1e0973688196e11016d6b8c4afa64367d00d1a4eab6cde56a03ee3200",
             "patches": [
               {
-                "name": "belgium.20261217T1500Z.1m.from-5197671001df.patch",
-                "size": 2734476,
-                "sha256": "f1f0472c10b0ddf684e52d5ae309c7de0fb88efa524b1898bf1d62caa46db597",
-                "base_sha256": "5197671001df9ebb4ce1ba5237a57fbb640c70e36a5db86d9327bd84fcb10a6e"
+                "name": "belgium.20261217T2000Z.1m.from-e04be266fa20.patch",
+                "size": 2021989,
+                "sha256": "61c7ec16620dab8f2591194b8fb275685adb9228a4598711e74a591759eea192",
+                "base_sha256": "e04be266fa208dc04865d620a5203a69861825e15e8d8abbd3628350cee6f3fc"
               },
               {
-                "name": "belgium.20261217T1500Z.1m.from-f89000f70e55.patch",
-                "size": 5204061,
-                "sha256": "be775878107958392f18f403ddf2035b04be0cac63ae327a1100b3de0a9608d1",
+                "name": "belgium.20261217T2000Z.1m.from-f89000f70e55.patch",
+                "size": 6678456,
+                "sha256": "0fe11cd207b900f5f690589d5c170ba00ca0b1d4fbee0b16a5fb0faae6300b6e",
                 "base_sha256": "f89000f70e557bdd03d70bc64e534d5f2ab741c535ac84bdebb07f5dd8081350"
               }
             ]
           },
           "route": {
             "name": "belgium.route",
-            "size": 50844784,
-            "sha256": "43a40c9b1bfffab642151a250cf2f7227b6a816f85532f65bddf7ae80c7b4362",
+            "size": 50847944,
+            "sha256": "52d767daa9f3afa594ae8e1ca14384ffefdbcba46fb182cf302be870150c959f",
             "patches": [
               {
-                "name": "belgium.20261217T1500Z.route.from-bd24ad280425.patch",
-                "size": 450364,
-                "sha256": "97d566f9f92a9a48016257082f11bbd55b6ba884c0721a9c9df881e5ea667a1c",
-                "base_sha256": "bd24ad28042566be0ef1447a689f1f5ba825c7716460f1c13096fa414f8e79cc"
+                "name": "belgium.20261217T2000Z.route.from-43a40c9b1bff.patch",
+                "size": 66350,
+                "sha256": "3cf9af9b9261875ce9fdf6bfc05a716aa8f066e8ff8546a7b918f388d7a00361",
+                "base_sha256": "43a40c9b1bfffab642151a250cf2f7227b6a816f85532f65bddf7ae80c7b4362"
               },
               {
-                "name": "belgium.20261217T1500Z.route.from-671dba05c5d6.patch",
-                "size": 707804,
-                "sha256": "e5d631fa52ca3dde662d5d726831515afc1d1c5c1e9613ebbc2683d5ffcbeb6d",
+                "name": "belgium.20261217T2000Z.route.from-671dba05c5d6.patch",
+                "size": 739265,
+                "sha256": "81faaf7d2cd55da8a9d2986ae34510662c93a6410ac7561393b9699f8609acfc",
                 "base_sha256": "671dba05c5d62ad0d7b6729b4594b7cc790c31fe769a14cdadfe5299e7ba9fc7"
               }
             ]
           },
           "areas": {
             "name": "belgium.areas",
-            "size": 360966,
-            "sha256": "bd5eaad244025f5e821445cfeea904cbfde2d386def605550188b594ab3c1d9d",
+            "size": 360971,
+            "sha256": "a9b589538f50f5b6d581a4293b678bc6b117dc684e3d33766f993bb9024afd3c",
             "patches": [
               {
-                "name": "belgium.20261217T1500Z.areas.from-ab9fb0768fed.patch",
-                "size": 339,
-                "sha256": "f10e52c349e37d095609c6451cb3e63ab5be0cda8fedb37a92bddd161121b23a",
-                "base_sha256": "ab9fb0768fed2a1090305ac2192ec3625eda110c49b6412143911a6ff5029598"
+                "name": "belgium.20261217T2000Z.areas.from-bd5eaad24402.patch",
+                "size": 5279,
+                "sha256": "5cf68d6c9028f873459e68c0eea43106aef23f9621bfcf2729d72d75eaec4dcf",
+                "base_sha256": "bd5eaad244025f5e821445cfeea904cbfde2d386def605550188b594ab3c1d9d"
               },
               {
-                "name": "belgium.20261217T1500Z.areas.from-fd721dc3c8e4.patch",
-                "size": 1670,
-                "sha256": "e9254a00487e24f0089696c5a31451a0909893996583248d650318ccde12e992",
+                "name": "belgium.20261217T2000Z.areas.from-fd721dc3c8e4.patch",
+                "size": 6798,
+                "sha256": "0a094e126a334afa7ad2b7ce11788d37dee73daa104699f17921f10dca9072ed",
                 "base_sha256": "fd721dc3c8e4b5652619ffa02e57278bf4c66e4503173b61cd1af95499447034"
               }
             ]
           },
           "search": {
             "name": "belgium.search",
-            "size": 78741178,
-            "sha256": "3d23f474e9c24b115ea33d3c2ebba9aa3f3b85bf12918a7f51d2b9e70b8097a4",
+            "size": 78742716,
+            "sha256": "ceb185703d577a7c6557fafbb28545449b42a2c9aaf21559dc6f0f85188a969f",
             "patches": [
               {
-                "name": "belgium.20261217T1500Z.search.from-9aa2e1533b11.patch",
-                "size": 9584,
-                "sha256": "3f27350243ae879c58bd5101d277b78847508227ac7e7847d2fe1fecb4afdda2",
-                "base_sha256": "9aa2e1533b11373084ba2384c5ce0b40ab464d3d7ee4241f54ade6ec7c32a9c5"
+                "name": "belgium.20261217T2000Z.search.from-3d23f474e9c2.patch",
+                "size": 4347,
+                "sha256": "32c3110fa881ac0a9b8a59b144a2ccd4beb187babeae6949811a41bf0d01dad5",
+                "base_sha256": "3d23f474e9c24b115ea33d3c2ebba9aa3f3b85bf12918a7f51d2b9e70b8097a4"
               },
               {
-                "name": "belgium.20261217T1500Z.search.from-7578f40f0737.patch",
-                "size": 14052,
-                "sha256": "3c8a2fad5266f334d20e136a48fe69533abf4a4257c622b80d6e15821b318ec2",
+                "name": "belgium.20261217T2000Z.search.from-7578f40f0737.patch",
+                "size": 17597,
+                "sha256": "44f6bf048e5e7b956e83db1db991439a4c0e4589e6dc58d2dbf844b74cd1b6d8",
                 "base_sha256": "7578f40f0737c4bb6cb2cd34687819557d956e4f31a267b26599534c2702cbfc"
               }
             ]
@@ -12956,6 +12956,6 @@
       }
     }
   },
-  "updated": "2026-12-17T20:59:42Z",
+  "updated": "2026-12-17T21:00:15Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
