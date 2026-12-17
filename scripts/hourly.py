@@ -92,6 +92,25 @@ def contents_put(repo, path, text, sha, message, branch="main"):
     return p
 
 
+def same_content(new, old):
+    """True when writing `new` over `old` changes nothing but the top-level "updated" time (JSON):
+    a retry after a write GitHub carried out but answered with an error (a 5xx) must not commit
+    again only for a new "updated"."""
+    if new == old:
+        return True
+    if old is None or new is None:
+        return False
+    try:
+        a, b = json.loads(new), json.loads(old)
+    except ValueError:
+        return False
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return False
+    a.pop("updated", None)
+    b.pop("updated", None)
+    return a == b
+
+
 def put_with_retry(repo, path, update, message, dry_run=False):
     """Reads `path`, applies `update(old_text_or_None) -> new_text`, writes it; retried on conflicts."""
     for attempt in range(1, 6):
@@ -100,7 +119,9 @@ def put_with_retry(repo, path, update, message, dry_run=False):
         if dry_run:
             print(f"[dry-run] would write {path} ({len(new)} bytes)")
             return new
-        if new == old:
+        if same_content(new, old):
+            if attempt > 1:
+                print(f"{path}: the failed write had been done (only its reply failed)")
             return new
         p = contents_put(repo, path, new, sha, message)
         if p.returncode == 0:

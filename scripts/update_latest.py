@@ -222,6 +222,10 @@ def main():
             old_head = (cur.get("regions", {}).get(rid) or {}).get("head")
             merged["regions"][rid]["head"] = hourly.head_of(node, old_head)
         text = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+        if attempt > 1 and hourly.same_content(text, json.dumps(cur)):
+            # A write GitHub carried out but answered with an error (a 5xx): nothing left to do.
+            print("latest.json: the failed write had been done (only its reply failed)")
+            return
         kept = sorted(set(cur.get("regions", {})) - set(new))
         print(f"latest.json (blob {sha}): updating {sorted(new)}, keeping {kept}")
         for rid, e in new.items():

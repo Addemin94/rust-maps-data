@@ -104,8 +104,11 @@ class MissingAsset(RuntimeError):
     """A release asset (or release) that is not there: HTTP 404 / 410."""
 
 
+# "unexpected end of JSON input": gh's whole message for an error status with an empty body (a
+# GitHub 5xx seen 2026-12-17: `HTTP 500`, Content-Length 0; the write had often been done).
 _TRANSIENT_GH = re.compile(r"rate limit|HTTP (?:408|429|5\d\d)|timed? ?out|connection (?:reset|refused|closed)|\bEOF\b|"
-                           r"TLS handshake|no such host|temporary failure|server error|try again later", re.I)
+                           r"TLS handshake|no such host|temporary failure|server error|try again later|"
+                           r"unexpected end of JSON input", re.I)
 
 
 def transient_gh(stderr):
@@ -871,6 +874,28 @@ def cmd_finalize(a):
                  + "".join(f"- {r}: {s}\n" for r, s in rows) + f"\n{body}\n")
 
 
+PATCH_RETRY_SLEEP = [10, 30, 60, 120]  # between attempts of a release PATCH (tests set this to zeros)
+
+
+def patch_release(path, body, done):
+    """PATCHes a release, retried on transient failures. GitHub can answer a PATCH it carried out
+    with a 5xx (2026-12-17: HTTP 500, empty body), so before each retry the release is read and
+    `done(release)` decides whether the change is already there. Returns the release."""
+    for attempt in range(len(PATCH_RETRY_SLEEP) + 1):
+        if attempt:
+            time.sleep(PATCH_RETRY_SLEEP[attempt - 1])
+            cur = api_get(path)
+            if cur and done(cur):
+                print(f"  PATCH {path}: already applied (the failed answer was the reply only)", flush=True)
+                return cur
+        try:
+            return api_write("PATCH", path, body)
+        except TransientError as e:
+            if attempt == len(PATCH_RETRY_SLEEP):
+                raise
+            print(f"::warning::PATCH {path}: {e}; retrying in {PATCH_RETRY_SLEEP[attempt]} s", flush=True)
+
+
 def publish_draft(repo, rel, tag, title, body):
     """Sets the title and notes and un-drafts the release. Every PATCH names tag_name and
     target_commitish: a PATCH of a draft without them can publish it under GitHub's placeholder
@@ -878,8 +903,8 @@ def publish_draft(repo, rel, tag, title, body):
     published tag and repairs it once; fails if it is still wrong."""
     path = f"repos/{repo}/releases/{rel['id']}"
     keep = {"tag_name": tag, "target_commitish": "main"}
-    api_write("PATCH", path, keep | {"name": title, "body": body})
-    r = api_write("PATCH", path, keep | {"draft": False, "make_latest": "true"})
+    patch_release(path, keep | {"name": title, "body": body}, lambda r: r.get("name") == title and r.get("body") == body)
+    r = patch_release(path, keep | {"draft": False, "make_latest": "true"}, lambda r: not r.get("draft") and r.get("tag_name") == tag)
     if not r or r.get("tag_name") != tag or r.get("draft"):
         got = r.get("tag_name") if r else None
         print(f"::warning::release {rel['id']} published as tag {got!r}, not {tag}; setting the tag again", flush=True)

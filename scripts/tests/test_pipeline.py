@@ -632,6 +632,39 @@ class PublishDraft(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_publish([{}, {"tag_name": "untagged-abc", "draft": False}, {"tag_name": "untagged-abc", "draft": False}])
 
+    def run_5xx(self, after_failure):
+        """The publishing PATCH fails with GitHub's empty-body 5xx; the release then reads as
+        `after_failure`."""
+        calls = []
+
+        def fake(method, path, body=None, check=True):
+            calls.append((method, path, body))
+            if body.get("draft") is False and sum(1 for c in calls if c[2].get("draft") is False) == 1:
+                raise publish.TransientError("gh api -X PATCH -H: exit 1: unexpected end of JSON input")
+            return {"tag_name": "data-x", "draft": body.get("draft", True), "name": "T", "body": "B"}
+        with mock.patch.object(publish, "api_write", fake), mock.patch.object(publish, "api_get", lambda path: after_failure), \
+                mock.patch.object(publish, "PATCH_RETRY_SLEEP", [0, 0, 0, 0]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            r = publish.publish_draft("o/r", {"id": 7}, "data-x", "T", "B")
+        return r, calls
+
+    def test_5xx_after_the_publish_took_effect(self):
+        # GitHub published the release but answered 500: no second PATCH, the read release counts.
+        r, calls = self.run_5xx({"tag_name": "data-x", "draft": False})
+        self.assertEqual(len(calls), 2)
+        self.assertEqual((r["tag_name"], r["draft"]), ("data-x", False))
+
+    def test_5xx_before_the_publish_took_effect(self):
+        # Still a draft after the 500: the PATCH is sent again.
+        r, calls = self.run_5xx({"tag_name": "data-x", "draft": True})
+        self.assertEqual(len(calls), 3)
+        self.assertIs(calls[2][2]["draft"], False)
+        self.assertIs(r["draft"], False)
+
+    def test_empty_body_error_is_transient(self):
+        self.assertTrue(publish.transient_gh("unexpected end of JSON input"))
+        self.assertFalse(publish.transient_gh("gh: Not Found (HTTP 404)"))
+
 
 class PruneBinaries(unittest.TestCase):
     def test_keeps_newest_used_and_pinned(self):
@@ -1740,3 +1773,39 @@ class ApiBudget(unittest.TestCase):
                 mock.patch.object(pub.urllib.request, "urlopen", mock.Mock(side_effect=AssertionError("public API fallback"))):
             with self.assertRaises(pub.TransientError):
                 self.real_api_get("repos/o/r/releases/tags/builder-state")
+
+
+class PutAfter5xx(unittest.TestCase):
+    """A contents PUT GitHub carried out but answered with an empty-body 500 (2026-12-17): the
+    retry reads the file, finds only "updated" would change, and stops (no second commit)."""
+
+    def test_write_done_despite_the_error(self):
+        store = {"text": json.dumps({"schema": 1, "updated": "t0", "regions": {}}), "puts": 0}
+
+        def get(repo, path, branch="main"):
+            return store["text"], "sha"
+
+        def put(repo, path, text, sha, message, branch="main"):
+            store["puts"] += 1
+            store["text"] = text  # the write happened ...
+            return mock.Mock(returncode=1, stdout="", stderr="unexpected end of JSON input")  # ... the reply failed
+
+        stamps = iter(["t1", "t2", "t3"])
+
+        def upd(old):
+            j = json.loads(old)
+            j["regions"] = {"germany": {"head": "20261217T1500Z"}}
+            j["updated"] = next(stamps)
+            return json.dumps(j)
+        with mock.patch.object(hourly, "contents_get", get), mock.patch.object(hourly, "contents_put", put), \
+                mock.patch.object(hourly.time, "sleep", lambda s: None), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            hourly.put_with_retry("o/r", "latest.json", upd, "m")
+        self.assertEqual(store["puts"], 1)
+        self.assertEqual(json.loads(store["text"])["regions"]["germany"]["head"], "20261217T1500Z")
+
+    def test_same_content(self):
+        self.assertTrue(hourly.same_content('{"a": 1, "updated": "x"}', '{"updated": "y", "a": 1}'))
+        self.assertFalse(hourly.same_content('{"a": 2, "updated": "x"}', '{"a": 1, "updated": "x"}'))
+        self.assertFalse(hourly.same_content('{"a": 1}', None))
+        self.assertTrue(hourly.same_content("plain", "plain"))
