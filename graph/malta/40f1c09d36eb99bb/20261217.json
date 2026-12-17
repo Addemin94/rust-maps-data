@@ -132,6 +132,79 @@
    "sequenceNumber": 125011,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T02:00:00Z"
+  },
+  {
+   "build": "20261217T1000Z",
+   "built": "2026-12-17T10:15:22Z",
+   "epoch": "40f1c09d36eb99bb",
+   "epoch_started": "2026-12-11T23:27:37Z",
+   "files": {
+    "areas": {
+     "name": "malta.areas",
+     "sha256": "e21563f1caafe34130e209222f12b3a1adb4fddb0fc22fb0a17cf07038833f7d",
+     "size": 5234
+    },
+    "hxb": {
+     "name": "malta.1m.hxb",
+     "sha256": "8063e9bdca2b5844d904ca8ddb1de4f9a03eaaccbfebdb6f0ab8b49d6b1cb446",
+     "size": 2876567
+    },
+    "route": {
+     "name": "malta.route",
+     "sha256": "a5ec8910b116f70d0453ece7c86c3634f3cd67226623049ec4d9a25b0fa382da",
+     "size": 952384
+    },
+    "search": {
+     "name": "malta.search",
+     "sha256": "847373d8dda27517eee13b59b711860b0a5e12bafa3eb8c0d98a08633bc422e3",
+     "size": 1651077
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "e21563f1caafe34130e209222f12b3a1adb4fddb0fc22fb0a17cf07038833f7d",
+      "from": "20261217T0200Z",
+      "name": "malta.20261217T1000Z.areas.from-e21563f1caaf.patch",
+      "sha256": "a59f21e667448f70dc436f0b679f04940dd379710f5a7ea41b7c670300e8ef70",
+      "size": 108
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "8063e9bdca2b5844d904ca8ddb1de4f9a03eaaccbfebdb6f0ab8b49d6b1cb446",
+      "from": "20261217T0200Z",
+      "name": "malta.20261217T1000Z.1m.from-8063e9bdca2b.patch",
+      "sha256": "21e3acf59898a6d28671331aeae65b7bfd27bda06b378a5a5dd5f0c05d636a85",
+      "size": 1002
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "62fd17da75249bea331297f7b1d91b2a50dcac31386163f093b921afdc726961",
+      "from": "20261217T0200Z",
+      "name": "malta.20261217T1000Z.route.from-62fd17da7524.patch",
+      "sha256": "7201dc4aff5bde63ca1078e4bc7622c871a6f0a9b06c33bc543f432d4715f33e",
+      "size": 1732
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "847373d8dda27517eee13b59b711860b0a5e12bafa3eb8c0d98a08633bc422e3",
+      "from": "20261217T0200Z",
+      "name": "malta.20261217T1000Z.search.from-847373d8dda2.patch",
+      "sha256": "ada2c1c772297b49f1d1b8561fded3d4c820f5eaf7e326fd1cd44795e6b9906c",
+      "size": 606
+     }
+    ]
+   },
+   "region": "malta",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125019,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T10:00:00Z"
   }
  ],
  "day": "20261217",
