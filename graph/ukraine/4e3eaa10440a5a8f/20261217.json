@@ -306,6 +306,107 @@
    "sequenceNumber": 125021,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T12:00:00Z"
+  },
+  {
+   "build": "20261217T1500Z",
+   "built": "2026-12-17T15:26:18Z",
+   "epoch": "4e3eaa10440a5a8f",
+   "epoch_started": "2026-12-14T11:01:15Z",
+   "files": {
+    "areas": {
+     "name": "ukraine.areas",
+     "sha256": "c87ebaa91b2212e9aa5cb14fcaa599812a027e0bf621c715dce4d4c63bb85a6c",
+     "size": 515535
+    },
+    "hxb": {
+     "name": "ukraine.1m.hxb",
+     "sha256": "5947dfcac08a0b209a1c28090c1ce583d338b9b81f821210b50278600ef9a4bc",
+     "size": 245580040
+    },
+    "route": {
+     "name": "ukraine.route",
+     "sha256": "702d7a69b72d28106292af00316bc63aff95db06c90c590eb41c2544ca564349",
+     "size": 91423048
+    },
+    "search": {
+     "name": "ukraine.search",
+     "sha256": "3c3833f8fa9d9563a51586ed8592ef7aa73c72486b41bab10c1710ef44162832",
+     "size": 76892274
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "43d1f380ee9d70de73436dfe84c034bc9b93163b1d253dedaa97e7a09d6e48e7",
+      "from": "20261217T1200Z",
+      "name": "ukraine.20261217T1500Z.areas.from-43d1f380ee9d.patch",
+      "sha256": "419c61ef927ebc5271d0b7cf4d02df031460b59d0e07208f3434608ac1c0f99e",
+      "size": 310
+     },
+     {
+      "base_sha256": "4eb7332a19507316d7691a47ada03c6821ae06b3cfe7fce02c0110abb11ab803",
+      "from": "20261217T0200Z",
+      "name": "ukraine.20261217T1500Z.areas.from-4eb7332a1950.patch",
+      "sha256": "9c1e2e93b27cbbf3b171575145db2f962dac01367780670ac3c9b2227ee993cc",
+      "size": 6202
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "1eb5ada6700237949419defbd723579060bbbc6e795fdbd8448af0aba2ee813f",
+      "from": "20261217T1200Z",
+      "name": "ukraine.20261217T1500Z.1m.from-1eb5ada67002.patch",
+      "sha256": "dbd4db373326785ec9ef2d1bb14280819edbaeffcc5d4fced50c54bae01b71a1",
+      "size": 1707047
+     },
+     {
+      "base_sha256": "e29452b10a03b64dc707dc116348cf2854f583985ec397a2da0f58851855d2fc",
+      "from": "20261217T0200Z",
+      "name": "ukraine.20261217T1500Z.1m.from-e29452b10a03.patch",
+      "sha256": "2f2a43dca0fe8c97d91a3efb8703ec513a560fe3e1c85812b3495330a2f6af4d",
+      "size": 4681922
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "6a1e2e0d8bd29c98a0b1a81d999350a8c8dc6a59fbff116116612ebeab15e1a1",
+      "from": "20261217T1200Z",
+      "name": "ukraine.20261217T1500Z.route.from-6a1e2e0d8bd2.patch",
+      "sha256": "562bcf6eeb15a62bb68b52814c8b486924ff58c876f348e70f6f86ca9ed3d3fc",
+      "size": 4258664
+     },
+     {
+      "base_sha256": "d0cc952e681948afc03edff29719072d74151dcc65dfc4d68a10f30488bee558",
+      "from": "20261217T0200Z",
+      "name": "ukraine.20261217T1500Z.route.from-d0cc952e6819.patch",
+      "sha256": "c5cbb86c3bfb2f18ca2e7536e93d4c1135529b8966a75fd99f9c07180054debb",
+      "size": 2046870
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "8f134aa47e0777ee350a40bee3c489a71c32d79c5cd8acc37ca36e5e4dc12d96",
+      "from": "20261217T1200Z",
+      "name": "ukraine.20261217T1500Z.search.from-8f134aa47e07.patch",
+      "sha256": "f6ca8b1dfcceaae6982d5aaabc3ab4577e0f8a43bd1bbaf45619e111dfde196b",
+      "size": 1827
+     },
+     {
+      "base_sha256": "b457c140f224ea6026439edc741e5a8d836f1748d06f0d814589e2d6052517b5",
+      "from": "20261217T0200Z",
+      "name": "ukraine.20261217T1500Z.search.from-b457c140f224.patch",
+      "sha256": "143ea7f759458af3cf23de6b3ba97e3186ce976f2c73fd1a2e5b098d5b05d0e8",
+      "size": 6021
+     }
+    ]
+   },
+   "region": "ukraine",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125024,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T15:00:00Z"
   }
  ],
  "day": "20261217",
