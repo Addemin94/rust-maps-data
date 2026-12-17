@@ -132,6 +132,79 @@
    "sequenceNumber": 125011,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T02:00:00Z"
+  },
+  {
+   "build": "20261217T1000Z",
+   "built": "2026-12-17T10:15:24Z",
+   "epoch": "1f4bbc888801efc4",
+   "epoch_started": "2026-12-11T23:26:53Z",
+   "files": {
+    "areas": {
+     "name": "macedonia.areas",
+     "sha256": "2b0dec0459adb2f57e13d3cd0d22e48e303d6fee31381f99b8a1aa878da2072d",
+     "size": 92129
+    },
+    "hxb": {
+     "name": "macedonia.1m.hxb",
+     "sha256": "6ce64a36c2ef38fa81b7d6dfce5e4d2e30adcae03d8868c22905066a8287d969",
+     "size": 7749349
+    },
+    "route": {
+     "name": "macedonia.route",
+     "sha256": "ff9b670e1da1f55a8d5244224ac27166e263b331164c0bb7be78ba911c48351f",
+     "size": 2563920
+    },
+    "search": {
+     "name": "macedonia.search",
+     "sha256": "94523ee8c24aba7106e147d9135b1ecbe3a4a2d364eafacacbb1ed9fb58c8fc9",
+     "size": 2195776
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "1155abae1acd47f0e58be75b98e029a486d832ee4aaa3bc39557df18ec900497",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1000Z.areas.from-1155abae1acd.patch",
+      "sha256": "2f19e2871b3e70f90906a2d321c29626c66840da2c290e26b88ebaed60245d22",
+      "size": 125
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "62eb0f11d282a7692df277dc4167bbe11a0c812d44d8763a83a17d6091819206",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1000Z.1m.from-62eb0f11d282.patch",
+      "sha256": "17868efaad716590ac44964a026cff7443adb65a4fd7a6485c8f97012cbe775b",
+      "size": 60776
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "c18ead9340798b36389537def61789142e55a223656be4bb32d3bbbacbe19b1d",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1000Z.route.from-c18ead934079.patch",
+      "sha256": "5a8d09bad65cf1aad6e82ecc3439b333db9b07908e4291b588b99ba6c2525c68",
+      "size": 2320
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "cd6b995d8c51023a90b2003303622204b2aecdbe59f7828c859122430f7f2837",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1000Z.search.from-cd6b995d8c51.patch",
+      "sha256": "54f8eae08388f8e0b4ba5850ce7aa2d07d016f095d34243c096ff1fc606a3168",
+      "size": 608
+     }
+    ]
+   },
+   "region": "macedonia",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125019,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T10:00:00Z"
   }
  ],
  "day": "20261217",
