@@ -1979,39 +1979,51 @@
         "source": "openstreetmap.fr-europe"
       },
       "head": {
-        "build": "20261217T1000Z",
+        "build": "20261217T1200Z",
         "release": "patches-2026-12-17",
         "full": false,
         "level": 0,
-        "timestamp": "2026-12-17T10:00:00Z",
-        "sequenceNumber": 125019,
-        "built": "2026-12-17T10:14:20Z",
+        "timestamp": "2026-12-17T12:00:00Z",
+        "sequenceNumber": 125021,
+        "built": "2026-12-17T12:36:18Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "28179fd878e49e74",
         "epoch_started": "2026-12-11T23:08:04Z",
         "files": {
           "hxb": {
             "name": "croatia.1m.hxb",
-            "size": 53087449,
-            "sha256": "3a79d1791338b7b6932d67173fcf10f53c5de16050b5c158dc8c22d75aa0ae44",
+            "size": 53088912,
+            "sha256": "6c387f8c530f48be7a40c43a0ab9a801119cbd0bda0a56dcdf4e98e5037f8ac5",
             "patches": [
               {
-                "name": "croatia.20261217T1000Z.1m.from-00e1221747e4.patch",
-                "size": 430069,
-                "sha256": "0581e5d8a18a9f7f1b94baeacca4a9a9b4d2658b3ef33273c7d9e4aabd19260f",
+                "name": "croatia.20261217T1200Z.1m.from-3a79d1791338.patch",
+                "size": 242066,
+                "sha256": "bed15c540cdefc2e8281706eb16f20789c36a904bf8065d8dfa7b137330c605b",
+                "base_sha256": "3a79d1791338b7b6932d67173fcf10f53c5de16050b5c158dc8c22d75aa0ae44"
+              },
+              {
+                "name": "croatia.20261217T1200Z.1m.from-00e1221747e4.patch",
+                "size": 546674,
+                "sha256": "f671bc5f906b84fcefc3cd60befeb1669c469e2e3a63c78fa9bfce20004dfde2",
                 "base_sha256": "00e1221747e49a47bfc59f8b52cc47ef864b5d3f6474fefb08b737bfc82ee976"
               }
             ]
           },
           "route": {
             "name": "croatia.route",
-            "size": 17060472,
-            "sha256": "ae922b03f0f0003235d9850531ec39a86f0ba0566451a94f0fb25f761b391a9e",
+            "size": 17063736,
+            "sha256": "e16586565086764b11c117e8ef0ed33fa75adeae49101f79535068fe8b947ec5",
             "patches": [
               {
-                "name": "croatia.20261217T1000Z.route.from-922ea6188941.patch",
-                "size": 34037,
-                "sha256": "a3d3af26c33f3f510389fead77c205fe2e5d6b29a93ff309446ca08ef179da82",
+                "name": "croatia.20261217T1200Z.route.from-ae922b03f0f0.patch",
+                "size": 27985,
+                "sha256": "6459797b8bc6e7447e74138b1523faabcbfdf251c84afbf44a16d904d6d452e9",
+                "base_sha256": "ae922b03f0f0003235d9850531ec39a86f0ba0566451a94f0fb25f761b391a9e"
+              },
+              {
+                "name": "croatia.20261217T1200Z.route.from-922ea6188941.patch",
+                "size": 48122,
+                "sha256": "38e8225a266a129c3b5377d58ef946ebfcefebc2b5a26e739e4914164e78e8fc",
                 "base_sha256": "922ea61889411279815572574c12892d8b55df2721ee9885554da69b7e00a920"
               }
             ]
@@ -2019,12 +2031,18 @@
           "areas": {
             "name": "croatia.areas",
             "size": 423508,
-            "sha256": "a14a6e506b5edbad7c8481bcdd3393204ac321de492a6354e9960a601a160f48",
+            "sha256": "33678c25503a8447de7f32cee241fd5adfb0431f557eb3e4d35bc790de38cac5",
             "patches": [
               {
-                "name": "croatia.20261217T1000Z.areas.from-674c16d4ddbe.patch",
-                "size": 272,
-                "sha256": "157a6d94701ca629e0f56d7ef4160a38354d282156d95089c1eb168a3be2391a",
+                "name": "croatia.20261217T1200Z.areas.from-a14a6e506b5e.patch",
+                "size": 235,
+                "sha256": "b37e51bec0c646da11beab4b59767f0d206db44b380e093c191135f8a182f1c4",
+                "base_sha256": "a14a6e506b5edbad7c8481bcdd3393204ac321de492a6354e9960a601a160f48"
+              },
+              {
+                "name": "croatia.20261217T1200Z.areas.from-674c16d4ddbe.patch",
+                "size": 323,
+                "sha256": "d0bad8d77c07a6fea74a3c54c06a99d2a5b375903eb17eebec27c15e7ba933cc",
                 "base_sha256": "674c16d4ddbe42fc0b09cc511a1985fbb7cc0e1296935f3e177a72a55e4bcefa"
               }
             ]
@@ -2032,12 +2050,18 @@
           "search": {
             "name": "croatia.search",
             "size": 15333900,
-            "sha256": "b85ba758102b38157af1ae8e211d17291da92ebb0b88bb8e07eb15f0dccc3a2d",
+            "sha256": "1738c3bde751aaa2f67d6ad348745e8c9c33f0923d401b95317a261892cfe30c",
             "patches": [
               {
-                "name": "croatia.20261217T1000Z.search.from-2610a71fb334.patch",
+                "name": "croatia.20261217T1200Z.search.from-b85ba758102b.patch",
+                "size": 612,
+                "sha256": "5257117f7fde1fd16e22896d41254c3e0629b7b8af47fa33add93fc0b6c02369",
+                "base_sha256": "b85ba758102b38157af1ae8e211d17291da92ebb0b88bb8e07eb15f0dccc3a2d"
+              },
+              {
+                "name": "croatia.20261217T1200Z.search.from-2610a71fb334.patch",
                 "size": 1348,
-                "sha256": "57855c00c6cbe769c48173a2dda4c17b2cf10e96119cf108b6024034bd140757",
+                "sha256": "d580cc18186cf5e499e9c0fc5639cbc73c8c5407745e0e1d51c24b5b48b0a988",
                 "base_sha256": "2610a71fb3343ec71c09e57d8feff5d900cc32bd95936a9981e9e433bf389c7e"
               }
             ]
@@ -12374,6 +12398,6 @@
       }
     }
   },
-  "updated": "2026-12-17T12:36:52Z",
+  "updated": "2026-12-17T12:36:56Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
