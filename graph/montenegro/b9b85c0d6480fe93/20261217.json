@@ -205,6 +205,86 @@
    "sequenceNumber": 125019,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T10:00:00Z"
+  },
+  {
+   "build": "20261217T1200Z",
+   "built": "2026-12-17T12:37:41Z",
+   "epoch": "b9b85c0d6480fe93",
+   "epoch_started": "2026-12-11T23:31:32Z",
+   "files": {
+    "areas": {
+     "name": "montenegro.areas",
+     "sha256": "2c40608b3e92b6d7e4cd93d52d6e15992dd18d270925be76f7e1f4752e1e4174",
+     "size": 18675
+    },
+    "hxb": {
+     "name": "montenegro.1m.hxb",
+     "sha256": "840f4ae121646077c892a9d5f5d48066df693dfa999800e639e6f2d1cc098c3c",
+     "size": 8592059
+    },
+    "route": {
+     "name": "montenegro.route",
+     "sha256": "195fa97121f867f04ecb1dd431ba33b6cd5131dfe6789a0b43f161afed04b4f9",
+     "size": 2028184
+    },
+    "search": {
+     "name": "montenegro.search",
+     "sha256": "bf662cc352eccffd3892d6d1b7762c5bddb0ac6290e027f39f8f72fda76340b9",
+     "size": 2250355
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "ecb60dbb0c37cc95fe11a0e8c2a522fa0062fbaba59225724b493223777469f1",
+      "from": "20261217T0200Z",
+      "name": "montenegro.20261217T1200Z.areas.from-ecb60dbb0c37.patch",
+      "sha256": "ccdee382fcd3ba9980b834b887a60983e4cfce4884ac8b5bf76dbf96eac4bad5",
+      "size": 124
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "2f75f6ba89e5fff263446554587acc0344abcd849cadc595dacca16ac8ef3911",
+      "from": "20261217T0200Z",
+      "name": "montenegro.20261217T1200Z.1m.from-2f75f6ba89e5.patch",
+      "sha256": "5b5157fd30b7f74f37c3e7f466b7e39c2a06df02f44d4d13c931b5966859a483",
+      "size": 17860
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "b2207017b80f9732fd1605a1d61ef28ca950473dc7752a7f0c3fd64a52fa262b",
+      "from": "20261217T1000Z",
+      "name": "montenegro.20261217T1200Z.route.from-b2207017b80f.patch",
+      "sha256": "4bc9718cfdbcff2b6412f2c6d6087b7b5f361f10a2b33587f6bf1b26ff73c2cc",
+      "size": 4505
+     },
+     {
+      "base_sha256": "bca31cae9f29ab5dd3968d2a0518a38780c16e1622cc47d656f2bda7fc151e7f",
+      "from": "20261217T0200Z",
+      "name": "montenegro.20261217T1200Z.route.from-bca31cae9f29.patch",
+      "sha256": "0efaab5b34335fa01726b35213d2178c09df71e09e2c1eca74ed93622fe1a176",
+      "size": 4505
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "d4abc1b8f23992ac4cb793c5dd62abe936722fd57f7c0e3d886ce061b38b605a",
+      "from": "20261217T0200Z",
+      "name": "montenegro.20261217T1200Z.search.from-d4abc1b8f239.patch",
+      "sha256": "9071d1f14d111432c10b8bfd5c12f2bf052d2ae8bd1822e1411e2c2bd308e812",
+      "size": 612
+     }
+    ]
+   },
+   "region": "montenegro",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125021,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T12:00:00Z"
   }
  ],
  "day": "20261217",
