@@ -407,6 +407,107 @@
    "sequenceNumber": 125024,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T15:00:00Z"
+  },
+  {
+   "build": "20261217T2000Z",
+   "built": "2026-12-17T21:02:39Z",
+   "epoch": "9378fe49cdaa7caa",
+   "epoch_started": "2026-12-11T23:16:29Z",
+   "files": {
+    "areas": {
+     "name": "ireland-and-northern-ireland.areas",
+     "sha256": "3eacc0022364c1e6dd5d3cb6cdd98919566d694aae10c57b143ffbda55eccc9c",
+     "size": 3065627
+    },
+    "hxb": {
+     "name": "ireland-and-northern-ireland.1m.hxb",
+     "sha256": "7eec9420856ebecfedcf171ed23e438ab49db64291c5a971e94c741e67d8f8b7",
+     "size": 93822588
+    },
+    "route": {
+     "name": "ireland-and-northern-ireland.route",
+     "sha256": "9381c47dbbe3fe3e54aaca1285ebf52c4483293bc49d523007a465b3788c89d1",
+     "size": 34902872
+    },
+    "search": {
+     "name": "ireland-and-northern-ireland.search",
+     "sha256": "6f8c850c4765a8d67337fa80c90bba24f9b27e5689f35b1882105db2e185d84c",
+     "size": 21969819
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "117d13ba84fae8b5975b2a1a669253971c76267b5366f5822f6451cd9534f594",
+      "from": "20261217T1500Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.areas.from-117d13ba84fa.patch",
+      "sha256": "19280466dbd9aad3584c5221d4383611d2c407934381b76c32eaa3d0db8c57d4",
+      "size": 743
+     },
+     {
+      "base_sha256": "946e0d7015ad3bb985aa97a13bcc93de9c95dd65f1c114e0170d89ea946b69df",
+      "from": "20261217T0200Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.areas.from-946e0d7015ad.patch",
+      "sha256": "72d5f13ed3213a1cec0a92f8703b5c63eb04f246a15883e3e589435987ebe548",
+      "size": 2712
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "7881e833af50ea5498f15820855f83820b3f396a9680e308c798161c34858696",
+      "from": "20261217T1500Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.1m.from-7881e833af50.patch",
+      "sha256": "2eb442ac7a29f8e55cb8a9f2b5f56e857cb032809c4ec77e64848941b0fd04d7",
+      "size": 684278
+     },
+     {
+      "base_sha256": "0bfe960bd57f74bd30017463b9b197ff6ca509b122957d3321c130c86af2ebb8",
+      "from": "20261217T0200Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.1m.from-0bfe960bd57f.patch",
+      "sha256": "35f2273576a6536a52f680155095f6a24d0d4e46ca326fabb21ca84a1d95fdf2",
+      "size": 2848986
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "b7992de430915be14f7a4ea1442340392ffe07c4d2549e9f25c4a18cdb5ef1d8",
+      "from": "20261217T1500Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.route.from-b7992de43091.patch",
+      "sha256": "966c26ccb5c60442051e552278c350a74037d2e661bab49f6cb849e9f25268d4",
+      "size": 33537
+     },
+     {
+      "base_sha256": "d3e04d2818c009933204a2f5cc9c95d5b6a2f536a53ee6821ca7b6c13960b540",
+      "from": "20261217T0200Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.route.from-d3e04d2818c0.patch",
+      "sha256": "2f8a2d8540700f076554c4d50f64b9303a52ec61bf7bb0e4d2f725d8afe58d11",
+      "size": 195395
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "84b6c9b6f1f2fc402f69d95d3b32f42d99c113a6a8cc77315c0fb1dac9bd9faa",
+      "from": "20261217T1500Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.search.from-84b6c9b6f1f2.patch",
+      "sha256": "28e724540c33282b4f873d18a8f11089f8009c0b4f77c259315f324c6eda4f54",
+      "size": 1394
+     },
+     {
+      "base_sha256": "7eafcc9f1f58886af4075abd6dae077ced5aa2a7d926221873de8005b9a53b60",
+      "from": "20261217T0200Z",
+      "name": "ireland-and-northern-ireland.20261217T2000Z.search.from-7eafcc9f1f58.patch",
+      "sha256": "45823ff0ca2cc885e658f1768f4623716312aaa42a033a46389a7ce4e4dce03c",
+      "size": 3924
+     }
+    ]
+   },
+   "region": "ireland-and-northern-ireland",
+   "release": "patches-2026-12-17-2",
+   "sequenceNumber": 125029,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T20:00:00Z"
   }
  ],
  "day": "20261217",
