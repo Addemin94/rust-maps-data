@@ -132,6 +132,79 @@
    "sequenceNumber": 125011,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T02:00:00Z"
+  },
+  {
+   "build": "20261217T1000Z",
+   "built": "2026-12-17T10:14:20Z",
+   "epoch": "28179fd878e49e74",
+   "epoch_started": "2026-12-11T23:08:04Z",
+   "files": {
+    "areas": {
+     "name": "croatia.areas",
+     "sha256": "a14a6e506b5edbad7c8481bcdd3393204ac321de492a6354e9960a601a160f48",
+     "size": 423508
+    },
+    "hxb": {
+     "name": "croatia.1m.hxb",
+     "sha256": "3a79d1791338b7b6932d67173fcf10f53c5de16050b5c158dc8c22d75aa0ae44",
+     "size": 53087449
+    },
+    "route": {
+     "name": "croatia.route",
+     "sha256": "ae922b03f0f0003235d9850531ec39a86f0ba0566451a94f0fb25f761b391a9e",
+     "size": 17060472
+    },
+    "search": {
+     "name": "croatia.search",
+     "sha256": "b85ba758102b38157af1ae8e211d17291da92ebb0b88bb8e07eb15f0dccc3a2d",
+     "size": 15333900
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "674c16d4ddbe42fc0b09cc511a1985fbb7cc0e1296935f3e177a72a55e4bcefa",
+      "from": "20261217T0200Z",
+      "name": "croatia.20261217T1000Z.areas.from-674c16d4ddbe.patch",
+      "sha256": "157a6d94701ca629e0f56d7ef4160a38354d282156d95089c1eb168a3be2391a",
+      "size": 272
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "00e1221747e49a47bfc59f8b52cc47ef864b5d3f6474fefb08b737bfc82ee976",
+      "from": "20261217T0200Z",
+      "name": "croatia.20261217T1000Z.1m.from-00e1221747e4.patch",
+      "sha256": "0581e5d8a18a9f7f1b94baeacca4a9a9b4d2658b3ef33273c7d9e4aabd19260f",
+      "size": 430069
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "922ea61889411279815572574c12892d8b55df2721ee9885554da69b7e00a920",
+      "from": "20261217T0200Z",
+      "name": "croatia.20261217T1000Z.route.from-922ea6188941.patch",
+      "sha256": "a3d3af26c33f3f510389fead77c205fe2e5d6b29a93ff309446ca08ef179da82",
+      "size": 34037
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "2610a71fb3343ec71c09e57d8feff5d900cc32bd95936a9981e9e433bf389c7e",
+      "from": "20261217T0200Z",
+      "name": "croatia.20261217T1000Z.search.from-2610a71fb334.patch",
+      "sha256": "57855c00c6cbe769c48173a2dda4c17b2cf10e96119cf108b6024034bd140757",
+      "size": 1348
+     }
+    ]
+   },
+   "region": "croatia",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125019,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T10:00:00Z"
   }
  ],
  "day": "20261217",
