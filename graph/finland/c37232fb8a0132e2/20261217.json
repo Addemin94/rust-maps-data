@@ -132,6 +132,79 @@
    "sequenceNumber": 125011,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T02:00:00Z"
+  },
+  {
+   "build": "20261217T1000Z",
+   "built": "2026-12-17T10:10:23Z",
+   "epoch": "c37232fb8a0132e2",
+   "epoch_started": "2026-12-11T23:15:29Z",
+   "files": {
+    "areas": {
+     "name": "finland.areas",
+     "sha256": "51e19c13bc10b7a04405c37591cf1499d09dd737be268495028c8f7b3f3ce95f",
+     "size": 188047
+    },
+    "hxb": {
+     "name": "finland.1m.hxb",
+     "sha256": "b477836d669384c9a2bfc40e901c128130e9efd83b0eedf9f08745399604334e",
+     "size": 199818005
+    },
+    "route": {
+     "name": "finland.route",
+     "sha256": "d85e1731f4e89070a4cb29e9c80a87ba21d4b94e3c96e127ea8b3d1d55f7b10c",
+     "size": 70337584
+    },
+    "search": {
+     "name": "finland.search",
+     "sha256": "3ae9032c824487d858cab660c3ddda76327a37acb79e7e3ea938c08bcaf5ee34",
+     "size": 47779649
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "983625b8f5f4cb013876a3aee2676cbf72c1ca96b2566463d448bfd4b21ef09c",
+      "from": "20261217T0200Z",
+      "name": "finland.20261217T1000Z.areas.from-983625b8f5f4.patch",
+      "sha256": "6adb9ebb25aede17f8fb49c8b86bd6c77aa913513861c1349d329731d5073f4a",
+      "size": 230
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "6e0324dc879a5f3e6674401207cec05ccf912bef8d940ace52c03a1ca70f1dde",
+      "from": "20261217T0200Z",
+      "name": "finland.20261217T1000Z.1m.from-6e0324dc879a.patch",
+      "sha256": "503ede240c00b9668e37f047d164350b82cd219166fe15e9ba505c5e4b258329",
+      "size": 1047017
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "9283bcebab7d4429e0644dd9d118125b763d2eeee6a10bb025169a41a0e4d635",
+      "from": "20261217T0200Z",
+      "name": "finland.20261217T1000Z.route.from-9283bcebab7d.patch",
+      "sha256": "829de84798473eb6c4b0a11debe2eb65e6db1802d2cafc05769e648d497cb0dc",
+      "size": 42013
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "4895c626673e24c667e8ad85557d9b8929262e32976d3dbff936af3d4cfacbd6",
+      "from": "20261217T0200Z",
+      "name": "finland.20261217T1000Z.search.from-4895c626673e.patch",
+      "sha256": "1838a8b830d459612d18b0fa2535ebd2cdcbc80f0470d103d8f6b62adf458077",
+      "size": 1674
+     }
+    ]
+   },
+   "region": "finland",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125019,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T10:00:00Z"
   }
  ],
  "day": "20261217",
