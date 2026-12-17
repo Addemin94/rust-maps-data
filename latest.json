@@ -6096,89 +6096,89 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261217T1200Z",
+        "build": "20261217T1500Z",
         "release": "patches-2026-12-17",
         "full": false,
         "level": 0,
-        "timestamp": "2026-12-17T12:00:00Z",
-        "sequenceNumber": 125021,
-        "built": "2026-12-17T12:33:41Z",
+        "timestamp": "2026-12-17T15:00:00Z",
+        "sequenceNumber": 125024,
+        "built": "2026-12-17T15:34:36Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "156d8d7420826c02",
         "epoch_started": "2026-12-11T23:28:27Z",
         "files": {
           "hxb": {
             "name": "italy.1m.hxb",
-            "size": 578483833,
-            "sha256": "0d7e535ccb1d1645a5007ff3775cf25a15c347286c100df09dbb3cda832c9521",
+            "size": 578532817,
+            "sha256": "f4f1c40e2b596442d445f4867f4262e0b6b2435a1109202ad21f442ac742f20e",
             "patches": [
               {
-                "name": "italy.20261217T1200Z.1m.from-2eb48229c17d.patch",
-                "size": 3469023,
-                "sha256": "be5f7a3a587a7721612dc0f64876a3be2770e7b5a7375770ba84d6f5dab1a476",
-                "base_sha256": "2eb48229c17db9a0a5e2169ff2e457f5f1279f7409d13fad51650b3fb187023f"
+                "name": "italy.20261217T1500Z.1m.from-0d7e535ccb1d.patch",
+                "size": 5654591,
+                "sha256": "3156a54290ee16a44c949d76f650afdfb9d1352690205496f40dfb5f73a58041",
+                "base_sha256": "0d7e535ccb1d1645a5007ff3775cf25a15c347286c100df09dbb3cda832c9521"
               },
               {
-                "name": "italy.20261217T1200Z.1m.from-c41c1097d6d1.patch",
-                "size": 7054782,
-                "sha256": "1f79a35acf6f40ceff849db428875b83c83afeee56572e3d2c9844045dcb65e1",
+                "name": "italy.20261217T1500Z.1m.from-c41c1097d6d1.patch",
+                "size": 11614989,
+                "sha256": "345cba3ebe1645afb736f16d4045072f73ec30bf0b250244afdb924339decdf6",
                 "base_sha256": "c41c1097d6d157ca9bb927f09c595bc6f3794b9491adc415997905b6de7605c0"
               }
             ]
           },
           "route": {
             "name": "italy.route",
-            "size": 224005400,
-            "sha256": "cb861e6b12027e6329cedd299983d51972b46adad4693bc072abb7a3ab010cd4",
+            "size": 224036520,
+            "sha256": "0dc0a506656696257ea8a4f7ff80fd496298124860456bd043b005b5414d1f33",
             "patches": [
               {
-                "name": "italy.20261217T1200Z.route.from-61d8358deed3.patch",
-                "size": 2860142,
-                "sha256": "3f67514a3cc5750d467866db4f624fbead91047b215f903263de82122909c68a",
-                "base_sha256": "61d8358deed39a37b89ddd09c36821b58ed34d575f3e9fb74b07498b97ddc9de"
+                "name": "italy.20261217T1500Z.route.from-cb861e6b1202.patch",
+                "size": 3600055,
+                "sha256": "d2adae5e619e68986d08eb01b8be335b00ad93d0a063ce3343b21cccda55ff2b",
+                "base_sha256": "cb861e6b12027e6329cedd299983d51972b46adad4693bc072abb7a3ab010cd4"
               },
               {
-                "name": "italy.20261217T1200Z.route.from-2a9b03ec6e15.patch",
-                "size": 3881951,
-                "sha256": "604440eacc7a314e68a623b1ad93f6c5c86474ded36449d704c011cde9b7ac88",
+                "name": "italy.20261217T1500Z.route.from-2a9b03ec6e15.patch",
+                "size": 3174518,
+                "sha256": "b41889ed23347ad0c50581cb47418bb9c1eb6c776adb5e072b07d59715008ae0",
                 "base_sha256": "2a9b03ec6e158e1d4b2436aae5e15fca8a753cc69df0b64ec89e2cafb5c4fcfc"
               }
             ]
           },
           "areas": {
             "name": "italy.areas",
-            "size": 651233,
-            "sha256": "b32139a4b5d48cb728cc81e6dea14588f5291131a9fdef0186529b4801a6bbea",
+            "size": 651235,
+            "sha256": "8b327bfed7fa2a69007ac9f45dfde5ac07ac3225ba2fd72059ffa7aed11d953a",
             "patches": [
               {
-                "name": "italy.20261217T1200Z.areas.from-51bb733cd312.patch",
-                "size": 531,
-                "sha256": "0a231c8d518aba992b4f96b25cb5b2e269945806334e0e7c15f4d711f6267350",
-                "base_sha256": "51bb733cd312fa511ffb9b7409ae1c71eeb22a5737b00187953650caae7a8a59"
+                "name": "italy.20261217T1500Z.areas.from-b32139a4b5d4.patch",
+                "size": 7609,
+                "sha256": "fe39039bbc10d0b3cc68960aca9f4cb12bdf58bebb15666b0d540586e2aa1500",
+                "base_sha256": "b32139a4b5d48cb728cc81e6dea14588f5291131a9fdef0186529b4801a6bbea"
               },
               {
-                "name": "italy.20261217T1200Z.areas.from-d6c9c0954d76.patch",
-                "size": 3620,
-                "sha256": "6e9ffb160cfc9140cdd28978bd29f893e0c5a6db27032078f1dc5f445fec9ce4",
+                "name": "italy.20261217T1500Z.areas.from-d6c9c0954d76.patch",
+                "size": 8297,
+                "sha256": "a18857d078ed7feb4c10b78d15ee63a8fb727859fadf945d5e5ae94f0e3a8bcc",
                 "base_sha256": "d6c9c0954d762c22a2f301099b15c8fbbbe1333e4e337f69fe1dad0fee986c9e"
               }
             ]
           },
           "search": {
             "name": "italy.search",
-            "size": 192855444,
-            "sha256": "00aa8c27736803f0ebd27c27d2100b3a9e01162ad42307a357b2069ea34d6d69",
+            "size": 192862636,
+            "sha256": "da1c6419f2c12a82e1c37247dfaf7f34db16012b61d2f2044679928d0f6c912e",
             "patches": [
               {
-                "name": "italy.20261217T1200Z.search.from-0f160aedb530.patch",
-                "size": 6141,
-                "sha256": "f36ba5f77f44e039971d866ba0bcec1ea9bd86c011c5cf934ebca132133f425e",
-                "base_sha256": "0f160aedb5300d116c9bde4d4048a35f804e591cca2a45d82db475f80caadc94"
+                "name": "italy.20261217T1500Z.search.from-00aa8c277368.patch",
+                "size": 9320,
+                "sha256": "4b20cecf18e943257776668001ba1796ca870da20f5c78416bd4bdbb0a77006a",
+                "base_sha256": "00aa8c27736803f0ebd27c27d2100b3a9e01162ad42307a357b2069ea34d6d69"
               },
               {
-                "name": "italy.20261217T1200Z.search.from-cf18971da589.patch",
-                "size": 10510,
-                "sha256": "fb0194c3786e2210e716e8b3890499dc600f4633a27d89080334d012f3cbd1db",
+                "name": "italy.20261217T1500Z.search.from-cf18971da589.patch",
+                "size": 18801,
+                "sha256": "c666e51aedb3670f921937b975eeb689b314d8357d977d77a499407b6f5918a7",
                 "base_sha256": "cf18971da589f30a52858fe6298e18fd79c5fb5e98359e51536e7ed0a51a889d"
               }
             ]
@@ -12602,6 +12602,6 @@
       }
     }
   },
-  "updated": "2026-12-17T15:34:59Z",
+  "updated": "2026-12-17T15:35:09Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
