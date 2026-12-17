@@ -205,6 +205,107 @@
    "sequenceNumber": 125019,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T10:00:00Z"
+  },
+  {
+   "build": "20261217T1500Z",
+   "built": "2026-12-17T15:36:12Z",
+   "epoch": "1f4bbc888801efc4",
+   "epoch_started": "2026-12-11T23:26:53Z",
+   "files": {
+    "areas": {
+     "name": "macedonia.areas",
+     "sha256": "2b0dec0459adb2f57e13d3cd0d22e48e303d6fee31381f99b8a1aa878da2072d",
+     "size": 92129
+    },
+    "hxb": {
+     "name": "macedonia.1m.hxb",
+     "sha256": "58f4dd6063e4b3d89d7b8e19e976180ecdcfca60cd494ab1c5ff745dd04afc8d",
+     "size": 7749349
+    },
+    "route": {
+     "name": "macedonia.route",
+     "sha256": "ddf5149814ac699f3ef84a21de7fcf6e27e0137755b48b04d1b7c1e94daedf41",
+     "size": 2563920
+    },
+    "search": {
+     "name": "macedonia.search",
+     "sha256": "94523ee8c24aba7106e147d9135b1ecbe3a4a2d364eafacacbb1ed9fb58c8fc9",
+     "size": 2195776
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2b0dec0459adb2f57e13d3cd0d22e48e303d6fee31381f99b8a1aa878da2072d",
+      "from": "20261217T1000Z",
+      "name": "macedonia.20261217T1500Z.areas.from-2b0dec0459ad.patch",
+      "sha256": "0539d51ada522c7c782979e29fdacb985ac5624df69b38cf931caed1d92f0265",
+      "size": 111
+     },
+     {
+      "base_sha256": "1155abae1acd47f0e58be75b98e029a486d832ee4aaa3bc39557df18ec900497",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1500Z.areas.from-1155abae1acd.patch",
+      "sha256": "2f19e2871b3e70f90906a2d321c29626c66840da2c290e26b88ebaed60245d22",
+      "size": 125
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "6ce64a36c2ef38fa81b7d6dfce5e4d2e30adcae03d8868c22905066a8287d969",
+      "from": "20261217T1000Z",
+      "name": "macedonia.20261217T1500Z.1m.from-6ce64a36c2ef.patch",
+      "sha256": "d7f48ea99b20f71aa74417c79cf452b8286b519f2981855fd9a1262eb0e765b1",
+      "size": 4703
+     },
+     {
+      "base_sha256": "62eb0f11d282a7692df277dc4167bbe11a0c812d44d8763a83a17d6091819206",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1500Z.1m.from-62eb0f11d282.patch",
+      "sha256": "0db06a84e513a05dbfb86bdb06a36643f859b813db240f65b9007484acce624c",
+      "size": 60776
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "ff9b670e1da1f55a8d5244224ac27166e263b331164c0bb7be78ba911c48351f",
+      "from": "20261217T1000Z",
+      "name": "macedonia.20261217T1500Z.route.from-ff9b670e1da1.patch",
+      "sha256": "1cd71bc4926b5d9df688c1afe0d13c18365971f013b2b19209c5d5f67c06396e",
+      "size": 2321
+     },
+     {
+      "base_sha256": "c18ead9340798b36389537def61789142e55a223656be4bb32d3bbbacbe19b1d",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1500Z.route.from-c18ead934079.patch",
+      "sha256": "54b69516d6b0a5d3884cd62fd46a640414af9fff22bb8a35175753de96ea1311",
+      "size": 2321
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "94523ee8c24aba7106e147d9135b1ecbe3a4a2d364eafacacbb1ed9fb58c8fc9",
+      "from": "20261217T1000Z",
+      "name": "macedonia.20261217T1500Z.search.from-94523ee8c24a.patch",
+      "sha256": "590af4a6723c5a8b9f6f3202ba5c245cd82b79f086bf176c752439de85ebb162",
+      "size": 608
+     },
+     {
+      "base_sha256": "cd6b995d8c51023a90b2003303622204b2aecdbe59f7828c859122430f7f2837",
+      "from": "20261217T0200Z",
+      "name": "macedonia.20261217T1500Z.search.from-cd6b995d8c51.patch",
+      "sha256": "54f8eae08388f8e0b4ba5850ce7aa2d07d016f095d34243c096ff1fc606a3168",
+      "size": 608
+     }
+    ]
+   },
+   "region": "macedonia",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125024,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T15:00:00Z"
   }
  ],
  "day": "20261217",
