@@ -205,6 +205,107 @@
    "sequenceNumber": 125019,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T10:00:00Z"
+  },
+  {
+   "build": "20261217T1500Z",
+   "built": "2026-12-17T15:36:17Z",
+   "epoch": "42639d003230fb7b",
+   "epoch_started": "2026-12-11T23:12:15Z",
+   "files": {
+    "areas": {
+     "name": "faroe-islands.areas",
+     "sha256": "b6e846b3a0f6b7b14764a94825474943a5e2afc149febaaec50b4a33d9a8edc9",
+     "size": 16289
+    },
+    "hxb": {
+     "name": "faroe-islands.1m.hxb",
+     "sha256": "8a0d830ea537d0c0119c8dba22e506fa89a7e8491a597bdaeaeff701a5e8c9e5",
+     "size": 2029977
+    },
+    "route": {
+     "name": "faroe-islands.route",
+     "sha256": "d29da2c76beb1000d59a68789e246b6acf1f500462665d490db68cb4659c9e88",
+     "size": 528192
+    },
+    "search": {
+     "name": "faroe-islands.search",
+     "sha256": "a7f2711508c82156c692341a1baf5d3732a91a1dd66794a5df1421614032962c",
+     "size": 774402
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "ba53e7d0bf4a6b902e3fc1956b8e2a94243d90e48245ce04c9692a7f77b047fa",
+      "from": "20261217T1000Z",
+      "name": "faroe-islands.20261217T1500Z.areas.from-ba53e7d0bf4a.patch",
+      "sha256": "5bc729820c07269b5af0c7c8be5b4d539ee1cc9b5486162be6849a3c520ae96f",
+      "size": 187
+     },
+     {
+      "base_sha256": "fd37952701dcfc77b0e08439498acdb9281cad2bb5b198fa73e9f245f35f9f46",
+      "from": "20261217T0200Z",
+      "name": "faroe-islands.20261217T1500Z.areas.from-fd37952701dc.patch",
+      "sha256": "d490a78be486dc8f63280ad94672b5ba3a0552d962df5b254a90a507f92b1970",
+      "size": 181
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "d3b21befb61f4151bf03aaaf92a44626a19635fc0f29c64c5b9a7271334e53e2",
+      "from": "20261217T1000Z",
+      "name": "faroe-islands.20261217T1500Z.1m.from-d3b21befb61f.patch",
+      "sha256": "7dbd323d9da1295ce336e3260565364293025735b1d428b8fb13f6570841eed1",
+      "size": 1278108
+     },
+     {
+      "base_sha256": "cef51b26778863d05c9763333f65a556adb69cc95d11d61eccf10ec05cca44cd",
+      "from": "20261217T0200Z",
+      "name": "faroe-islands.20261217T1500Z.1m.from-cef51b267788.patch",
+      "sha256": "8f6492d330721bbcd09a1cbf26b6b96975dfaa14888530f93d3e91d951db66af",
+      "size": 1278108
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "0cf78708391842f3c9a386b8ec90e7ff39852d591e6d35d75529375036703e74",
+      "from": "20261217T1000Z",
+      "name": "faroe-islands.20261217T1500Z.route.from-0cf787083918.patch",
+      "sha256": "d57452ae6ece40ebbf725a26dc2e001b274d52c04e28aaca9361b0fc73eff901",
+      "size": 6176
+     },
+     {
+      "base_sha256": "2826c033a094b91cd2cb848cabb647d6af3a9b3d4bf8f7dd9f412284abf8c035",
+      "from": "20261217T0200Z",
+      "name": "faroe-islands.20261217T1500Z.route.from-2826c033a094.patch",
+      "sha256": "200ef7314159966abdf80099c281e23799e5b261f5689e4a09c0a1280a433929",
+      "size": 7646
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "294af60bd5c0d13cf6f3ee9040e7e4883e40d0d0d6416639634c83c21c7e2740",
+      "from": "20261217T1000Z",
+      "name": "faroe-islands.20261217T1500Z.search.from-294af60bd5c0.patch",
+      "sha256": "da4d41a9658e1b71994b9bc76491c928c8302308e1f06924366748b69f2fbca3",
+      "size": 1481
+     },
+     {
+      "base_sha256": "3f6b8bc2f883fb820a03acd4161281f3e80b9718efc252b646ad438ae486e6b9",
+      "from": "20261217T0200Z",
+      "name": "faroe-islands.20261217T1500Z.search.from-3f6b8bc2f883.patch",
+      "sha256": "6b51c30ed40bc67610b1b244bd8d127bc236a3fe31ae99316eaba8c82f905d9a",
+      "size": 1607
+     }
+    ]
+   },
+   "region": "faroe-islands",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125024,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T15:00:00Z"
   }
  ],
  "day": "20261217",
