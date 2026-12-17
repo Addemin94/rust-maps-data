@@ -306,6 +306,107 @@
    "sequenceNumber": 125021,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T12:00:00Z"
+  },
+  {
+   "build": "20261217T1500Z",
+   "built": "2026-12-17T15:35:39Z",
+   "epoch": "27530960232641f6",
+   "epoch_started": "2026-12-11T23:05:05Z",
+   "files": {
+    "areas": {
+     "name": "albania.areas",
+     "sha256": "4c0e6e98ab78977a144cf71495d1090e94db1d9cf59873e5dc51fa7dda3ed92e",
+     "size": 34233
+    },
+    "hxb": {
+     "name": "albania.1m.hxb",
+     "sha256": "cc3d72a557579a4253dc216d97ed81e1db6e89afac48afced0d81650780a2473",
+     "size": 13216027
+    },
+    "route": {
+     "name": "albania.route",
+     "sha256": "007f70748b15afe430092a9ee1ef063fdc5cfb2247099b09016d245a92a7f587",
+     "size": 4515752
+    },
+    "search": {
+     "name": "albania.search",
+     "sha256": "9527f0c50625287365cfe9ecfb11c9eb0515a86170e89723bd33e1ebf9a604d7",
+     "size": 3336111
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "bad934bef05c43605a3e5de7edca51c7e56e663be51df64b72ed0ade32def3b2",
+      "from": "20261217T1200Z",
+      "name": "albania.20261217T1500Z.areas.from-bad934bef05c.patch",
+      "sha256": "204b5a0e80763f974512ac83f04fe0a912043dfa99224a5d159d8f476802de24",
+      "size": 121
+     },
+     {
+      "base_sha256": "f63296fa6b4640d2dfdfd7094195ee73fd84af6e6cfce2bbc80014253976ba72",
+      "from": "20261217T0200Z",
+      "name": "albania.20261217T1500Z.areas.from-f63296fa6b46.patch",
+      "sha256": "54a918ccb2742eb1d8327f67febac17fa28e253ec44b237d89019a0be756635f",
+      "size": 173
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "631ec20b9d45b21885afbf637e9f2a47a09dbf42a79d9db2f20fe11de8c6f95f",
+      "from": "20261217T1200Z",
+      "name": "albania.20261217T1500Z.1m.from-631ec20b9d45.patch",
+      "sha256": "d098b98f28b995f7b8a51effead95c6eb4558094a9735fb1d57eaca797f1d648",
+      "size": 28220
+     },
+     {
+      "base_sha256": "ca156f80b781828e366c4b5b38da565b793efc47a0b7f3232c36c2c940b33724",
+      "from": "20261217T0200Z",
+      "name": "albania.20261217T1500Z.1m.from-ca156f80b781.patch",
+      "sha256": "fd4eda785d6589913114a6432487ba314e1c6a6fde1dc3626667eba0c8a124e2",
+      "size": 517019
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "377965d2dc2e54f56b0738a85847090d213f821ac48f4ea59ae8297032118821",
+      "from": "20261217T1200Z",
+      "name": "albania.20261217T1500Z.route.from-377965d2dc2e.patch",
+      "sha256": "55026dfeab645464c0aa4d3ace58cc36ad33ea7170cdf875594bc1820d3d0186",
+      "size": 2412
+     },
+     {
+      "base_sha256": "94047d7e5a85e3fa0c57b0efe1fd02adf6236ba8e8c64165439dda22d5e5d42f",
+      "from": "20261217T0200Z",
+      "name": "albania.20261217T1500Z.route.from-94047d7e5a85.patch",
+      "sha256": "797be5112595a49626304b8c7a48de45198da5dbe8ab71b64fdb18f40dfada6d",
+      "size": 7949
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "cb11990e7eb62ccb7f851358bf52659a96c12811dcb2a7e29c9687150bddbf23",
+      "from": "20261217T1200Z",
+      "name": "albania.20261217T1500Z.search.from-cb11990e7eb6.patch",
+      "sha256": "f01ab400ced0763ae7acfe88ca4516897812b54b40ccaa88f814cb68e4cf1dda",
+      "size": 607
+     },
+     {
+      "base_sha256": "ffd004bd976b25baf8bb30aa1dee58b2329bcb8dc3264f0cf06ef43116edae19",
+      "from": "20261217T0200Z",
+      "name": "albania.20261217T1500Z.search.from-ffd004bd976b.patch",
+      "sha256": "7eff45e20317b1d595322598a136cd9f262eca0f1911206f480cb52aa91270e4",
+      "size": 754
+     }
+    ]
+   },
+   "region": "albania",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125024,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T15:00:00Z"
   }
  ],
  "day": "20261217",
