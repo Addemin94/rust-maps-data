@@ -132,6 +132,79 @@
    "sequenceNumber": 125011,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T02:00:00Z"
+  },
+  {
+   "build": "20261217T1000Z",
+   "built": "2026-12-17T10:13:56Z",
+   "epoch": "4c2ab3184243780b",
+   "epoch_started": "2026-12-11T23:38:06Z",
+   "files": {
+    "areas": {
+     "name": "serbia.areas",
+     "sha256": "0d3994d0f2b8555df6b446d75e94cfd31874fe849d8cadfd1d3201a91d08e216",
+     "size": 298337
+    },
+    "hxb": {
+     "name": "serbia.1m.hxb",
+     "sha256": "90ab3a152f8511240812b4c873aa5eed4fce394b34965c78fd7ffa5bbccbcd5c",
+     "size": 65716225
+    },
+    "route": {
+     "name": "serbia.route",
+     "sha256": "b3ba312c03288a1614367337530ccde389beca342a026d03dd8fadca0ea5878b",
+     "size": 17411424
+    },
+    "search": {
+     "name": "serbia.search",
+     "sha256": "3cf0826ff24732f6c73d0761e53775a86f8179d3455bad8e74c214cb737dc1c2",
+     "size": 39704477
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "ff6ca085ba80f6c3fd5b8d5f600a58ca2cd622eca19dd4b7af13238243ec2e31",
+      "from": "20261217T0200Z",
+      "name": "serbia.20261217T1000Z.areas.from-ff6ca085ba80.patch",
+      "sha256": "3b3952e85f863d95879cd829cb4a05df12f4b921ced4956edc9fd5a3e3eec6cd",
+      "size": 294
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "f28c3f0f1f4f78c8172423e4845fbf549b962c9bde02083046cf5f8adb6f29c0",
+      "from": "20261217T0200Z",
+      "name": "serbia.20261217T1000Z.1m.from-f28c3f0f1f4f.patch",
+      "sha256": "b0985a6c4245ededc20f95ac3e03121590803b432d0bb890dd347c5704c9ba1d",
+      "size": 591413
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "2911b329e59baa566518297767f3e0bdc1eac7e7e378e1cae7d6a9c5e00ad750",
+      "from": "20261217T0200Z",
+      "name": "serbia.20261217T1000Z.route.from-2911b329e59b.patch",
+      "sha256": "8efaac89faccd88235f8852e180de635bc1ede2a2e183500e8d2a3ea99289cd1",
+      "size": 24464
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "be0ed282f0ce88b1e2ff62849a7ec53797ec710b5a77a0be7f33add437729caa",
+      "from": "20261217T0200Z",
+      "name": "serbia.20261217T1000Z.search.from-be0ed282f0ce.patch",
+      "sha256": "0847c7919f3dc0738ed2a9e64b3e340a574154d5462a44d1b383b515346b5aa1",
+      "size": 1068
+     }
+    ]
+   },
+   "region": "serbia",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125019,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T10:00:00Z"
   }
  ],
  "day": "20261217",
