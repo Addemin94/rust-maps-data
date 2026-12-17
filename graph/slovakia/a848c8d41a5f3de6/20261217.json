@@ -306,6 +306,107 @@
    "sequenceNumber": 125021,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T12:00:00Z"
+  },
+  {
+   "build": "20261217T1500Z",
+   "built": "2026-12-17T15:33:13Z",
+   "epoch": "a848c8d41a5f3de6",
+   "epoch_started": "2026-12-11T23:36:04Z",
+   "files": {
+    "areas": {
+     "name": "slovakia.areas",
+     "sha256": "21188cf7864b40d43f2e878694d467bda2cc941e5d997a81652e902b6bd82799",
+     "size": 223325
+    },
+    "hxb": {
+     "name": "slovakia.1m.hxb",
+     "sha256": "cda6641a90f6af9ea3049abbfceb88723fa238a30867a3bd49b1cc1525f5589e",
+     "size": 94963660
+    },
+    "route": {
+     "name": "slovakia.route",
+     "sha256": "de0d196c6a9f8861c292cfe699f69eaba488d9df68addf8fdabc622724d41294",
+     "size": 31490504
+    },
+    "search": {
+     "name": "slovakia.search",
+     "sha256": "7e83319e818e84c7180ff7200b6d8d2a2d1c246fd3b94743a81f691bcf6c804d",
+     "size": 39130543
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "2ae89282d2d4e7e437e5d539030b3a92fdc1526969cb60b5dca7e6eadafb67ee",
+      "from": "20261217T1200Z",
+      "name": "slovakia.20261217T1500Z.areas.from-2ae89282d2d4.patch",
+      "sha256": "21b97690180a87eaaa3fdabd3ca6e5dfd0239aa6aed3c97cd794f1fa640255d2",
+      "size": 3987
+     },
+     {
+      "base_sha256": "f7e2367ada9c131269ac4ebd22f7aa1ab0e7dcca6b09bed74d8a3e8a3b776fe0",
+      "from": "20261217T0200Z",
+      "name": "slovakia.20261217T1500Z.areas.from-f7e2367ada9c.patch",
+      "sha256": "3a8a9bced85e6d6cc0d1e809c62e9edba1597819b879ed649d1515d93c9bb48a",
+      "size": 4016
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "c6178fa0f265f982f86a00241d9028a2b32770a916540d61e122b5b8c4969058",
+      "from": "20261217T1200Z",
+      "name": "slovakia.20261217T1500Z.1m.from-c6178fa0f265.patch",
+      "sha256": "3671e2cd4d0d9ad78c87b9318b11eff884a681487b74d5bc4b40636b396260de",
+      "size": 1439389
+     },
+     {
+      "base_sha256": "6bda6918efe9b217a0da38a5861e75460ba5d69e8980af7e5ca19fc350960aad",
+      "from": "20261217T0200Z",
+      "name": "slovakia.20261217T1500Z.1m.from-6bda6918efe9.patch",
+      "sha256": "801713d837e46409c61ab26f5b187882736fc9a827eb83377421216e1a032d78",
+      "size": 1860966
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "2065754a696fdab3689c4be2c58efcd0509c1e039232e23570983644b7e7e73d",
+      "from": "20261217T1200Z",
+      "name": "slovakia.20261217T1500Z.route.from-2065754a696f.patch",
+      "sha256": "8f6e103f812e6552170995664bab4861759f63e22c1e91b3dcd26e906008e5f0",
+      "size": 100937
+     },
+     {
+      "base_sha256": "ba7962855c8e73efb7122ad7053c89bc13fa8c8573875e98d0eb89a6356d39a7",
+      "from": "20261217T0200Z",
+      "name": "slovakia.20261217T1500Z.route.from-ba7962855c8e.patch",
+      "sha256": "6f3aeabeb4efbe01d675378f6eda8efe3520d4b8690930b85b2aa159ff3815e9",
+      "size": 109190
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "239b4a33c68ede55a36cd7631c8bf36a2f645821858b5e6d5df36cda8fe5b6f0",
+      "from": "20261217T1200Z",
+      "name": "slovakia.20261217T1500Z.search.from-239b4a33c68e.patch",
+      "sha256": "3ef1e8c474e214b59f644b6fb38cb1eb970c85f5cd445a4b2e48ff4fccb15d91",
+      "size": 5153
+     },
+     {
+      "base_sha256": "3040c3602bab8451c05582e72e73687fb76b4945bfb9ecf25075c2c745f2c4b8",
+      "from": "20261217T0200Z",
+      "name": "slovakia.20261217T1500Z.search.from-3040c3602bab.patch",
+      "sha256": "45e55eb05c6718d2ef737da9d53a298e3334b30de2c5a1fef85288e1b87484a6",
+      "size": 7195
+     }
+    ]
+   },
+   "region": "slovakia",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125024,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T15:00:00Z"
   }
  ],
  "day": "20261217",
