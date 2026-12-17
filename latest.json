@@ -431,32 +431,32 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261217T1500Z",
-        "release": "patches-2026-12-17",
+        "build": "20261217T2000Z",
+        "release": "patches-2026-12-17-2",
         "full": false,
         "level": 0,
-        "timestamp": "2026-12-17T15:00:00Z",
-        "sequenceNumber": 125024,
-        "built": "2026-12-17T15:36:31Z",
+        "timestamp": "2026-12-17T20:00:00Z",
+        "sequenceNumber": 125029,
+        "built": "2026-12-17T21:05:36Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "3e1039fef17755a5",
         "epoch_started": "2026-12-11T23:03:17Z",
         "files": {
           "hxb": {
             "name": "andorra.1m.hxb",
-            "size": 1155271,
-            "sha256": "7a8465cf4ee34595875a59b2492089d01f49898dbaa3c256abbb0482e5e4aaeb",
+            "size": 1155279,
+            "sha256": "ad5340691b1b43dbdbe6a66752b3ddfcbf4f06205063a37b2117e89b06026ddc",
             "patches": [
               {
-                "name": "andorra.20261217T1500Z.1m.from-7eaa61f8d438.patch",
-                "size": 4641,
-                "sha256": "0d405a5176e3e377870b52b56c1d3bb5a6f654f4b5e5dca34c35e023eeec7d79",
-                "base_sha256": "7eaa61f8d438c6747f8f2594c393342fc5ed3b942a7679d17cad44f1b2eea378"
+                "name": "andorra.20261217T2000Z.1m.from-7a8465cf4ee3.patch",
+                "size": 15248,
+                "sha256": "8895af4ac9da2140fe5d5552e6c83b66fd1b34b1d825ef31eeddff5ba21f5f37",
+                "base_sha256": "7a8465cf4ee34595875a59b2492089d01f49898dbaa3c256abbb0482e5e4aaeb"
               },
               {
-                "name": "andorra.20261217T1500Z.1m.from-aff10972d19a.patch",
-                "size": 4785,
-                "sha256": "76ff9304a63e21eadb03dc300bf590a4882c8b711ce858d022df85d93dcafb01",
+                "name": "andorra.20261217T2000Z.1m.from-aff10972d19a.patch",
+                "size": 15392,
+                "sha256": "d1c3723e4e4bd644dfb643b0b9dfc65370979c7a12f06c8e4c03428431b2780a",
                 "base_sha256": "aff10972d19abc420f8dac75315b6f171145859477da6ebcee036571ee4121b4"
               }
             ]
@@ -464,18 +464,18 @@
           "route": {
             "name": "andorra.route",
             "size": 208472,
-            "sha256": "11ee8352db02f76edd1237960438402626c8c53ca17f6eb8ec6ec41a02526bd3",
+            "sha256": "cadbe230b13424ec18f25e1049c05591e382edacd1ee27900df233621dbdc9f0",
             "patches": [
               {
-                "name": "andorra.20261217T1500Z.route.from-e4a6fae0e5d9.patch",
+                "name": "andorra.20261217T2000Z.route.from-11ee8352db02.patch",
                 "size": 1658,
-                "sha256": "d1774f1ebeae0d277eb74f7bf910d7d6a3716ba76e8304f5c5e345370c5f664a",
-                "base_sha256": "e4a6fae0e5d9c7addf1ff8eb1619e18dd0b7387d9b9b911f80c6940304df7f4a"
+                "sha256": "3edc32378a74b256692fb91f49dce3acf62249546efd86b0929ed2e8701a3c12",
+                "base_sha256": "11ee8352db02f76edd1237960438402626c8c53ca17f6eb8ec6ec41a02526bd3"
               },
               {
-                "name": "andorra.20261217T1500Z.route.from-45251310cd1a.patch",
+                "name": "andorra.20261217T2000Z.route.from-45251310cd1a.patch",
                 "size": 1658,
-                "sha256": "fa916aeb1e1dde7faa97b9417f32d047bd7badd9101b35e7d4df75ad3c14147c",
+                "sha256": "5050e2f5a271e6d19f7d6563f087a6a037ac47d8b5fca1e7c96b905eefc8d97c",
                 "base_sha256": "45251310cd1a33ee316eb67f814781120693bea0dd653698021a6bbd3a430392"
               }
             ]
@@ -483,18 +483,18 @@
           "areas": {
             "name": "andorra.areas",
             "size": 1289,
-            "sha256": "a34548a1912895cb1792dcceee1702858b6f203234507d8c956d1dccff1436ca",
+            "sha256": "ea5745a90afde8485c9fedc28a702ab6bfee7afabe273d9c75b90d0f1b831152",
             "patches": [
               {
-                "name": "andorra.20261217T1500Z.areas.from-a34548a19128.patch",
-                "size": 107,
-                "sha256": "ddfdf4788474e58ae5eea26664e806a7bb1fb03dd5bff2be807969435888d20a",
+                "name": "andorra.20261217T2000Z.areas.from-a34548a19128.patch",
+                "size": 120,
+                "sha256": "ca7458d4b8e163b94ec907655e41c8b19eb043cc33a564714b85c555dd112544",
                 "base_sha256": "a34548a1912895cb1792dcceee1702858b6f203234507d8c956d1dccff1436ca"
               },
               {
-                "name": "andorra.20261217T1500Z.areas.from-4473dc5af7a8.patch",
-                "size": 117,
-                "sha256": "b03aed07d167d3873246b090e7220317756edac93d47628ce2d63259f2644f5f",
+                "name": "andorra.20261217T2000Z.areas.from-4473dc5af7a8.patch",
+                "size": 120,
+                "sha256": "6c6b246d98996f543713a39e775c89c559bfa975b6ccb5cfa8a68f0e77acb9c7",
                 "base_sha256": "4473dc5af7a886d4315d5bca9b2251036d7de275afdfa44eac1c7a5620a669ed"
               }
             ]
@@ -502,18 +502,18 @@
           "search": {
             "name": "andorra.search",
             "size": 259010,
-            "sha256": "dbfd4e4fa61b3fb64cee13aed0e0faf1dae1aa86af0fcaa0bf4896b4ed8afc31",
+            "sha256": "0e47523add6439873f224b0aa6f317ffa6c026fb3ad8550ed20f9bdc768ab07a",
             "patches": [
               {
-                "name": "andorra.20261217T1500Z.search.from-dbfd4e4fa61b.patch",
+                "name": "andorra.20261217T2000Z.search.from-dbfd4e4fa61b.patch",
                 "size": 595,
-                "sha256": "5c1c77d84f8d20d2189987e14de7dc720e3d33c9825a6fced8add2657a9f2f23",
+                "sha256": "e7b782f7da9538ec8ff04d099667b6cc5dfbc461e2ce9995c0935c0e1ee488d0",
                 "base_sha256": "dbfd4e4fa61b3fb64cee13aed0e0faf1dae1aa86af0fcaa0bf4896b4ed8afc31"
               },
               {
-                "name": "andorra.20261217T1500Z.search.from-0a9fbc039119.patch",
+                "name": "andorra.20261217T2000Z.search.from-0a9fbc039119.patch",
                 "size": 595,
-                "sha256": "7539aa4f3db1db65ee7377ec38eed85b5a1627418efd4bc9fb06a10ad61a18cb",
+                "sha256": "1b06ac595ac31a6a46c80f345c1ee9ca88fbbce9fe5e5d6667dafd76d81658ea",
                 "base_sha256": "0a9fbc039119a35520f0d91b2b6fe4e1c250c5cf3d7c8b6371fc76cbb164fe68"
               }
             ]
@@ -12922,6 +12922,6 @@
       }
     }
   },
-  "updated": "2026-12-17T21:05:44Z",
+  "updated": "2026-12-17T21:05:50Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
