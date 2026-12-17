@@ -4779,13 +4779,13 @@
       }
     },
     "guernsey": {
-      "release": "data-2026-12-14-r49207566029",
-      "timestamp": "2026-12-14T03:00:00Z",
-      "sequenceNumber": 124940,
+      "release": "data-2026-12-17-r50087225281",
+      "timestamp": "2026-12-17T15:00:00Z",
+      "sequenceNumber": 125024,
       "pipeline_version": "hxb5-route8-ovl2-areas3-search2-r2",
       "tolerance_m": 1,
-      "code_sha": "efb55476b0a57a19215bb3f404e26c80e56c230c",
-      "built": "2026-12-14T03:58:56Z",
+      "code_sha": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb",
+      "built": "2026-12-17T15:38:54Z",
       "formats": {
         "hxb": 5,
         "route": 8,
@@ -4797,15 +4797,15 @@
       "files": {
         "hxb": {
           "name": "guernsey.1m.hxb",
-          "size": 592076,
-          "sha256": "b86aba16f52477b97f00135e5fd593be9765a17e32dc7ecdb090f295f3b765e2",
+          "size": 592100,
+          "sha256": "24c5448b8c62765c029cb47c4194cc20dc87356bc8ffeac2bcd9d85344cb5c05",
           "patches": [
             {
-              "name": "guernsey.1m.from-625aa9efee4d.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.1m.from-625aa9efee4d.patch",
-              "size": 28980,
-              "sha256": "54df57d615d3533adadfae40c55506dc1c26d8001c9e1994616f2fcb8662ae41",
-              "base_sha256": "625aa9efee4d022e6c1baffc88aa220547543cbac4c45885ce99d1ec7b7911e4",
+              "name": "guernsey.1m.from-b86aba16f524.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.1m.from-b86aba16f524.patch",
+              "size": 28999,
+              "sha256": "cc67c489cdd2a1b8f8a68034a262f5f4094b0a018dad960ce237a30fbd2eb4b4",
+              "base_sha256": "b86aba16f52477b97f00135e5fd593be9765a17e32dc7ecdb090f295f3b765e2",
               "epoch": "d443d2b866559701"
             }
           ]
@@ -4813,72 +4813,79 @@
         "route": {
           "name": "guernsey.route",
           "size": 186824,
-          "sha256": "a6c2521e1fc8019372d6d3fca9910e06de9aa5a20fbebdf32f50a3bc3ee0663b",
+          "sha256": "bbd9f76fd28cc280b8feab72955547a2fcd3882acbb1eecf9fa0942f07889e1c",
           "patches": [
             {
-              "name": "guernsey.route.from-5127818b8af0.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.route.from-5127818b8af0.patch",
+              "name": "guernsey.route.from-4983bcf661c5.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.route.from-4983bcf661c5.patch",
               "size": 1656,
-              "sha256": "717bde905a04bd532f27ff58c8445b39f4f4ca55fd22868541deac1135f377a3",
-              "base_sha256": "5127818b8af02646ec498b03e155e9b6d087c9650771c3063851d831af97e4fd"
+              "sha256": "0d67d45bd6ce6c573d7e1ada84b8ecb1b681cc67a9a3627c0f86c2bac8b46741",
+              "base_sha256": "4983bcf661c5654557e947cdb42ab5473316c43005c3ac659bf44516dfa35be5"
+            },
+            {
+              "name": "guernsey.route.from-a6c2521e1fc8.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.route.from-a6c2521e1fc8.patch",
+              "size": 1656,
+              "sha256": "1de38f7cf46cc6e77a20c3285446089d13511ccdab4acf662d89ec9c9ae82487",
+              "base_sha256": "a6c2521e1fc8019372d6d3fca9910e06de9aa5a20fbebdf32f50a3bc3ee0663b"
             }
           ]
         },
         "areas": {
           "name": "guernsey.areas",
           "size": 1645,
-          "sha256": "3f58b5b4b1c45829b6de6d7aba2505f75be182e6b52b724e58827bfe5184f20d",
+          "sha256": "58736905700cf3e6a6c1499d5e6f9c5015ebe12faa2cdb69605a31f09e450cb3",
           "patches": [
             {
-              "name": "guernsey.areas.from-b91ce9f8e614.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.areas.from-b91ce9f8e614.patch",
+              "name": "guernsey.areas.from-3f58b5b4b1c4.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.areas.from-3f58b5b4b1c4.patch",
               "size": 120,
-              "sha256": "71b6b8c8e6ec450d0ceac1006022a91e3b3091c6d1546e680be7d3247f7522ff",
-              "base_sha256": "b91ce9f8e6147bd695f88987ad41f9b33dac7005d26a4eaa5defb94fd12eb305"
+              "sha256": "48fdb48ca80a418d1d1e5581ad8ef80673ccab5211412650d15082cd2be044f1",
+              "base_sha256": "3f58b5b4b1c45829b6de6d7aba2505f75be182e6b52b724e58827bfe5184f20d"
             }
           ]
         },
         "search": {
           "name": "guernsey.search",
           "size": 306710,
-          "sha256": "aaac258731cfcc7017a210de1f30d992a4c5182029e1f5808aba3f5a821805f6",
+          "sha256": "8dae1bdf752c29b5018ebbbe32da1759950157c1e099bfea684fbbb50b1a42d9",
           "patches": [
             {
-              "name": "guernsey.search.from-365f8829bf30.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.search.from-365f8829bf30.patch",
+              "name": "guernsey.search.from-aaac258731cf.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.search.from-aaac258731cf.patch",
               "size": 597,
-              "sha256": "73c866d379d6263219a01a839270a39cd8d458130f1977570ef93fe0620ad773",
-              "base_sha256": "365f8829bf30c6ad83ead5df47a6215a6c0ed324fde8439491fb38bebcd97299"
+              "sha256": "4a6fc8ddb7b997def425e3ca093a0e9b8f29960547d3d5505c57f197fb77ac75",
+              "base_sha256": "aaac258731cfcc7017a210de1f30d992a4c5182029e1f5808aba3f5a821805f6"
             }
           ]
         }
       },
-      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.manifest.json",
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.manifest.json",
       "bundle": {
         "name": "guernsey.tar.zst",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.tar.zst",
-        "size": 878947,
-        "sha256": "96658d2336866a43abc7f1aa2d571468f81e8a691602ada710149e7d0b5bebe0",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.tar.zst",
+        "size": 880420,
+        "sha256": "7572b56ad1b066dfa0c62057a4a83a34d5b79258b4bc6c7160260366471ec9cc",
         "members": [
           {
             "name": "guernsey.1m.hxb",
-            "size": 592076,
-            "sha256": "b86aba16f52477b97f00135e5fd593be9765a17e32dc7ecdb090f295f3b765e2"
+            "size": 592100,
+            "sha256": "24c5448b8c62765c029cb47c4194cc20dc87356bc8ffeac2bcd9d85344cb5c05"
           },
           {
             "name": "guernsey.route",
             "size": 186824,
-            "sha256": "a6c2521e1fc8019372d6d3fca9910e06de9aa5a20fbebdf32f50a3bc3ee0663b"
+            "sha256": "bbd9f76fd28cc280b8feab72955547a2fcd3882acbb1eecf9fa0942f07889e1c"
           },
           {
             "name": "guernsey.areas",
             "size": 1645,
-            "sha256": "3f58b5b4b1c45829b6de6d7aba2505f75be182e6b52b724e58827bfe5184f20d"
+            "sha256": "58736905700cf3e6a6c1499d5e6f9c5015ebe12faa2cdb69605a31f09e450cb3"
           },
           {
             "name": "guernsey.search",
             "size": 306710,
-            "sha256": "aaac258731cfcc7017a210de1f30d992a4c5182029e1f5808aba3f5a821805f6"
+            "sha256": "8dae1bdf752c29b5018ebbbe32da1759950157c1e099bfea684fbbb50b1a42d9"
           },
           {
             "name": "guernsey.coverage.geojson",
@@ -4888,20 +4895,20 @@
         ]
       },
       "binaries": {
-        "tag": "bin-0.1.0-efb5547",
-        "version": "0.1.0-efb5547",
-        "commit": "efb55476b0a57a19215bb3f404e26c80e56c230c"
+        "tag": "bin-0.1.0-5a417c7",
+        "version": "0.1.0-5a417c7",
+        "commit": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb"
       },
       "source": {
         "name": "openstreetmap.fr",
         "url": "https://download.openstreetmap.fr/extracts/europe/guernesey-latest.osm.pbf",
-        "sha256": "cbf637aebe70e32a02a4123b7b12b31fa8e7e73bfcdd0a2357c905f16e458b69",
-        "size": 1828087,
-        "timestamp": "2026-12-14T03:00:00Z"
+        "sha256": "97bcf067579d27ddf627a83f2ed9fc437d935cd1532849e87328a87007330256",
+        "size": 1828095,
+        "timestamp": "2026-12-17T15:00:00Z"
       },
       "coverage": {
         "name": "guernsey.coverage.geojson",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/guernsey.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/guernsey.coverage.geojson",
         "size": 1166,
         "sha256": "fd1defa454ac9e14b68dbac0f65bfb71e9297fba857afd2b32b7039f996506d7",
         "bbox": [
@@ -4913,26 +4920,26 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261214T1000Z",
-        "release": "patches-2026-12-14",
-        "full": false,
-        "level": 0,
-        "timestamp": "2026-12-14T10:00:00Z",
-        "sequenceNumber": 124947,
-        "built": "2026-12-14T10:59:57Z",
+        "build": "20261217T1500Z",
+        "release": "data-2026-12-17-r50087225281",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-17T15:00:00Z",
+        "sequenceNumber": 125024,
+        "built": "2026-12-17T15:38:54Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "d443d2b866559701",
         "epoch_started": "2026-12-11T23:14:06Z",
         "files": {
           "hxb": {
             "name": "guernsey.1m.hxb",
-            "size": 592076,
-            "sha256": "b86aba16f52477b97f00135e5fd593be9765a17e32dc7ecdb090f295f3b765e2",
+            "size": 592100,
+            "sha256": "24c5448b8c62765c029cb47c4194cc20dc87356bc8ffeac2bcd9d85344cb5c05",
             "patches": [
               {
-                "name": "guernsey.20261214T1000Z.1m.from-b86aba16f524.patch",
-                "size": 1002,
-                "sha256": "70f65bde7cd5737ea2d227504f8df3dee16411b90ec678654cf5a4ce00a903c6",
+                "name": "guernsey.1m.from-b86aba16f524.patch",
+                "size": 28999,
+                "sha256": "cc67c489cdd2a1b8f8a68034a262f5f4094b0a018dad960ce237a30fbd2eb4b4",
                 "base_sha256": "b86aba16f52477b97f00135e5fd593be9765a17e32dc7ecdb090f295f3b765e2"
               }
             ]
@@ -4940,12 +4947,18 @@
           "route": {
             "name": "guernsey.route",
             "size": 186824,
-            "sha256": "4983bcf661c5654557e947cdb42ab5473316c43005c3ac659bf44516dfa35be5",
+            "sha256": "bbd9f76fd28cc280b8feab72955547a2fcd3882acbb1eecf9fa0942f07889e1c",
             "patches": [
               {
-                "name": "guernsey.20261214T1000Z.route.from-a6c2521e1fc8.patch",
-                "size": 1655,
-                "sha256": "98aa65a1e28ebe71dcd4a821d4ceca01cc36b5913f457f0a73506fc8eeb112ad",
+                "name": "guernsey.route.from-4983bcf661c5.patch",
+                "size": 1656,
+                "sha256": "0d67d45bd6ce6c573d7e1ada84b8ecb1b681cc67a9a3627c0f86c2bac8b46741",
+                "base_sha256": "4983bcf661c5654557e947cdb42ab5473316c43005c3ac659bf44516dfa35be5"
+              },
+              {
+                "name": "guernsey.route.from-a6c2521e1fc8.patch",
+                "size": 1656,
+                "sha256": "1de38f7cf46cc6e77a20c3285446089d13511ccdab4acf662d89ec9c9ae82487",
                 "base_sha256": "a6c2521e1fc8019372d6d3fca9910e06de9aa5a20fbebdf32f50a3bc3ee0663b"
               }
             ]
@@ -4953,12 +4966,12 @@
           "areas": {
             "name": "guernsey.areas",
             "size": 1645,
-            "sha256": "3f58b5b4b1c45829b6de6d7aba2505f75be182e6b52b724e58827bfe5184f20d",
+            "sha256": "58736905700cf3e6a6c1499d5e6f9c5015ebe12faa2cdb69605a31f09e450cb3",
             "patches": [
               {
-                "name": "guernsey.20261214T1000Z.areas.from-3f58b5b4b1c4.patch",
-                "size": 107,
-                "sha256": "a7b5acb95221792da0405f2ce95470138dd189f6572829947862987e4f44bcc8",
+                "name": "guernsey.areas.from-3f58b5b4b1c4.patch",
+                "size": 120,
+                "sha256": "48fdb48ca80a418d1d1e5581ad8ef80673ccab5211412650d15082cd2be044f1",
                 "base_sha256": "3f58b5b4b1c45829b6de6d7aba2505f75be182e6b52b724e58827bfe5184f20d"
               }
             ]
@@ -4966,12 +4979,12 @@
           "search": {
             "name": "guernsey.search",
             "size": 306710,
-            "sha256": "aaac258731cfcc7017a210de1f30d992a4c5182029e1f5808aba3f5a821805f6",
+            "sha256": "8dae1bdf752c29b5018ebbbe32da1759950157c1e099bfea684fbbb50b1a42d9",
             "patches": [
               {
-                "name": "guernsey.20261214T1000Z.search.from-aaac258731cf.patch",
+                "name": "guernsey.search.from-aaac258731cf.patch",
                 "size": 597,
-                "sha256": "5d4ae9ca5294652ada34fc3194bbcfce3bcac1486c536b09aad33944ed30f28f",
+                "sha256": "4a6fc8ddb7b997def425e3ca093a0e9b8f29960547d3d5505c57f197fb77ac75",
                 "base_sha256": "aaac258731cfcc7017a210de1f30d992a4c5182029e1f5808aba3f5a821805f6"
               }
             ]
@@ -4983,7 +4996,40 @@
             "20261211",
             "20261212",
             "20261213",
-            "20261214"
+            "20261214",
+            "20261217"
+          ]
+        },
+        "bundle": {
+          "name": "guernsey.tar.zst",
+          "size": 880420,
+          "sha256": "7572b56ad1b066dfa0c62057a4a83a34d5b79258b4bc6c7160260366471ec9cc",
+          "members": [
+            {
+              "name": "guernsey.1m.hxb",
+              "size": 592100,
+              "sha256": "24c5448b8c62765c029cb47c4194cc20dc87356bc8ffeac2bcd9d85344cb5c05"
+            },
+            {
+              "name": "guernsey.route",
+              "size": 186824,
+              "sha256": "bbd9f76fd28cc280b8feab72955547a2fcd3882acbb1eecf9fa0942f07889e1c"
+            },
+            {
+              "name": "guernsey.areas",
+              "size": 1645,
+              "sha256": "58736905700cf3e6a6c1499d5e6f9c5015ebe12faa2cdb69605a31f09e450cb3"
+            },
+            {
+              "name": "guernsey.search",
+              "size": 306710,
+              "sha256": "8dae1bdf752c29b5018ebbbe32da1759950157c1e099bfea684fbbb50b1a42d9"
+            },
+            {
+              "name": "guernsey.coverage.geojson",
+              "size": 1166,
+              "sha256": "fd1defa454ac9e14b68dbac0f65bfb71e9297fba857afd2b32b7039f996506d7"
+            }
           ]
         }
       }
@@ -6319,13 +6365,13 @@
       }
     },
     "jersey": {
-      "release": "data-2026-12-14-r49207566029",
-      "timestamp": "2026-12-14T03:00:00Z",
-      "sequenceNumber": 124940,
+      "release": "data-2026-12-17-r50087225281",
+      "timestamp": "2026-12-17T15:00:00Z",
+      "sequenceNumber": 125024,
       "pipeline_version": "hxb5-route8-ovl2-areas3-search2-r2",
       "tolerance_m": 1,
-      "code_sha": "efb55476b0a57a19215bb3f404e26c80e56c230c",
-      "built": "2026-12-14T04:02:06Z",
+      "code_sha": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb",
+      "built": "2026-12-17T15:38:59Z",
       "formats": {
         "hxb": 5,
         "route": 8,
@@ -6337,15 +6383,15 @@
       "files": {
         "hxb": {
           "name": "jersey.1m.hxb",
-          "size": 824349,
-          "sha256": "633412e18300b26498c98dafb94452bfdaaf039facf5ad81dd11ec0f0f08e133",
+          "size": 828352,
+          "sha256": "fb5066b75bd622f6842428ddb4dce84bbfc2a99377da0e90e60585671e2f5d74",
           "patches": [
             {
-              "name": "jersey.1m.from-8c75ae5125f8.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.1m.from-8c75ae5125f8.patch",
-              "size": 28796,
-              "sha256": "a5eb9023c1525762db72e9aaaaf5ac9ce769b78175c05c753195b66a524f4dda",
-              "base_sha256": "8c75ae5125f807685453c09b8375636ee96f3a1613ad45515b2fb1b215bb0620",
+              "name": "jersey.1m.from-633412e18300.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.1m.from-633412e18300.patch",
+              "size": 160602,
+              "sha256": "5e30cc7531eb8c1e4418b92553ddd33c9058ffd32fdd41eb823c4c3e38072a0c",
+              "base_sha256": "633412e18300b26498c98dafb94452bfdaaf039facf5ad81dd11ec0f0f08e133",
               "epoch": "ad3333f876efb610"
             }
           ]
@@ -6353,72 +6399,79 @@
         "route": {
           "name": "jersey.route",
           "size": 198328,
-          "sha256": "4ff6b08b08c26a727dd421ba6e41345cee41157634c76bf321ad45b6b05bda16",
+          "sha256": "b1475e3584544221da174d09e5c1ba5c72c2e6ba023119c5b0c97e1b950d0afb",
           "patches": [
             {
-              "name": "jersey.route.from-0158af96bd15.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.route.from-0158af96bd15.patch",
-              "size": 1651,
-              "sha256": "b3e36ee78a3443a9c0a3e7c3c7279b12a509e3922bfbb6aa16fdfa316456b84c",
-              "base_sha256": "0158af96bd15a164787949a7eb9b1d4abedaa21d9746f6d11bf54f83a8853d4f"
+              "name": "jersey.route.from-de68ec76890b.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.route.from-de68ec76890b.patch",
+              "size": 1692,
+              "sha256": "25b59cce71ae50457a2ab27465db764f45bb64afe2162d757870a396f6d05425",
+              "base_sha256": "de68ec76890ba291c1d161aeac13289d928b873686da00519c794cc32563ea9b"
+            },
+            {
+              "name": "jersey.route.from-4ff6b08b08c2.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.route.from-4ff6b08b08c2.patch",
+              "size": 1692,
+              "sha256": "d2b3c49fec76dc13a18871e3ea972dbb1b3a95d623dd5d1c64ec58f298b38f12",
+              "base_sha256": "4ff6b08b08c26a727dd421ba6e41345cee41157634c76bf321ad45b6b05bda16"
             }
           ]
         },
         "areas": {
           "name": "jersey.areas",
           "size": 4544,
-          "sha256": "06c84994c2305d92d8435f5af1fabeb47a50f1ddb40089286c7a5df72844e1c2",
+          "sha256": "27a9c166c4dc555a3c097b0b9f682d44773e6ed8362560278b0fe57a679101d1",
           "patches": [
             {
-              "name": "jersey.areas.from-d660f18359ef.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.areas.from-d660f18359ef.patch",
-              "size": 121,
-              "sha256": "1a8e01138b0d8e2760f0e830d19f0af942dbd4b926b1cdae450b5e9fc0627b9e",
-              "base_sha256": "d660f18359ef6fbf84b4d9afbf0f13e89310187a50152bbdba858e069d2d130c"
+              "name": "jersey.areas.from-06c84994c230.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.areas.from-06c84994c230.patch",
+              "size": 124,
+              "sha256": "a42e9ce2c8e67fdf56a2b1a427f1c3ebbe4b00538aa067f1957aad7fc9386253",
+              "base_sha256": "06c84994c2305d92d8435f5af1fabeb47a50f1ddb40089286c7a5df72844e1c2"
             }
           ]
         },
         "search": {
           "name": "jersey.search",
-          "size": 358066,
-          "sha256": "f2fe8b4daf517aec3fbb8cea89177e0d51f1954f8851cfa44c6194b748754ef4",
+          "size": 358154,
+          "sha256": "f269bf253c400cbca11e7a22f5b1298c131f8e398c653ccc8abb59ef888ea1d2",
           "patches": [
             {
-              "name": "jersey.search.from-74e66d1c045c.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.search.from-74e66d1c045c.patch",
-              "size": 603,
-              "sha256": "c9aea718831646df79cd0de5dec3f45b9fe28b4ca7650e36bb5d4b550a6ba61d",
-              "base_sha256": "74e66d1c045c3540af30dd26a0768de771ce3acc0252a4e6664d749b37f4f138"
+              "name": "jersey.search.from-f2fe8b4daf51.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.search.from-f2fe8b4daf51.patch",
+              "size": 736,
+              "sha256": "a98b412945e5e919d3a4ca7e8eae246a1b7f775c4fddad2a13169d2cd94b9622",
+              "base_sha256": "f2fe8b4daf517aec3fbb8cea89177e0d51f1954f8851cfa44c6194b748754ef4"
             }
           ]
         }
       },
-      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.manifest.json",
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.manifest.json",
       "bundle": {
         "name": "jersey.tar.zst",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.tar.zst",
-        "size": 1130973,
-        "sha256": "8068cc923d8998824c6900d6250b94458fd6dd859bb73b30fed9a6476aa17543",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.tar.zst",
+        "size": 1138610,
+        "sha256": "e9d415e17392d2d907441128c0ec5f5bd48a741d5228a31c53af808136364ad4",
         "members": [
           {
             "name": "jersey.1m.hxb",
-            "size": 824349,
-            "sha256": "633412e18300b26498c98dafb94452bfdaaf039facf5ad81dd11ec0f0f08e133"
+            "size": 828352,
+            "sha256": "fb5066b75bd622f6842428ddb4dce84bbfc2a99377da0e90e60585671e2f5d74"
           },
           {
             "name": "jersey.route",
             "size": 198328,
-            "sha256": "4ff6b08b08c26a727dd421ba6e41345cee41157634c76bf321ad45b6b05bda16"
+            "sha256": "b1475e3584544221da174d09e5c1ba5c72c2e6ba023119c5b0c97e1b950d0afb"
           },
           {
             "name": "jersey.areas",
             "size": 4544,
-            "sha256": "06c84994c2305d92d8435f5af1fabeb47a50f1ddb40089286c7a5df72844e1c2"
+            "sha256": "27a9c166c4dc555a3c097b0b9f682d44773e6ed8362560278b0fe57a679101d1"
           },
           {
             "name": "jersey.search",
-            "size": 358066,
-            "sha256": "f2fe8b4daf517aec3fbb8cea89177e0d51f1954f8851cfa44c6194b748754ef4"
+            "size": 358154,
+            "sha256": "f269bf253c400cbca11e7a22f5b1298c131f8e398c653ccc8abb59ef888ea1d2"
           },
           {
             "name": "jersey.coverage.geojson",
@@ -6428,20 +6481,20 @@
         ]
       },
       "binaries": {
-        "tag": "bin-0.1.0-efb5547",
-        "version": "0.1.0-efb5547",
-        "commit": "efb55476b0a57a19215bb3f404e26c80e56c230c"
+        "tag": "bin-0.1.0-5a417c7",
+        "version": "0.1.0-5a417c7",
+        "commit": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb"
       },
       "source": {
         "name": "openstreetmap.fr",
         "url": "https://download.openstreetmap.fr/extracts/europe/jersey-latest.osm.pbf",
-        "sha256": "555b10ee10d2a92d1c842d7850f1971fa9c323fb0be97b7a7bcba7708060dee9",
-        "size": 2504937,
-        "timestamp": "2026-12-14T03:00:00Z"
+        "sha256": "1664d0aadba18509a97b5fa3c957446525380982ff51172dca944ca41ea33e20",
+        "size": 2504946,
+        "timestamp": "2026-12-17T15:00:00Z"
       },
       "coverage": {
         "name": "jersey.coverage.geojson",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/jersey.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/jersey.coverage.geojson",
         "size": 788,
         "sha256": "11a354a5aac7cd0a4cc2eef8d070e7c155d7c9cb7807c06a0ef4f55e3931b6bb",
         "bbox": [
@@ -6453,26 +6506,26 @@
         "source": "openstreetmap.fr"
       },
       "head": {
-        "build": "20261214T1000Z",
-        "release": "patches-2026-12-14",
-        "full": false,
-        "level": 0,
-        "timestamp": "2026-12-14T10:00:00Z",
-        "sequenceNumber": 124947,
-        "built": "2026-12-14T10:59:48Z",
+        "build": "20261217T1500Z",
+        "release": "data-2026-12-17-r50087225281",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-17T15:00:00Z",
+        "sequenceNumber": 125024,
+        "built": "2026-12-17T15:38:59Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "ad3333f876efb610",
         "epoch_started": "2026-12-11T23:18:26Z",
         "files": {
           "hxb": {
             "name": "jersey.1m.hxb",
-            "size": 824349,
-            "sha256": "633412e18300b26498c98dafb94452bfdaaf039facf5ad81dd11ec0f0f08e133",
+            "size": 828352,
+            "sha256": "fb5066b75bd622f6842428ddb4dce84bbfc2a99377da0e90e60585671e2f5d74",
             "patches": [
               {
-                "name": "jersey.20261214T1000Z.1m.from-633412e18300.patch",
-                "size": 1002,
-                "sha256": "4c426ed866788249ada1d077b708ab6268105d0a0fcdcf1352c31e75673f97ee",
+                "name": "jersey.1m.from-633412e18300.patch",
+                "size": 160602,
+                "sha256": "5e30cc7531eb8c1e4418b92553ddd33c9058ffd32fdd41eb823c4c3e38072a0c",
                 "base_sha256": "633412e18300b26498c98dafb94452bfdaaf039facf5ad81dd11ec0f0f08e133"
               }
             ]
@@ -6480,12 +6533,18 @@
           "route": {
             "name": "jersey.route",
             "size": 198328,
-            "sha256": "de68ec76890ba291c1d161aeac13289d928b873686da00519c794cc32563ea9b",
+            "sha256": "b1475e3584544221da174d09e5c1ba5c72c2e6ba023119c5b0c97e1b950d0afb",
             "patches": [
               {
-                "name": "jersey.20261214T1000Z.route.from-4ff6b08b08c2.patch",
-                "size": 1651,
-                "sha256": "f85a49a1f3dfeb296b6ea5113ebbe7517c9ebcd0e3c4a60de90f7f972afc8e8c",
+                "name": "jersey.route.from-de68ec76890b.patch",
+                "size": 1692,
+                "sha256": "25b59cce71ae50457a2ab27465db764f45bb64afe2162d757870a396f6d05425",
+                "base_sha256": "de68ec76890ba291c1d161aeac13289d928b873686da00519c794cc32563ea9b"
+              },
+              {
+                "name": "jersey.route.from-4ff6b08b08c2.patch",
+                "size": 1692,
+                "sha256": "d2b3c49fec76dc13a18871e3ea972dbb1b3a95d623dd5d1c64ec58f298b38f12",
                 "base_sha256": "4ff6b08b08c26a727dd421ba6e41345cee41157634c76bf321ad45b6b05bda16"
               }
             ]
@@ -6493,25 +6552,25 @@
           "areas": {
             "name": "jersey.areas",
             "size": 4544,
-            "sha256": "06c84994c2305d92d8435f5af1fabeb47a50f1ddb40089286c7a5df72844e1c2",
+            "sha256": "27a9c166c4dc555a3c097b0b9f682d44773e6ed8362560278b0fe57a679101d1",
             "patches": [
               {
-                "name": "jersey.20261214T1000Z.areas.from-06c84994c230.patch",
-                "size": 108,
-                "sha256": "8dbaa578f3bde3442593e96a523ca820f48d728a4b7035705ccd30cf6c987a33",
+                "name": "jersey.areas.from-06c84994c230.patch",
+                "size": 124,
+                "sha256": "a42e9ce2c8e67fdf56a2b1a427f1c3ebbe4b00538aa067f1957aad7fc9386253",
                 "base_sha256": "06c84994c2305d92d8435f5af1fabeb47a50f1ddb40089286c7a5df72844e1c2"
               }
             ]
           },
           "search": {
             "name": "jersey.search",
-            "size": 358066,
-            "sha256": "f2fe8b4daf517aec3fbb8cea89177e0d51f1954f8851cfa44c6194b748754ef4",
+            "size": 358154,
+            "sha256": "f269bf253c400cbca11e7a22f5b1298c131f8e398c653ccc8abb59ef888ea1d2",
             "patches": [
               {
-                "name": "jersey.20261214T1000Z.search.from-f2fe8b4daf51.patch",
-                "size": 603,
-                "sha256": "37163f49b55fd787a218e3c173a67b864e9312c9df15ef2126ba02f837747717",
+                "name": "jersey.search.from-f2fe8b4daf51.patch",
+                "size": 736,
+                "sha256": "a98b412945e5e919d3a4ca7e8eae246a1b7f775c4fddad2a13169d2cd94b9622",
                 "base_sha256": "f2fe8b4daf517aec3fbb8cea89177e0d51f1954f8851cfa44c6194b748754ef4"
               }
             ]
@@ -6523,7 +6582,40 @@
             "20261211",
             "20261212",
             "20261213",
-            "20261214"
+            "20261214",
+            "20261217"
+          ]
+        },
+        "bundle": {
+          "name": "jersey.tar.zst",
+          "size": 1138610,
+          "sha256": "e9d415e17392d2d907441128c0ec5f5bd48a741d5228a31c53af808136364ad4",
+          "members": [
+            {
+              "name": "jersey.1m.hxb",
+              "size": 828352,
+              "sha256": "fb5066b75bd622f6842428ddb4dce84bbfc2a99377da0e90e60585671e2f5d74"
+            },
+            {
+              "name": "jersey.route",
+              "size": 198328,
+              "sha256": "b1475e3584544221da174d09e5c1ba5c72c2e6ba023119c5b0c97e1b950d0afb"
+            },
+            {
+              "name": "jersey.areas",
+              "size": 4544,
+              "sha256": "27a9c166c4dc555a3c097b0b9f682d44773e6ed8362560278b0fe57a679101d1"
+            },
+            {
+              "name": "jersey.search",
+              "size": 358154,
+              "sha256": "f269bf253c400cbca11e7a22f5b1298c131f8e398c653ccc8abb59ef888ea1d2"
+            },
+            {
+              "name": "jersey.coverage.geojson",
+              "size": 788,
+              "sha256": "11a354a5aac7cd0a4cc2eef8d070e7c155d7c9cb7807c06a0ef4f55e3931b6bb"
+            }
           ]
         }
       }
@@ -7061,13 +7153,13 @@
       }
     },
     "liechtenstein": {
-      "release": "data-2026-12-14-r49207566029",
-      "timestamp": "2026-12-14T03:00:00Z",
-      "sequenceNumber": 124940,
+      "release": "data-2026-12-17-r50087225281",
+      "timestamp": "2026-12-17T15:00:00Z",
+      "sequenceNumber": 125024,
       "pipeline_version": "hxb5-route8-ovl2-areas3-search2-r2",
       "tolerance_m": 1,
-      "code_sha": "efb55476b0a57a19215bb3f404e26c80e56c230c",
-      "built": "2026-12-14T04:04:19Z",
+      "code_sha": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb",
+      "built": "2026-12-17T15:38:06Z",
       "formats": {
         "hxb": 5,
         "route": 8,
@@ -7079,15 +7171,15 @@
       "files": {
         "hxb": {
           "name": "liechtenstein.1m.hxb",
-          "size": 1100583,
-          "sha256": "e534fca08fb88b2319b1ffb7ae36d1ab6eb4d8f4342f918885e847ad3e3ec25a",
+          "size": 1101828,
+          "sha256": "a3b95b74fea757b710ad05b7267b700b333f6f219dd6ee9d4b557d2048b779ab",
           "patches": [
             {
-              "name": "liechtenstein.1m.from-632201338779.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.1m.from-632201338779.patch",
-              "size": 59655,
-              "sha256": "857913cb0c2fd139d9619708210a6908feb9bd5554a16384a41db18c7f8391b1",
-              "base_sha256": "632201338779267c3ff06e05226973eaf1d40237a4b5514d8840032fd2e5dac4",
+              "name": "liechtenstein.1m.from-e534fca08fb8.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.1m.from-e534fca08fb8.patch",
+              "size": 151441,
+              "sha256": "abca8ebce672f91ad3f10f0572ce37c000b680290702364d179f290f160a9fe6",
+              "base_sha256": "e534fca08fb88b2319b1ffb7ae36d1ab6eb4d8f4342f918885e847ad3e3ec25a",
               "epoch": "fa0406ce78d422fe"
             }
           ]
@@ -7095,72 +7187,79 @@
         "route": {
           "name": "liechtenstein.route",
           "size": 334824,
-          "sha256": "414ecc3742ed3f09e8270c446b2bc1e88d62dd9d4385dcc539588f5921161825",
+          "sha256": "3cecc11959af670141c4498f9d74036b51bc54dfd62bff075b73cc21f7780177",
           "patches": [
             {
-              "name": "liechtenstein.route.from-db5f7d4d748e.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.route.from-db5f7d4d748e.patch",
-              "size": 1658,
-              "sha256": "96fd28ef87d3b4943e1681f889d9b25c4b86109e34f1162ce7159a7f65cdcf8b",
-              "base_sha256": "db5f7d4d748e75a1b917afed7a074af050b1b6b211c27aa88fea8cab6b101db2"
+              "name": "liechtenstein.route.from-fb1c77341ed2.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.route.from-fb1c77341ed2.patch",
+              "size": 1657,
+              "sha256": "f6cb4cdf00b5bbe3f1be941b8b121a0b03dcd81037f325ceb583b31ec64ec22a",
+              "base_sha256": "fb1c77341ed2f57ad222647cbe5cb5e5d4456c7989c3ae8208c5ba48e3e5d86b"
+            },
+            {
+              "name": "liechtenstein.route.from-414ecc3742ed.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.route.from-414ecc3742ed.patch",
+              "size": 1657,
+              "sha256": "938fac37d29d5025ee3007b02f6174a5a3e54b42b539f6187337b05e4dc499bf",
+              "base_sha256": "414ecc3742ed3f09e8270c446b2bc1e88d62dd9d4385dcc539588f5921161825"
             }
           ]
         },
         "areas": {
           "name": "liechtenstein.areas",
           "size": 892,
-          "sha256": "70cf01c7c5dc803e191928685c8e546ec8d70e90b8862c497a8ab5c305b81015",
+          "sha256": "3205c9c612bc236796ff0ee7d7f71ccfadb8b5682cd55e2fba9776b7c26d6da1",
           "patches": [
             {
-              "name": "liechtenstein.areas.from-994f788d8abd.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.areas.from-994f788d8abd.patch",
-              "size": 120,
-              "sha256": "e4bf342cf92dec49e453a682a6e38a00bcca832a756873975d828e2cc30d6a0f",
-              "base_sha256": "994f788d8abd48db2d00853dcfed9a9e379676a2b688a09fd51ee89b840e08c2"
+              "name": "liechtenstein.areas.from-70cf01c7c5dc.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.areas.from-70cf01c7c5dc.patch",
+              "size": 121,
+              "sha256": "82848b0e51be6fb2cfa8b14780fcc31d4353f4994337d15fb3edb885f3288eb9",
+              "base_sha256": "70cf01c7c5dc803e191928685c8e546ec8d70e90b8862c497a8ab5c305b81015"
             }
           ]
         },
         "search": {
           "name": "liechtenstein.search",
           "size": 329558,
-          "sha256": "177171a987b81a9710143311cd94e7e14677bef3595b7fe5933c1e977ada8ab8",
+          "sha256": "66b705a52090f4cfa0f410a9a22dab29131cd401b56a6b6f6dbbc3813f12c2c8",
           "patches": [
             {
-              "name": "liechtenstein.search.from-61126d27e74a.patch",
-              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.search.from-61126d27e74a.patch",
-              "size": 596,
-              "sha256": "6c015b40450c76a6ebc6dd1c5284ff45a5edbfac12adaebc1be5d313fe33b0ba",
-              "base_sha256": "61126d27e74abb29622cb5895916209b368e3edf89f22bcbc7091476a4970b21"
+              "name": "liechtenstein.search.from-177171a987b8.patch",
+              "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.search.from-177171a987b8.patch",
+              "size": 633,
+              "sha256": "c7f125222585d4d3f264e4da62c3c7783175dbd8c6fd88f627c9489808ae4160",
+              "base_sha256": "177171a987b81a9710143311cd94e7e14677bef3595b7fe5933c1e977ada8ab8"
             }
           ]
         }
       },
-      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.manifest.json",
+      "manifest_url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.manifest.json",
       "bundle": {
         "name": "liechtenstein.tar.zst",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.tar.zst",
-        "size": 1530667,
-        "sha256": "357f970c13bea8483b5aabdca1ab8c7a048ee18c1b757463124d0d5dcc4c186e",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.tar.zst",
+        "size": 1537613,
+        "sha256": "fc47328bed5090b2a44f1332764ec9e263266ca76a7b3588f7df60169a5fe938",
         "members": [
           {
             "name": "liechtenstein.1m.hxb",
-            "size": 1100583,
-            "sha256": "e534fca08fb88b2319b1ffb7ae36d1ab6eb4d8f4342f918885e847ad3e3ec25a"
+            "size": 1101828,
+            "sha256": "a3b95b74fea757b710ad05b7267b700b333f6f219dd6ee9d4b557d2048b779ab"
           },
           {
             "name": "liechtenstein.route",
             "size": 334824,
-            "sha256": "414ecc3742ed3f09e8270c446b2bc1e88d62dd9d4385dcc539588f5921161825"
+            "sha256": "3cecc11959af670141c4498f9d74036b51bc54dfd62bff075b73cc21f7780177"
           },
           {
             "name": "liechtenstein.areas",
             "size": 892,
-            "sha256": "70cf01c7c5dc803e191928685c8e546ec8d70e90b8862c497a8ab5c305b81015"
+            "sha256": "3205c9c612bc236796ff0ee7d7f71ccfadb8b5682cd55e2fba9776b7c26d6da1"
           },
           {
             "name": "liechtenstein.search",
             "size": 329558,
-            "sha256": "177171a987b81a9710143311cd94e7e14677bef3595b7fe5933c1e977ada8ab8"
+            "sha256": "66b705a52090f4cfa0f410a9a22dab29131cd401b56a6b6f6dbbc3813f12c2c8"
           },
           {
             "name": "liechtenstein.coverage.geojson",
@@ -7170,20 +7269,20 @@
         ]
       },
       "binaries": {
-        "tag": "bin-0.1.0-efb5547",
-        "version": "0.1.0-efb5547",
-        "commit": "efb55476b0a57a19215bb3f404e26c80e56c230c"
+        "tag": "bin-0.1.0-5a417c7",
+        "version": "0.1.0-5a417c7",
+        "commit": "5a417c7f6973ef3ac0fa1988e2f24675b93773fb"
       },
       "source": {
         "name": "openstreetmap.fr-europe",
         "url": "https://download.openstreetmap.fr/extracts/europe-latest.osm.pbf",
-        "sha256": "f9d65394c330bb0f83a9bd54bff71c2f359373ade281c2377a1fefe99b3f5c14",
-        "size": 5195074,
-        "timestamp": "2026-12-14T03:00:00Z"
+        "sha256": "23d1e5c5b64f284db5f9caf2c48c1d31b2a856356b72487cb0211a1557de2447",
+        "size": 5195054,
+        "timestamp": "2026-12-17T15:00:00Z"
       },
       "coverage": {
         "name": "liechtenstein.coverage.geojson",
-        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-14-r49207566029/liechtenstein.coverage.geojson",
+        "url": "https://github.com/Addemin94/rust-maps-data/releases/download/data-2026-12-17-r50087225281/liechtenstein.coverage.geojson",
         "size": 45971,
         "sha256": "8c2eb14e6ae2bb9470f1ae3d0a5892f83cfba41c1f595d5e538c5da9d2d1ba11",
         "bbox": [
@@ -7195,26 +7294,26 @@
         "source": "openstreetmap.fr-europe"
       },
       "head": {
-        "build": "20261214T1000Z",
-        "release": "patches-2026-12-14",
-        "full": false,
-        "level": 0,
-        "timestamp": "2026-12-14T10:00:00Z",
-        "sequenceNumber": 124947,
-        "built": "2026-12-14T10:59:39Z",
+        "build": "20261217T1500Z",
+        "release": "data-2026-12-17-r50087225281",
+        "full": true,
+        "level": 1,
+        "timestamp": "2026-12-17T15:00:00Z",
+        "sequenceNumber": 125024,
+        "built": "2026-12-17T15:38:06Z",
         "stream": "https://planet.openstreetmap.org/replication/hour",
         "epoch": "fa0406ce78d422fe",
         "epoch_started": "2026-12-11T23:24:36Z",
         "files": {
           "hxb": {
             "name": "liechtenstein.1m.hxb",
-            "size": 1100583,
-            "sha256": "e534fca08fb88b2319b1ffb7ae36d1ab6eb4d8f4342f918885e847ad3e3ec25a",
+            "size": 1101828,
+            "sha256": "a3b95b74fea757b710ad05b7267b700b333f6f219dd6ee9d4b557d2048b779ab",
             "patches": [
               {
-                "name": "liechtenstein.20261214T1000Z.1m.from-e534fca08fb8.patch",
-                "size": 1002,
-                "sha256": "0cc41c04e19ec93c89575d2760b8b4da8c97076030485711ffa2552f5c956a1a",
+                "name": "liechtenstein.1m.from-e534fca08fb8.patch",
+                "size": 151441,
+                "sha256": "abca8ebce672f91ad3f10f0572ce37c000b680290702364d179f290f160a9fe6",
                 "base_sha256": "e534fca08fb88b2319b1ffb7ae36d1ab6eb4d8f4342f918885e847ad3e3ec25a"
               }
             ]
@@ -7222,12 +7321,18 @@
           "route": {
             "name": "liechtenstein.route",
             "size": 334824,
-            "sha256": "fb1c77341ed2f57ad222647cbe5cb5e5d4456c7989c3ae8208c5ba48e3e5d86b",
+            "sha256": "3cecc11959af670141c4498f9d74036b51bc54dfd62bff075b73cc21f7780177",
             "patches": [
               {
-                "name": "liechtenstein.20261214T1000Z.route.from-414ecc3742ed.patch",
-                "size": 1658,
-                "sha256": "62003a82307e966db778cf7511bf4756d83d558079e24a52f9cc63f350400f09",
+                "name": "liechtenstein.route.from-fb1c77341ed2.patch",
+                "size": 1657,
+                "sha256": "f6cb4cdf00b5bbe3f1be941b8b121a0b03dcd81037f325ceb583b31ec64ec22a",
+                "base_sha256": "fb1c77341ed2f57ad222647cbe5cb5e5d4456c7989c3ae8208c5ba48e3e5d86b"
+              },
+              {
+                "name": "liechtenstein.route.from-414ecc3742ed.patch",
+                "size": 1657,
+                "sha256": "938fac37d29d5025ee3007b02f6174a5a3e54b42b539f6187337b05e4dc499bf",
                 "base_sha256": "414ecc3742ed3f09e8270c446b2bc1e88d62dd9d4385dcc539588f5921161825"
               }
             ]
@@ -7235,12 +7340,12 @@
           "areas": {
             "name": "liechtenstein.areas",
             "size": 892,
-            "sha256": "70cf01c7c5dc803e191928685c8e546ec8d70e90b8862c497a8ab5c305b81015",
+            "sha256": "3205c9c612bc236796ff0ee7d7f71ccfadb8b5682cd55e2fba9776b7c26d6da1",
             "patches": [
               {
-                "name": "liechtenstein.20261214T1000Z.areas.from-70cf01c7c5dc.patch",
-                "size": 107,
-                "sha256": "648d0cb531666c1022a22b2511f04b4878d1d5ed74a03d387633f5aa0bf38aaa",
+                "name": "liechtenstein.areas.from-70cf01c7c5dc.patch",
+                "size": 121,
+                "sha256": "82848b0e51be6fb2cfa8b14780fcc31d4353f4994337d15fb3edb885f3288eb9",
                 "base_sha256": "70cf01c7c5dc803e191928685c8e546ec8d70e90b8862c497a8ab5c305b81015"
               }
             ]
@@ -7248,12 +7353,12 @@
           "search": {
             "name": "liechtenstein.search",
             "size": 329558,
-            "sha256": "177171a987b81a9710143311cd94e7e14677bef3595b7fe5933c1e977ada8ab8",
+            "sha256": "66b705a52090f4cfa0f410a9a22dab29131cd401b56a6b6f6dbbc3813f12c2c8",
             "patches": [
               {
-                "name": "liechtenstein.20261214T1000Z.search.from-177171a987b8.patch",
-                "size": 596,
-                "sha256": "c869d807274e1879036d09b56ef41f01bb0535402fdf3ecca3127147ff654d97",
+                "name": "liechtenstein.search.from-177171a987b8.patch",
+                "size": 633,
+                "sha256": "c7f125222585d4d3f264e4da62c3c7783175dbd8c6fd88f627c9489808ae4160",
                 "base_sha256": "177171a987b81a9710143311cd94e7e14677bef3595b7fe5933c1e977ada8ab8"
               }
             ]
@@ -7265,7 +7370,40 @@
             "20261211",
             "20261212",
             "20261213",
-            "20261214"
+            "20261214",
+            "20261217"
+          ]
+        },
+        "bundle": {
+          "name": "liechtenstein.tar.zst",
+          "size": 1537613,
+          "sha256": "fc47328bed5090b2a44f1332764ec9e263266ca76a7b3588f7df60169a5fe938",
+          "members": [
+            {
+              "name": "liechtenstein.1m.hxb",
+              "size": 1101828,
+              "sha256": "a3b95b74fea757b710ad05b7267b700b333f6f219dd6ee9d4b557d2048b779ab"
+            },
+            {
+              "name": "liechtenstein.route",
+              "size": 334824,
+              "sha256": "3cecc11959af670141c4498f9d74036b51bc54dfd62bff075b73cc21f7780177"
+            },
+            {
+              "name": "liechtenstein.areas",
+              "size": 892,
+              "sha256": "3205c9c612bc236796ff0ee7d7f71ccfadb8b5682cd55e2fba9776b7c26d6da1"
+            },
+            {
+              "name": "liechtenstein.search",
+              "size": 329558,
+              "sha256": "66b705a52090f4cfa0f410a9a22dab29131cd401b56a6b6f6dbbc3813f12c2c8"
+            },
+            {
+              "name": "liechtenstein.coverage.geojson",
+              "size": 45971,
+              "sha256": "8c2eb14e6ae2bb9470f1ae3d0a5892f83cfba41c1f595d5e538c5da9d2d1ba11"
+            }
           ]
         }
       }
@@ -12818,6 +12956,6 @@
       }
     }
   },
-  "updated": "2026-12-17T16:00:21Z",
+  "updated": "2026-12-17T16:10:47Z",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0"
 }
