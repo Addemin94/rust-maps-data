@@ -162,7 +162,9 @@ def release_for(repo, day, need, dry_run):
         tag = f"patches-{day[:4]}-{day[4:6]}-{day[6:8]}" + ("" if n == 1 else f"-{n}")
         rel = publish.api_get(f"repos/{repo}/releases/tags/{tag}")
         if rel and rel.get("id"):
-            if len(publish.list_assets(repo, rel["id"])) + need <= MAX_ASSETS:
+            # The release object holds its assets (no listing: one request per 100 assets).
+            have = rel["assets"] if rel.get("assets") is not None else publish.list_assets(repo, rel["id"])
+            if len(have) + need <= MAX_ASSETS:
                 return tag, rel
             continue
         if dry_run:
@@ -195,18 +197,35 @@ def cmd_upload(a):
             sys.exit(f"{name}: size / sha256 differ from the manifest")
         shutil.copyfile(src, dst)
         print(f"  {asset:60} {size:>10} bytes")
-        if a.dry_run:
-            continue
+    if not a.dry_run:
+        # One upload request per patch (by release id: no tag lookup, no listing afterwards; the
+        # uploaded asset object is checked). Only the ones that did not arrive intact are retried
+        # (the GITHUB_TOKEN's hourly request budget is shared by every region job of a run).
+        have = rel["assets"] if rel.get("assets") is not None else publish.list_assets(a.repo, rel["id"])
+        todo = list(plan)
         for attempt in range(1, len(RETRY_SLEEP) + 2):
-            p = publish.gh(["release", "upload", tag, dst, "--repo", a.repo, "--clobber"], check=False)
-            got = next((x for x in publish.list_assets(a.repo, rel["id"]) if x["name"] == asset), None)
-            why = publish.asset_ok(got, size, digest) if p.returncode == 0 else f"gh exit {p.returncode}: {p.stderr.strip()[-300:]}"
-            if why is None:
+            bad = []
+            for x in todo:
+                name, asset, size, digest = x
+                try:
+                    got = publish.upload_asset(a.repo, rel, os.path.join(a.dir, asset), name=asset, have=have)
+                    why = publish.asset_ok(got, size, digest)
+                    if got is not None:
+                        have[:] = [h for h in have if h["name"] != asset] + [got]
+                except publish.TransientError:
+                    raise
+                except Exception as e:
+                    why = str(e)
+                if why is not None:
+                    bad.append((x, why))
+            if not bad:
                 break
+            why = "; ".join(f"{x[1]}: {w}" for x, w in bad)
             if attempt > len(RETRY_SLEEP):
-                sys.exit(f"upload of {asset} failed: {why}")
-            print(f"  attempt {attempt} for {asset} failed ({why}); retrying", flush=True)
+                sys.exit(f"upload failed: {why}")
+            print(f"  attempt {attempt} failed ({why}); retrying", flush=True)
             time.sleep(RETRY_SLEEP[attempt - 1])
+            todo = [x for x, _ in bad]
     node = node_from_manifest(m, tag, False, lambda n: patch_graph.patch_asset(rid, bid, n))
     with open(os.path.join(a.dir, f"{rid}.node.json"), "w") as f:
         json.dump(node, f, indent=1)

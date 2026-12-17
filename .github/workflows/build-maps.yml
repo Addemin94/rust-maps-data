@@ -313,8 +313,9 @@ jobs:
           ip -4 route show default || true; ip -6 route show default || true
 
       # Patch bases: the region's newest releases of the current epoch (public assets) and the
-      # identity state of the newest one (release `builder-state`). Never fails the build: without
-      # bases it starts a fresh epoch.
+      # identity state of the newest one (release `builder-state`), from their public download URLs.
+      # Without bases (none, or damaged) it starts a fresh epoch; a transient GitHub / network
+      # failure (rate limit, 5xx) fails the job instead (the next run retries).
       - name: Patch bases and builder state of ${{ matrix.id }}
         env:
           GH_TOKEN: ${{ github.token }}

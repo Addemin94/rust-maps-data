@@ -84,9 +84,20 @@ class FakeRepo:
     def list_releases(self, repo):
         return list(self.releases)
 
-    def download_asset(self, repo, asset, dest):
+    def download_asset(self, repo, asset, dest, rel=None):
         with open(dest, "wb") as f:
             f.write(self.blobs[asset["id"]])
+
+    def download_release_asset(self, repo, rel, name, dest=None):
+        tag = rel if isinstance(rel, str) else rel["tag_name"]
+        r = next(r for r in self.releases if r["tag_name"] == tag)
+        aid = next(a["id"] for a in r["assets"] if a["name"] == name)
+        data = self.blobs[aid]
+        if dest is None:
+            return data
+        with open(dest, "wb") as f:
+            f.write(data)
+        return dest
 
 
 def bin_release(repo, tag, workdir, version="0.1.0-e352665", fake_version_json=None, tamper=None, draft=False,
@@ -176,6 +187,7 @@ class Fetch(unittest.TestCase):
         self.d = self.tmp.name
         mock.patch.object(binaries, "list_releases", self.repo.list_releases).start()
         mock.patch.object(binaries, "download_asset", self.repo.download_asset).start()
+        mock.patch.object(binaries.publish, "download_release_asset", self.repo.download_release_asset).start()
         self.addCleanup(mock.patch.stopall)
         self.addCleanup(self.tmp.cleanup)
 
@@ -184,9 +196,26 @@ class Fetch(unittest.TestCase):
 
     def test_ok_runs_version(self):
         bin_release(self.repo, "bin-ok", self.d)
-        with contextlib.redirect_stdout(io.StringIO()):
-            root = binaries.fetch("o/r", self.resolved("bin-ok"), X86, os.path.join(self.d, "dest"))
+        r = self.resolved("bin-ok")
+        with mock.patch.object(binaries, "list_releases", side_effect=AssertionError("published fetch listed releases")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            root = binaries.fetch("o/r", r, X86, os.path.join(self.d, "dest"))
         self.assertTrue(os.access(os.path.join(root, "rust-maps"), os.X_OK))
+
+    def test_draft_uses_the_api(self):
+        bin_release(self.repo, "bin-d", self.d, draft=True)
+        r = self.resolved("bin-d")
+        listed = []
+        orig = self.repo.list_releases
+
+        def list_releases(repo):
+            listed.append(repo)
+            return orig(repo)
+        with mock.patch.object(binaries, "list_releases", list_releases), \
+                contextlib.redirect_stdout(io.StringIO()):
+            root = binaries.fetch("o/r", r, X86, os.path.join(self.d, "dest-d"))
+        self.assertTrue(os.access(os.path.join(root, "rust-maps"), os.X_OK))
+        self.assertEqual(listed, ["o/r"])
 
     def test_tampered_tarball_is_not_extracted(self):
         rel = bin_release(self.repo, "bin-t", self.d)
@@ -1257,19 +1286,41 @@ class HourlyPublish(unittest.TestCase):
             open(os.path.join(d, "sweden.1m.hxb"), "wb").write(b"0123456789")
             uploaded = []
 
-            def gh(args, input_=None, check=True):
-                uploaded.append(os.path.basename(args[3]))
-                return mock.Mock(returncode=0, stdout="", stderr="")
-            assets = [{"name": "sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch", "size": 3, "state": "uploaded", "digest": "sha256:" + sha(b"pat")}]
-            with mock.patch.object(hourly.publish, "gh", gh), \
-                    mock.patch.object(hourly.publish, "api_get", lambda p: {"id": 7, "tag_name": "patches-2026-12-11"}), \
-                    mock.patch.object(hourly.publish, "list_assets", lambda r, i: assets), \
+            def upload_asset(repo, rel, path, name=None, have=None):
+                uploaded.append((repo, rel["id"], name, open(path, "rb").read()))
+                b = open(path, "rb").read()
+                return {"name": name, "size": len(b), "state": "uploaded", "digest": "sha256:" + sha(b)}
+            with mock.patch.object(hourly.publish, "upload_asset", upload_asset), \
+                    mock.patch.object(hourly.publish, "api_get", lambda p: {"id": 7, "tag_name": "patches-2026-12-11", "assets": []}), \
+                    mock.patch.object(hourly.publish, "list_assets", side_effect=AssertionError("listed the release")), \
                     mock.patch.object(hourly.publish, "step_summary", lambda t: None), contextlib.redirect_stdout(io.StringIO()):
                 hourly.cmd_upload(argparse_ns(region="sweden", dir=d, repo="o/r", dry_run=False))
-            self.assertEqual(uploaded, ["sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch"])
+            self.assertEqual(uploaded, [("o/r", 7, "sweden.20261211T1400Z.1m.from-bbbbbbbbbbbb.patch", b"pat")])
             n = json.load(open(os.path.join(d, "sweden.node.json")))
             self.assertEqual((n["release"], n["full"]), ("patches-2026-12-11", False))
             self.assertFalse(os.path.exists(os.path.join(d, "sweden.1m.hxb")))
+
+    def test_upload_asset_one_request_by_id(self):
+        with tmpdir() as d:
+            p = os.path.join(d, "p.bin")
+            open(p, "wb").write(b"payload")
+            rel = {"id": 7, "tag_name": "patches-2026-12-11", "draft": False, "assets": []}
+            done = mock.Mock(returncode=0, stdout=json.dumps({"name": "p.bin", "size": 7, "state": "uploaded"}), stderr="")
+            with mock.patch.object(publish, "gh", return_value=done) as gh:
+                a = publish.upload_asset("o/r", rel, p)
+            self.assertEqual((a["name"], a["state"]), ("p.bin", "uploaded"))
+            gh.assert_called_once()
+            args = gh.call_args[0][0]
+            self.assertIn("https://uploads.github.com/repos/o/r/releases/7/assets?name=p.bin", args)
+            self.assertEqual(args[args.index("--input") + 1], p)
+        # An existing asset of the same name is deleted once, then uploaded (one POST).
+        rel = {"id": 7, "tag_name": "r", "assets": [{"id": 99, "name": "p.bin"}]}
+        with mock.patch.object(publish, "gh", return_value=done) as gh, \
+                mock.patch.object(publish, "delete_asset") as delete:
+            publish.upload_asset("o/r", rel, p, have=rel["assets"])
+        delete.assert_called_once_with("o/r", rel["assets"][0])
+        self.assertEqual(gh.call_count, 1)
+        self.assertEqual(gh.call_args[0][0][:3], ["api", "-X", "POST"])
 
 
 class Bundles(unittest.TestCase):
@@ -1434,3 +1485,258 @@ class Schedule(unittest.TestCase):
         # Dispatched at 11:47, data to 11:00, finished 12:40: slot 12 is still due.
         go, _ = schedule.decide(self.T("2026-12-14T12:47:00"), self.latest("2026-12-14T11:00:00Z"), [self.mkrun(created="2026-12-14T11:47:00Z")])
         self.assertTrue(go)
+
+
+class ApiBudget(unittest.TestCase):
+    """The GITHUB_TOKEN's hourly request budget (shared by every region job of a run): published
+    assets from their public URLs, lazy patch base selection, transient failures fail the job."""
+
+    RID, PV, EPOCH = "jersey", "pv1", "00112233aabbccdd"
+
+    def setUp(self):
+        self.pub = builder_state.publish  # the module instance the scripts share
+        self.real_gh, self.real_api_get = self.pub.gh, self.pub.api_get
+        self.tmp = tmpdir()
+        self.d = self.tmp.name
+        self.urls, self.api, self.blobs, self.failures = [], [], {}, {}
+        mock.patch.object(self.pub, "DL_RETRY_SLEEP", [0, 0, 0]).start()
+        mock.patch.object(self.pub, "open_url", self.open_url).start()
+        mock.patch.object(self.pub, "api_get", self.api_get).start()
+        # No `gh` at all: an API download or `gh release download` would fail the test.
+        mock.patch.object(self.pub, "gh", mock.Mock(side_effect=AssertionError("gh called"))).start()
+        mock.patch.object(self.pub, "gh_bytes", mock.Mock(side_effect=AssertionError("gh api download"))).start()
+        mock.patch.dict(os.environ, {"RELEASES_DOWNLOAD_BASE": ""}).start()
+        self.addCleanup(mock.patch.stopall)
+        self.addCleanup(self.tmp.cleanup)
+        self.rels = []
+
+    # -- a fake GitHub: public download URLs and the API --
+
+    def open_url(self, url, timeout):
+        self.urls.append(url)
+        q = self.failures.get(url)
+        if q:
+            e = q.pop(0)
+            if e is not None:
+                raise e
+        if url not in self.blobs:
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        return FakeResp(url, self.blobs[url], {"Content-Length": str(len(self.blobs[url]))})
+
+    def api_get(self, path):
+        self.api.append(path)
+        if "/releases?" in path:
+            return [dict(r) for r in self.rels] if "page=1" in path else []
+        if "/releases/tags/" in path:
+            tag = path.rsplit("/", 1)[1]
+            return next((dict(r) for r in self.rels if r["tag_name"] == tag and not r.get("draft")), None)
+        raise AssertionError(f"unexpected API GET {path}")
+
+    def url(self, tag, name):
+        return f"https://github.com/o/r/releases/download/{tag}/{name}"
+
+    def release(self, tag, published, files, draft=False, prerelease=False):
+        r = {"id": len(self.rels) + 1, "tag_name": tag, "draft": draft, "prerelease": prerelease,
+             "created_at": published, "published_at": None if draft else published, "assets": []}
+        for i, (name, data) in enumerate(files.items()):
+            r["assets"].append({"id": 1000 * r["id"] + i, "name": name, "size": len(data), "state": "uploaded"})
+            self.blobs[self.url(tag, name)] = data
+        self.rels.append(r)
+        return r
+
+    def data_release(self, tag, published, epoch=None, started="2026-12-01T00:00:00Z", pv=None):
+        files = {f"{self.RID}.1m.hxb": tag.encode() + b"-hxb", f"{self.RID}.route": tag.encode() + b"-route",
+                 f"{self.RID}.areas": b"areas", f"{self.RID}.search": b"search"}
+        kinds = dict(zip(files, ("hxb", "route", "areas", "search")))
+        m = {"region": self.RID, "pipeline_version": pv or self.PV, "hxb_epoch": epoch or self.EPOCH, "hxb_epoch_started": started,
+             "timestamp": published, "files": [{"kind": kinds[n], "name": n, "size": len(b), "sha256": sha(b)} for n, b in files.items()]}
+        return self.release(tag, published, files | {f"{self.RID}.manifest.json": json.dumps(m).encode()})
+
+    def manifest_urls(self):
+        return [u for u in self.urls if u.endswith(".manifest.json")]
+
+    def fetch(self):
+        cfg = os.path.join(self.d, "regions.json")
+        json.dump({"data_repo": "o/r", "regions": [], "patches": {"bases": 2}}, open(cfg, "w"))
+        json.dump({"schema": 1, "regions": {}}, open(os.path.join(self.d, "latest.json"), "w"))  # the checkout's
+        dest = os.path.join(self.d, "builder")
+        argv = ["builder_state.py", "fetch", "--config", cfg, "--repo", "o/r", "--region", self.RID, "--pipeline-version", self.PV,
+                "--dest", dest, "--root", self.d]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(builder_state, "now_utc", lambda: publish.parse_time("2026-12-11T00:00:00Z")), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            builder_state.main()
+        return json.load(open(os.path.join(dest, "bases.json"))), out.getvalue()
+
+    # -- tests --
+
+    def test_lazy_selection_downloads_only_the_needed_manifests(self):
+        for i in range(1, 7):
+            self.data_release(f"data-{i}", f"2026-12-0{i + 2}T00:00:00Z")
+        self.release("data-9-draft", "2026-12-10T00:00:00Z", {f"{self.RID}.manifest.json": b"{}"}, draft=True)
+        now, pc = publish.parse_time("2026-12-11T00:00:00Z"), dict(builder_state.DEFAULTS)
+        bases, epoch, _, why = builder_state.pick_bases(builder_state.region_manifests("o/r", self.RID), self.PV, pc, now)
+        self.assertEqual([r["tag_name"] for r, _ in bases], ["data-6", "data-5"])
+        self.assertEqual(self.manifest_urls(), [self.url("data-6", f"{self.RID}.manifest.json"), self.url("data-5", f"{self.RID}.manifest.json")])
+        self.assertEqual(self.api, ["repos/o/r/releases?per_page=100&page=1"])
+        # The same outcome as reading every manifest first (the old way).
+        self.assertEqual(builder_state.pick_bases(list(builder_state.region_manifests("o/r", self.RID)), self.PV, pc, now)[1:],
+                         (epoch, "2026-12-01T00:00:00Z", why))
+
+    def test_lazy_selection_skips_other_epochs_and_stops_before_the_epoch(self):
+        self.data_release("data-1", "2026-12-03T00:00:00Z", epoch="ffffffffffffffff")
+        self.data_release("data-2", "2026-12-04T00:00:00Z", epoch="ffffffffffffffff")
+        self.data_release("data-3", "2026-12-08T00:00:00Z", started="2026-12-07T00:00:00Z")
+        self.data_release("data-4", "2026-12-09T00:00:00Z", epoch="eeeeeeeeeeeeeeee", started="2026-12-07T00:00:00Z")
+        self.data_release("data-5", "2026-12-10T00:00:00Z", started="2026-12-07T00:00:00Z")
+        now, pc = publish.parse_time("2026-12-11T00:00:00Z"), dict(builder_state.DEFAULTS)
+        bases, _, _, _ = builder_state.pick_bases(builder_state.region_manifests("o/r", self.RID), self.PV, pc, now)
+        self.assertEqual([r["tag_name"] for r, _ in bases], ["data-5", "data-3"])  # data-4: another epoch, skipped
+        self.assertEqual(len(self.manifest_urls()), 3)
+        # Only one release of the epoch: the scan stops at the first release older than its start.
+        self.urls.clear()
+        bases, _, _, _ = builder_state.pick_bases(builder_state.region_manifests("o/r", self.RID), self.PV, pc | {"bases": 3}, now)
+        self.assertEqual([r["tag_name"] for r, _ in bases], ["data-5", "data-3"])
+        self.assertEqual(len(self.manifest_urls()), 4)  # data-5, -4, -3, then data-2 (before the epoch): stop
+
+    def test_fetch_uses_public_urls_and_two_api_requests(self):
+        self.data_release("data-1", "2026-12-08T00:00:00Z")
+        self.data_release("data-2", "2026-12-09T00:00:00Z")
+        r3 = self.data_release("data-3", "2026-12-10T00:00:00Z")
+        hxb3 = next(a for a in r3["assets"] if a["name"].endswith(".hxb"))
+        idents = b"identity state"
+        self.release("builder-state", "2026-12-01T00:00:00Z", {
+            f"{self.RID}.1m.idents": idents,
+            f"{self.RID}.idents.json": json.dumps({"hxb_sha256": sha(b"data-3-hxb"), "size": len(idents), "sha256": sha(idents),
+                                                    "name": f"{self.RID}.1m.idents"}).encode()}, prerelease=True)
+        self.assertTrue(hxb3)
+        b, _ = self.fetch()
+        self.assertEqual([x["tag"] for x in b["bases"]], ["data-3", "data-2"])
+        self.assertTrue(b["idents"])
+        self.assertEqual(open(os.path.join(self.d, "builder", "state", f"{self.RID}.idents"), "rb").read(), idents)
+        # Two API requests in all (the release list, the state release); everything else public.
+        self.assertEqual(self.api, ["repos/o/r/releases?per_page=100&page=1", "repos/o/r/releases/tags/builder-state"])
+        self.assertTrue(all(u.startswith("https://github.com/o/r/releases/download/") for u in self.urls))
+
+    def test_transient_manifest_failure_fails_instead_of_a_fresh_epoch(self):
+        self.data_release("data-1", "2026-12-09T00:00:00Z")
+        self.data_release("data-2", "2026-12-10T00:00:00Z")
+        u = self.url("data-2", f"{self.RID}.manifest.json")
+        for e in (urllib.error.HTTPError(u, 503, "Service Unavailable", {}, None), urllib.error.URLError("timed out"),
+                  urllib.error.HTTPError(u, 403, "rate limit exceeded", {"X-RateLimit-Remaining": "0"}, None)):
+            self.failures[u] = [e] * 4  # every attempt
+            self.urls.clear()
+            with self.assertRaises(SystemExit) as cm:
+                self.fetch()
+            self.assertEqual(cm.exception.code, 1)
+            self.assertEqual(self.urls.count(u), 4)  # retried, then given up
+            self.assertFalse(os.path.exists(os.path.join(self.d, "builder", "bases.json")), e)
+        # A transient failure that clears on a retry: the normal bases.
+        self.failures[u] = [urllib.error.HTTPError(u, 502, "Bad Gateway", {}, None), None]
+        b, _ = self.fetch()
+        self.assertEqual([x["tag"] for x in b["bases"]], ["data-2", "data-1"])
+
+    def test_transient_api_failure_fails_instead_of_a_fresh_epoch(self):
+        self.data_release("data-1", "2026-12-10T00:00:00Z")
+        mock.patch.object(self.pub, "api_get", mock.Mock(side_effect=self.pub.TransientError("HTTP 403: API rate limit exceeded for installation"))).start()
+        with self.assertRaises(SystemExit) as cm:
+            self.fetch()
+        self.assertEqual(cm.exception.code, 1)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "builder", "bases.json")))
+
+    def test_missing_or_corrupt_manifest_is_skipped(self):
+        self.data_release("data-1", "2026-12-08T00:00:00Z")
+        self.data_release("data-2", "2026-12-09T00:00:00Z")
+        self.data_release("data-3", "2026-12-10T00:00:00Z")
+        del self.blobs[self.url("data-3", f"{self.RID}.manifest.json")]  # pruned meanwhile: 404
+        self.blobs[self.url("data-2", f"{self.RID}.manifest.json")] = b"{not json"
+        b, out = self.fetch()
+        self.assertEqual([x["tag"] for x in b["bases"]], ["data-1"])
+        self.assertIn("data-3: jersey.manifest.json unreadable", out)
+        self.assertEqual(self.urls.count(self.url("data-3", f"{self.RID}.manifest.json")), 1)  # 404: not retried
+
+    def test_damaged_base_still_falls_back_to_a_fresh_epoch(self):
+        self.data_release("data-1", "2026-12-10T00:00:00Z")
+        self.blobs[self.url("data-1", f"{self.RID}.route")] = b"tampered"
+        b, out = self.fetch()
+        self.assertEqual((b["bases"], b["epoch"]), ([], None))
+        self.assertIn("building a fresh epoch", out)
+
+    def test_published_assets_public_drafts_through_the_api(self):
+        rel = self.release("data-1", "2026-12-10T00:00:00Z", {"x.json": b"{}"})
+        self.assertEqual(self.pub.download_release_asset("o/r", rel, "x.json"), b"{}")
+        self.assertEqual(self.pub.download_release_asset("o/r", "data-1", "x.json"), b"{}")
+        self.assertEqual(self.urls, [self.url("data-1", "x.json")] * 2)
+        draft = self.release("data-2", "2026-12-10T00:00:00Z", {"y.json": b"[1]"}, draft=True)
+        api = mock.Mock(return_value=b"[1]")
+        with mock.patch.object(self.pub, "download_asset", api):
+            p = os.path.join(self.d, "y.json")
+            self.pub.download_release_asset("o/r", draft, "y.json", p)
+        api.assert_called_once_with("o/r", draft["assets"][0]["id"])
+        self.assertEqual(open(p, "rb").read(), b"[1]")
+        self.assertEqual(len(self.urls), 2)  # no public URL tried for the draft
+        with self.assertRaises(self.pub.MissingAsset):
+            self.pub.download_release_asset("o/r", draft, "nope.json")
+        # The binaries: a published bin-* release's assets from the public URL too.
+        b = self.release("bin-1", "2026-12-10T00:00:00Z", {"SHA256SUMS": b"sums"})
+        with mock.patch.object(binaries.publish, "open_url", self.open_url):
+            binaries.download_asset("o/r", b["assets"][0], os.path.join(self.d, "sums"), b)
+        self.assertEqual(open(os.path.join(self.d, "sums"), "rb").read(), b"sums")
+        self.assertEqual(self.urls[-1], self.url("bin-1", "SHA256SUMS"))
+
+    def test_http_get_retries_and_classifies(self):
+        u = "https://github.com/o/r/releases/download/t/f"
+        self.blobs[u] = b"0123456789"
+        self.failures[u] = [ConnectionResetError("reset"), urllib.error.HTTPError(u, 500, "x", {}, None)]
+        self.assertEqual(self.pub.http_get(u), b"0123456789")
+        self.assertEqual(self.urls.count(u), 3)
+        # A short body is retried too (into a file: via .part).
+        real = self.open_url
+        calls = []
+
+        def short(url, timeout):
+            calls.append(url)
+            return FakeResp(url, b"01234", {"Content-Length": "10"}) if len(calls) == 1 else real(url, timeout)
+        with mock.patch.object(self.pub, "open_url", short):
+            p = self.pub.http_get(u, os.path.join(self.d, "f"))
+        self.assertEqual((open(p, "rb").read(), len(calls)), (b"0123456789", 2))
+        self.assertFalse(os.path.exists(p + ".part"))
+        with self.assertRaises(self.pub.MissingAsset):
+            self.pub.http_get(u + "-missing")
+        self.assertEqual(self.urls.count(u + "-missing"), 1)
+        self.failures[u] = [urllib.error.HTTPError(u, 400, "Bad Request", {}, None)]
+        with self.assertRaises(RuntimeError) as cm:
+            self.pub.http_get(u)
+        self.assertFalse(self.pub.is_transient(cm.exception))
+
+    def test_error_classification(self):
+        pub = self.pub
+        for msg in ("gh: API rate limit exceeded for installation ID 1 (HTTP 403)", "HTTP 502: Bad Gateway", "HTTP 429",
+                    "Post https://uploads.github.com/x: read: connection reset by peer", "net/http: TLS handshake timeout",
+                    "dial tcp: lookup api.github.com: no such host", "You have exceeded a secondary rate limit"):
+            self.assertTrue(pub.transient_gh(msg), msg)
+        for msg in ("HTTP 404: Not Found", "HTTP 403: Resource not accessible by integration", "HTTP 422: Validation Failed", ""):
+            self.assertFalse(pub.transient_gh(msg), msg)
+        h = lambda code, hdrs=None, reason="x": urllib.error.HTTPError("u", code, reason, hdrs or {}, None)
+        for e in (h(500), h(503), h(429), h(408), h(403, {"X-RateLimit-Remaining": "0"}), h(403, reason="API rate limit exceeded"),
+                  urllib.error.URLError("timed out"), TimeoutError(), ConnectionResetError(), pub.TransientError("x")):
+            self.assertTrue(pub.is_transient(e), e)
+        for e in (h(404), h(403), h(401), ValueError("bad json"), pub.MissingAsset("x"), RuntimeError("sha256 differs")):
+            self.assertFalse(pub.is_transient(e), e)
+        # `gh` failing on a rate limit raises TransientError (a RuntimeError: old callers still catch it).
+        with mock.patch.object(pub, "gh", self.real_gh), \
+                mock.patch.object(pub.time, "sleep", lambda s: None), \
+                mock.patch.object(pub.subprocess, "run", lambda *a, **k: mock.Mock(returncode=1, stdout="", stderr="gh: API rate limit exceeded (HTTP 403)")):
+            with self.assertRaises(pub.TransientError):
+                pub.gh(["api", "x"])
+        # api_get: `gh` rate-limited and the public API's fallback too -> TransientError, not None.
+        failed = mock.Mock(returncode=1, stdout="", stderr="gh: API rate limit exceeded for installation ID 1 (HTTP 403)")
+        with mock.patch.object(pub, "gh", lambda *a, **k: failed), \
+                mock.patch.object(pub.urllib.request, "urlopen", mock.Mock(side_effect=h(403, {"X-RateLimit-Remaining": "0"}))):
+            with self.assertRaises(pub.TransientError):
+                self.real_api_get("repos/o/r/releases/tags/builder-state")
+        # A transient gh failure (5xx / network) raises instead of falling back to the public API.
+        failed500 = mock.Mock(returncode=1, stdout="", stderr="gh: HTTP 502: Bad Gateway")
+        with mock.patch.object(pub, "gh", lambda *a, **k: failed500), \
+                mock.patch.object(pub.urllib.request, "urlopen", mock.Mock(side_effect=AssertionError("public API fallback"))):
+            with self.assertRaises(pub.TransientError):
+                self.real_api_get("repos/o/r/releases/tags/builder-state")

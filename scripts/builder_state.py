@@ -21,7 +21,11 @@ GitHub runners keep nothing between runs. A region's next build needs:
       DIR/state/<id>.hxb = the newest base, the epoch source). Writes DIR/bases.json:
         {"epoch": hex16|null, "epoch_started": "...Z"|null, "bases": [{"tag", "hxb"}], "idents": bool,
          "why": "..."}
-      Never fails the build for a missing base: it falls back to a fresh epoch (bases: []).
+      Never fails the build for a missing or damaged base: it falls back to a fresh epoch
+      (bases: []). A transient failure (API rate limit, 5xx, timeout, connection error:
+      publish.TransientError) fails it instead (exit 1; the next run retries): a fresh epoch
+      costs every client a full download. Only the identity state is skipped then (one larger
+      patch). Manifests are read newest first and only until the bases are found.
 
   builder_state.py save --region ID --state DIR --manifest OUT/<id>.manifest.json [--config C] [--dry-run]
       Uploads DIR/<id>.<tol>.idents and <id>.idents.json ({hxb_sha256, size}) to the release
@@ -47,7 +51,9 @@ Hourly builds (patches.hourly; rust-maps docs/patchable-hxb.md "Hourly builds", 
       <id>.osm.pbf.json; ~1.2 GB for Sweden, once a day). The diffs are only a cache: missing
       ones are downloaded again (osc-fetch skips the ones present).
 
-Uses `gh` (GH_TOKEN; contents: write for save).
+Uses `gh` (GH_TOKEN; contents: write for save). API budget (publish.py): release assets are
+downloaded from their public URLs (all releases read here are published), the state release's
+assets come with the release object (one request).
 """
 
 import argparse
@@ -101,31 +107,48 @@ def now_utc():
     return dt.datetime.now(dt.timezone.utc)
 
 
-def region_manifests(repo, rid, rels=None):
-    """[(release, manifest)] of the published data releases holding the region, newest first."""
-    out = []
+def released(r):
+    return r.get("published_at") or r.get("created_at") or ""
+
+
+def region_manifests(repo, rid, rels=None, get=None):
+    """(release, manifest) of the published data releases holding the region, newest first: a
+    generator, each manifest downloaded (public URL; `get(repo, release, name)` -> bytes) only
+    when the next one is asked for. A missing (404) or unparseable manifest skips its release; a
+    transient failure raises publish.TransientError (never "no manifest": that would start a
+    fresh epoch)."""
+    get = get or publish.download_release_asset
     rels = rels if rels is not None else publish.list_releases(repo)
-    for r in sorted(rels, key=lambda r: r.get("published_at") or r.get("created_at") or "", reverse=True):
+    name = f"{rid}.manifest.json"
+    for r in sorted(rels, key=released, reverse=True):
         if r.get("draft") or not r["tag_name"].startswith("data-"):
             continue
-        a = next((x for x in r.get("assets") or [] if x["name"] == f"{rid}.manifest.json"), None)
-        if a is None:
+        if not any(x["name"] == name for x in r.get("assets") or []):
             continue
         try:
-            out.append((r, json.loads(publish.download_asset(repo, a["id"]))))
-        except Exception as e:  # an unreadable manifest: skip that release
-            print(f"::warning::{r['tag_name']}: {rid}.manifest.json unreadable ({e})")
-    return out
+            m = json.loads(get(repo, r, name))
+        except (publish.MissingAsset, ValueError) as e:  # gone (pruned meanwhile) or corrupt: skip that release
+            print(f"::warning::{r['tag_name']}: {name} unreadable ({e})")
+            continue
+        if not isinstance(m, dict):
+            print(f"::warning::{r['tag_name']}: {name} is not a JSON object")
+            continue
+        yield r, m
 
 
 def pick_bases(manifests, pv, pc, now=None):
-    """(bases [(release, manifest)], epoch, epoch_started, why) from region_manifests()."""
+    """(bases [(release, manifest)], epoch, epoch_started, why) from region_manifests() (any
+    iterable, newest first). Consumes it lazily: the newest, then only until `bases` releases of
+    its pipeline_version and epoch are found, and not past releases published before the epoch
+    started (they cannot hold it)."""
     now = now or now_utc()
     if not pc["enabled"]:
         return [], None, None, "patches disabled (pipeline/regions.json patches.enabled)"
-    if not manifests:
+    it = iter(manifests)
+    first = next(it, None)
+    if first is None:
         return [], None, None, "no published release of the region: fresh epoch"
-    r0, m0 = manifests[0]
+    r0, m0 = first
     if m0.get("pipeline_version") != pv:
         return [], None, None, f"pipeline_version {m0.get('pipeline_version')} -> {pv}: fresh epoch"
     epoch = m0.get("hxb_epoch")
@@ -138,7 +161,20 @@ def pick_bases(manifests, pv, pc, now=None):
         age = None
     if age is None or age >= pc["epoch_max_days"]:
         return [], None, None, f"epoch {epoch} started {started} ({age} days, limit {pc['epoch_max_days']}): fresh epoch"
-    bases = [(r, m) for r, m in manifests if m.get("pipeline_version") == pv and m.get("hxb_epoch") == epoch][: max(1, pc["bases"])]
+    want = max(1, pc["bases"])
+    bases = [first]
+    # Only with the epoch's real start (not `built`, the newest build's time): 1 h of clock slack.
+    floor = (publish.parse_time(m0["hxb_epoch_started"]) - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ") \
+        if m0.get("hxb_epoch_started") else ""
+    while len(bases) < want:
+        nxt = next(it, None)
+        if nxt is None:
+            break
+        r, m = nxt
+        if floor and released(r) and released(r) < floor:
+            break
+        if m.get("pipeline_version") == pv and m.get("hxb_epoch") == epoch:
+            bases.append(nxt)
     return bases, epoch, started, f"epoch {epoch} (started {started}); bases {', '.join(r['tag_name'] for r, _ in bases)}"
 
 
@@ -155,12 +191,57 @@ def state_release(repo, tag, tries=1):
     return None
 
 
-def gh_download(repo, tag, names, dest):
+def fetch_assets(repo, tag, names, dest):
+    """Assets of the published release `tag` by name into dest, from their public URLs (no API
+    request; `gh release download` would take one per asset plus one for the release)."""
     os.makedirs(dest, exist_ok=True)
-    args = ["release", "download", tag, "--repo", repo, "--dir", dest, "--clobber"]
     for n in names:
-        args += ["--pattern", n]
-    publish.gh(args)
+        publish.download_release_asset(repo, tag, n, os.path.join(dest, n))
+
+
+def release_asset_list(repo, rel):
+    """The release's assets list (from the release object when it carries them: API responses do),
+    kept in place on `rel` as we delete and upload so later steps need no new listing."""
+    if rel.get("assets") is None:
+        rel["assets"] = publish.list_assets(repo, rel["id"])
+    return rel["assets"]
+
+
+def release_asset_map(repo, rel):
+    """{name: asset} of the release."""
+    return {x["name"]: x for x in release_asset_list(repo, rel)}
+
+
+def delete_state_assets(repo, rel, pred):
+    """Deletes the release's assets whose name matches pred, keeping rel's asset list in sync."""
+    have = release_asset_list(repo, rel)
+    for x in list(have):
+        if pred(x["name"]):
+            publish.delete_asset(repo, x)
+            have.remove(x)
+
+
+def upload_state_asset(repo, rel, path, name=None):
+    """Uploads `path` to the release by its id (one request; no tag lookup), keeping rel's list."""
+    name = name or os.path.basename(path)
+    have = release_asset_list(repo, rel)
+    existing = [x for x in have if x["name"] == name]
+    a = publish.upload_asset(repo, rel, path, name=name, have=existing)
+    have[:] = [x for x in have if x["name"] != name] + [a]
+    return a
+
+
+def state_assets(a, pc):
+    """{name: asset} of the state release (one API request, kept on `a`), {} without one."""
+    if getattr(a, "_state_assets", None) is None:
+        rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
+        a._state_assets = release_asset_map(a.repo, rel) if rel else {}
+    return a._state_assets
+
+
+def state_json(a, pc, name):
+    """A small JSON asset of the state release (public URL)."""
+    return json.loads(publish.download_release_asset(a.repo, pc["state_release"], name))
 
 
 def read_latest(root, repo):
@@ -172,13 +253,19 @@ def read_latest(root, repo):
 
 
 def restore_idents(a, pc, state, rid, hxb_sha):
-    """The identity state saved for the .hxb with this sha256 -> state/<id>.idents. True if restored."""
-    rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
-    names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
+    """The identity state saved for the .hxb with this sha256 -> state/<id>.idents. (True if
+    restored, the state release's assets). Without it the build only makes a larger hxb patch
+    once, so any failure here, a transient one too, just skips it (the state release lookup
+    itself raises: restore_osm needs it)."""
+    names = state_assets(a, pc)
     meta = names.get(f"{rid}.idents.json")
     ident = next((x for n, x in names.items() if n.startswith(f"{rid}.") and n.endswith(".idents")), None)
-    info = json.loads(publish.download_asset(a.repo, meta["id"])) if meta else None
-    if not info or not (ident or info.get("parts")):
+    try:
+        info = state_json(a, pc, meta["name"]) if meta else None
+    except Exception as e:
+        print(f"::warning::identity state metadata unreadable ({e}); building without it (larger hxb patch once)")
+        return False, names
+    if not isinstance(info, dict) or not (ident or info.get("parts")):
         print("::notice::no identity state saved; building without it (larger hxb patch once)")
         return False, names
     if info.get("hxb_sha256") != hxb_sha:
@@ -189,7 +276,7 @@ def restore_idents(a, pc, state, rid, hxb_sha):
         if fe["sha256"]:
             p = get_state_file(a.repo, pc["state_release"], fe, state)
         else:  # older metadata without sha256
-            gh_download(a.repo, pc["state_release"], [fe["name"]], state)
+            fetch_assets(a.repo, pc["state_release"], [fe["name"]], state)
             p = os.path.join(state, fe["name"])
             if os.path.getsize(p) != fe["size"]:
                 raise RuntimeError("wrong size")
@@ -206,37 +293,48 @@ def restore_osm(a, pc, names, dest, rid):
     meta = names.get(f"{rid}.osm.pbf.json")
     info = None
     if meta:
-        info = json.loads(publish.download_asset(a.repo, meta["id"]))
+        # A damaged state is ignored (the anchor downloads an extract); a transient failure fails
+        # the job: losing the state for it costs an extract download, or a skipped build for a
+        # region cut from a larger extract.
         try:
+            info = state_json(a, pc, meta["name"])
             get_state_file(a.repo, pc["state_release"], {"name": f"{rid}.osm.pbf", "size": info.get("size"), "sha256": info.get("sha256"),
                                                          "parts": info.get("parts")}, os.path.join(dest, "state"))
+        except publish.TransientError:
+            raise
         except Exception as e:
             print(f"::warning::the saved OSM state is unusable ({e}); ignoring it")
             info = None
     cov = names.get(f"{rid}.coverage.geojson")
     if info and cov:
-        gh_download(a.repo, pc["state_release"], [cov["name"]], os.path.join(dest, "state"))
+        fetch_assets(a.repo, pc["state_release"], [cov["name"]], os.path.join(dest, "state"))
     if info and info.get("pending_nodes") and getattr(a, "mode", "") == "anchor":
         # Nodes the saved PBF still lacks at its edge (API budget): the anchor asks again.
         with open(os.path.join(dest, "state", f"{rid}.pending-nodes"), "w") as f:
             f.write("".join(f"{i}\n" for i in info["pending_nodes"]))
     dmeta, tar = names.get(f"{rid}.diffs.json"), names.get(f"{rid}.diffs.tar")
     if dmeta or tar:
-        # (Also without a PBF: diffs seeded for a first build from an extract.)
+        # (Also without a PBF: diffs seeded for a first build from an extract.) Only a cache: a
+        # damaged one is skipped (the build downloads the diffs again).
         import tarfile
         d = os.path.join(dest, "diffs")
         os.makedirs(d, exist_ok=True)
-        if dmeta:
-            tp = get_state_file(a.repo, pc["state_release"], json.loads(publish.download_asset(a.repo, dmeta["id"])), dest)
-        else:
-            gh_download(a.repo, pc["state_release"], [tar["name"]], dest)
-            tp = os.path.join(dest, tar["name"])
-        with tarfile.open(tp) as t:
-            members = [m for m in t.getmembers() if m.isfile() and all(c.isdigit() or c in "/." or c.isalpha() for c in m.name)
-                       and not m.name.startswith("/") and ".." not in m.name and (m.name.endswith(".osc.gz") or m.name.endswith(".state.txt"))]
-            t.extractall(d, members=members, filter="data")
-        os.remove(tp)
-        print(f"restored {len(members)} diff / state files" + (f" after sequence {info.get('sequence')}" if info else ""))
+        try:
+            if dmeta:
+                tp = get_state_file(a.repo, pc["state_release"], state_json(a, pc, dmeta["name"]), dest)
+            else:
+                fetch_assets(a.repo, pc["state_release"], [tar["name"]], dest)
+                tp = os.path.join(dest, tar["name"])
+            with tarfile.open(tp) as t:
+                members = [m for m in t.getmembers() if m.isfile() and all(c.isdigit() or c in "/." or c.isalpha() for c in m.name)
+                           and not m.name.startswith("/") and ".." not in m.name and (m.name.endswith(".osc.gz") or m.name.endswith(".state.txt"))]
+                t.extractall(d, members=members, filter="data")
+            os.remove(tp)
+            print(f"restored {len(members)} diff / state files" + (f" after sequence {info.get('sequence')}" if info else ""))
+        except publish.TransientError:
+            raise
+        except Exception as e:
+            print(f"::warning::the saved minute diffs are unusable ({e}); the build fetches them again")
     return info
 
 
@@ -268,7 +366,7 @@ def rebuild(a, builds, bid, dest, cache):
             for tb, p in steps:
                 pp = os.path.join(pd, p["name"])
                 if not os.path.isfile(pp):
-                    gh_download(a.repo, by[tb]["release"], [p["name"]], pd)
+                    fetch_assets(a.repo, by[tb]["release"], [p["name"]], pd)
                 ps.append(pp)
             subprocess.run([a.bin, "patch", "chain", kind, sp, *ps, "-o", out], check=True, stdout=subprocess.DEVNULL)
         if sha256_file(out) != fe["sha256"]:
@@ -284,8 +382,7 @@ def fetch_graph(a, pc, entry, rid):
     def fresh(why):
         # A fresh epoch (no bases), but the OSM state carries over: the region keeps rolling
         # forward (a cut region has no extract to download; others resync only by resync_days).
-        rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
-        names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
+        names = state_assets(a, pc)
         return {"epoch": None, "epoch_started": None, "bases": [], "idents": False, "why": why,
                 "mode": "anchor", "build": patch_graph.build_id(a.timestamp), "level": len(pc["levels"]), "head": None,
                 "pbf": restore_osm(a, pc, names, a.dest, rid)}
@@ -336,24 +433,27 @@ def put_state_file(repo, tag, rel, path):
     """Uploads `path` to the state release (as parts when over GitHub's asset limit), replacing
     the previous file of that name and its parts. Returns its entry {name, size, sha256[, parts]}."""
     name = os.path.basename(path)
-    for x in publish.list_assets(repo, rel["id"]):
-        if x["name"] == name or x["name"].startswith(name + ".part"):
-            publish.delete_asset(repo, x)
+    delete_state_assets(repo, rel, lambda n: n == name or n.startswith(name + ".part"))
     fe = {"name": name, "size": os.path.getsize(path), "sha256": sha256_file(path)}
     parts = split.split(path)
     if parts:
         fe["parts"] = parts
-    # One call for all parts: gh uploads the files of one call concurrently (Germany's PBF: 3 parts).
-    publish.gh(["release", "upload", tag, *[os.path.join(os.path.dirname(path), x["name"]) for x in split.assets(fe)], "--repo", repo, "--clobber"])
-    for x in parts or []:
-        os.remove(os.path.join(os.path.dirname(path), x["name"]))
+    if parts:
+        # One call for all parts: gh uploads the files of one call concurrently (Germany's PBF: 3 parts).
+        publish.gh(["release", "upload", tag, *[os.path.join(os.path.dirname(path), x["name"]) for x in split.assets(fe)], "--repo", repo, "--clobber"])
+        # The re-read (if any later step needs it) picks up the new part assets.
+        rel["assets"] = None
+        for x in parts:
+            os.remove(os.path.join(os.path.dirname(path), x["name"]))
+    else:
+        upload_state_asset(repo, rel, path, name=name)
     return fe
 
 
 def get_state_file(repo, tag, fe, d):
     """Downloads a state file (its parts, joined) into d; checks size and sha256."""
     os.makedirs(d, exist_ok=True)
-    gh_download(repo, tag, [x["name"] for x in split.assets(fe)], d)
+    fetch_assets(repo, tag, [x["name"] for x in split.assets(fe)], d)
     return split.join(d, fe)
 
 
@@ -394,6 +494,8 @@ def cmd_fetch(a):
             print(f"{rid}: {out['why']}; identity state: {'yes' if out['idents'] else 'no'}; OSM state: "
                   f"{('sequence ' + str(out['pbf'].get('sequence'))) if out.get('pbf') else 'none'}")
             return
+    except publish.TransientError:
+        raise
     except Exception as e:
         print(f"::warning::{rid}: patch graph bases failed ({e}); trying the release bases")
         for x in ("prev", "state", "diffs", "full", "patches"):
@@ -421,33 +523,16 @@ def cmd_fetch(a):
             os.makedirs(state, exist_ok=True)
             shutil.copyfile(out["bases"][0]["hxb"], os.path.join(state, f"{rid}.hxb"))
             # Identity state of the newest base, if the state release has the one built with it.
-            rel = state_release(a.repo, pc["state_release"]) if pc["state_release"] else None
-            names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
-            meta = names.get(f"{rid}.idents.json")
-            ident = next((x for n, x in names.items() if n.startswith(f"{rid}.") and n.endswith(".idents")), None)
-            if meta and ident:
-                info = json.loads(publish.download_asset(a.repo, meta["id"]))
-                if info.get("hxb_sha256") == out["bases"][0]["hxb_sha256"]:
-                    gh_download(a.repo, pc["state_release"], [ident["name"]], state)
-                    os.replace(os.path.join(state, ident["name"]), os.path.join(state, f"{rid}.idents"))
-                    if os.path.getsize(os.path.join(state, f"{rid}.idents")) == info.get("size"):
-                        out["idents"] = True
-                    else:
-                        os.remove(os.path.join(state, f"{rid}.idents"))
-                        print("::warning::identity state has the wrong size; building without it")
-                else:
-                    print(f"::warning::identity state belongs to another build ({info.get('hxb_sha256', '')[:12]}); building without it (larger hxb patch once)")
-            else:
-                print("::notice::no identity state saved; building without it (larger hxb patch once)")
+            out["idents"], _ = restore_idents(a, pc, state, rid, out["bases"][0]["hxb_sha256"])
         if a.mode in ("anchor", "hourly") and pc["hourly"] and pc["state_release"]:
-            rel = state_release(a.repo, pc["state_release"])
-            names = {x["name"]: x for x in (publish.list_assets(a.repo, rel["id"]) if rel else [])}
-            out["pbf"] = restore_osm(a, pc, names, a.dest, rid)
+            out["pbf"] = restore_osm(a, pc, state_assets(a, pc), a.dest, rid)
             out["mode"] = "anchor"
             out["build"] = patch_graph.build_id(a.timestamp) if a.timestamp else None
             out["level"] = len(pc["levels"])
             out["head"] = None
-    except Exception as e:
+    except publish.TransientError:
+        raise
+    except Exception as e:  # a damaged or vanished base: a fresh epoch (not for transient failures, above)
         print(f"::warning::{rid}: no patch bases ({e}); building a fresh epoch")
         shutil.rmtree(os.path.join(a.dest, "prev"), ignore_errors=True)
         shutil.rmtree(os.path.join(a.dest, "state"), ignore_errors=True)
@@ -497,13 +582,12 @@ def cmd_save(a):
         if rel is None:
             sys.exit(f"could not create the release {tag}")
     # The metadata first (removing it invalidates the old idents), then the idents, then it again.
-    for x in publish.list_assets(a.repo, rel["id"]):
-        if x["name"] == f"{rid}.idents.json":
-            publish.delete_asset(a.repo, x)
+    # (The release object just read holds its assets: no listing.)
+    delete_state_assets(a.repo, rel, lambda n: n == f"{rid}.idents.json")
     info |= put_state_file(a.repo, tag, rel, p)
     with open(meta, "w") as f:
         json.dump(info, f)
-    publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
+    upload_state_asset(a.repo, rel, meta)
     print("saved")
     save_osm(a, rel, tag, rid)
 
@@ -520,10 +604,10 @@ def save_osm(a, rel, tag, rid):
             m = json.load(f)
     if m.get("source_extract") and not a.extract:
         a.extract = m["source_extract"]
-    assets = {x["name"]: x for x in publish.list_assets(a.repo, rel["id"])}
+    assets = release_asset_map(a.repo, rel)
     old = None
     if f"{rid}.osm.pbf.json" in assets:
-        old = json.loads(publish.download_asset(a.repo, assets[f"{rid}.osm.pbf.json"]["id"]))
+        old = json.loads(publish.download_release_asset(a.repo, tag, f"{rid}.osm.pbf.json"))
     # A daily anchor saves the rolled-forward PBF when there is none, after a new extract, or
     # when the saved one is older than pbf_save_days (until then the next builds roll the saved
     # PBF forward with the diffs since: one big upload a week instead of one a day).
@@ -564,8 +648,7 @@ def save_osm(a, rel, tag, rid):
         os.makedirs(a.state, exist_ok=True)
         meta = os.path.join(a.state, f"{rid}.osm.pbf.json")
         print(f"saving the OSM state {os.path.basename(pbf)} ({publish.human_mb(info['size'])}, sequence {info['sequence']})")
-        if f"{rid}.osm.pbf.json" in assets:
-            publish.delete_asset(a.repo, assets[f"{rid}.osm.pbf.json"])
+        delete_state_assets(a.repo, rel, lambda n: n == f"{rid}.osm.pbf.json")
         fe = put_state_file(a.repo, tag, rel, pbf)
         info["parts"] = fe.get("parts")
         # Nodes still missing at the edge (the builder's list): asked for by the next anchors.
@@ -577,7 +660,7 @@ def save_osm(a, rel, tag, rid):
             put_state_file(a.repo, tag, rel, cov)
         with open(meta, "w") as f:
             json.dump(info, f)
-        publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
+        upload_state_asset(a.repo, rel, meta)
         base_seq = info["sequence"]
     else:
         base_seq = old.get("sequence")
@@ -598,18 +681,14 @@ def save_osm(a, rel, tag, rid):
                         n += 1
         print(f"saving {n} diff / state files after sequence {base_seq} ({publish.human_mb(os.path.getsize(tp))})")
         if n == 0:
-            for x in publish.list_assets(a.repo, rel["id"]):
-                if x["name"] in (f"{rid}.diffs.json", f"{rid}.diffs.tar"):
-                    publish.delete_asset(a.repo, x)
+            delete_state_assets(a.repo, rel, lambda x: x in (f"{rid}.diffs.json", f"{rid}.diffs.tar"))
             return
-        for x in publish.list_assets(a.repo, rel["id"]):
-            if x["name"] == f"{rid}.diffs.json":
-                publish.delete_asset(a.repo, x)
+        delete_state_assets(a.repo, rel, lambda x: x == f"{rid}.diffs.json")
         fe = put_state_file(a.repo, tag, rel, tp)
         dm = os.path.join(a.state, f"{rid}.diffs.json")
         with open(dm, "w") as f:
             json.dump(fe | {"after": base_seq}, f)
-        publish.gh(["release", "upload", tag, dm, "--repo", a.repo, "--clobber"])
+        upload_state_asset(a.repo, rel, dm)
 
 
 def pbf_header(pbf):
@@ -635,9 +714,7 @@ def cmd_seed(a):
             "sha256": sha256_file(a.pbf), "size": os.path.getsize(a.pbf), "saved": now_utc().strftime("%Y-%m-%dT%H:%M:%SZ"),
             "extract_source": a.source, "extract_sequence": hdr.get("sequence"), "extract_timestamp": hdr.get("timestamp"),
             "pending_nodes": []}  # cut with complete ways: nothing missing at the edge
-    for x in publish.list_assets(a.repo, rel["id"]):
-        if x["name"] == f"{rid}.osm.pbf.json":
-            publish.delete_asset(a.repo, x)
+    delete_state_assets(a.repo, rel, lambda n: n == f"{rid}.osm.pbf.json")
     d = os.path.dirname(os.path.abspath(a.pbf))
     target = os.path.join(d, f"{rid}.osm.pbf")
     if os.path.abspath(a.pbf) != target:
@@ -650,7 +727,7 @@ def cmd_seed(a):
     meta = os.path.join(d, f"{rid}.osm.pbf.json")
     with open(meta, "w") as f:
         json.dump(info, f)
-    publish.gh(["release", "upload", tag, meta, "--repo", a.repo, "--clobber"])
+    upload_state_asset(a.repo, rel, meta)
     print(f"{rid}: base seeded ({publish.human_mb(info['size'])}, {info['timestamp']}, from {a.source})")
 
 
@@ -686,7 +763,13 @@ def main():
     sd.add_argument("--coverage", required=True)
     sd.add_argument("--source", default="openstreetmap.fr-europe")
     a = ap.parse_args()
-    {"fetch": cmd_fetch, "save": cmd_save, "seed": cmd_seed}[a.cmd](a)
+    try:
+        {"fetch": cmd_fetch, "save": cmd_save, "seed": cmd_seed}[a.cmd](a)
+    except publish.TransientError as e:
+        # Failing is the safe answer to a rate limit / outage: the next run retries. (fetch: a
+        # fallback to a fresh epoch would cost every client a full download.)
+        print(f"::error::{a.region}: transient GitHub / network failure: {e}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

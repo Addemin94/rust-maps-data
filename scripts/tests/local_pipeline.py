@@ -7,16 +7,20 @@ from the sources (gently: an extract only for an anchor without OSM state, each 
 
 One call = one workflow run (check -> prepare -> build per region -> publish). The fake GitHub
 lives in W/gh; `fake_gh.py serve PORT` (FAKE_GH_ROOT=W/gh) serves it to `rust-maps update
---base-url http://127.0.0.1:PORT`. The config is pipeline/regions.json with patches.hourly on
+--base-url http://127.0.0.1:PORT`. The run starts one itself for the scripts' public release
+downloads (RELEASES_DOWNLOAD_BASE, publish.release_url). The config is pipeline/regions.json with patches.hourly on
 and the region enabled (written to W/regions.json).
 """
 
 import argparse
+import atexit
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.dirname(HERE)
@@ -63,6 +67,19 @@ def main():
     os.chmod(os.path.join(shim, "gh"), 0o755)
     env = dict(os.environ, PATH=shim + os.pathsep + os.environ["PATH"], FAKE_GH_ROOT=gh, GH_TOKEN="local")
     env.pop("GITHUB_ACTIONS", None)
+    # The release download URLs (published assets are fetched from them, not through `gh`).
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        port = so.getsockname()[1]
+    srv = subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "fake_gh.py"), "serve", str(port)], env=env)
+    atexit.register(srv.terminate)
+    for _ in range(50):
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            break
+        except OSError:
+            time.sleep(0.1)
+    env["RELEASES_DOWNLOAD_BASE"] = f"http://127.0.0.1:{port}/releases/download"
     with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
         cfg = json.load(f)
     cfg["data_repo"] = REPO

@@ -331,8 +331,12 @@ releases; hourly regions from the patch graph (below).
 1. `scripts/builder_state.py fetch` picks the bases, downloads their files and the identity state
    of the newest one (release `builder-state`, asset `<id>.<tol>.idents` + `<id>.idents.json`,
    used only when its recorded hxb sha256 is the base's). No bases (first build, new
-   `pipeline_version`, an epoch older than `patches.epoch_max_days`, a failure): a fresh epoch, no
-   patches.
+   `pipeline_version`, an epoch older than `patches.epoch_max_days`, a missing or damaged base): a
+   fresh epoch, no patches. A transient failure (API rate limit, 5xx, timeout, connection error)
+   fails the job instead (the next run retries): a fresh epoch costs every client a full download.
+   Manifests are read newest first and only until the bases are found; all release assets come from
+   their public download URLs, which do not count against the GITHUB_TOKEN's ~1,000 API requests
+   per hour that every region job of a run shares (`scripts/publish.py` "API budget").
 2. `build_region.py --builder-dir` runs `rust-maps builder ... --patch-from <base>/<id>.<tol>.hxb
    ... <convert options>`: the files are encoded against the newest base's epoch (unchanged blocks
    keep their bytes), the route graph keeps the newest base's overlay partition (re-partitioned

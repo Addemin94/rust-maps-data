@@ -142,7 +142,8 @@ OSM_STATE = {}
 
 def osm_state(cfg, rid):
     """The region's saved OSM state (builder-state `<id>.osm.pbf.json`: sequence, timestamp,
-    base_url), or None. One asset listing per run."""
+    base_url), or None. One API request per run (the state release); the files from their public
+    download URLs."""
     if "assets" not in OSM_STATE:
         OSM_STATE["assets"] = {}
         try:
@@ -150,17 +151,27 @@ def osm_state(cfg, rid):
             import publish
             OSM_STATE["publish"] = publish
             tag = ((cfg.get("patches") or {}).get("state_release")) or "builder-state"
+            OSM_STATE["tag"] = tag
             rel = publish.api_get(f"repos/{cfg['data_repo']}/releases/tags/{tag}")
             if rel and rel.get("id"):
-                OSM_STATE["assets"] = {x["name"]: x for x in publish.list_assets(cfg["data_repo"], rel["id"])}
+                # The release object holds its assets: one request, no listing.
+                have = rel["assets"] if rel.get("assets") is not None else publish.list_assets(cfg["data_repo"], rel["id"])
+                OSM_STATE["assets"] = {x["name"]: x for x in have}
         except Exception as e:  # no state known: the extract's time is used
+            pub = OSM_STATE.get("publish")
+            if pub is not None and isinstance(e, pub.TransientError):
+                raise  # a rate limit / outage: fail the check job (the next run retries)
             print(f"::warning::builder state unreadable ({e})")
     a = OSM_STATE["assets"].get(f"{rid}.osm.pbf.json")
     if not a:
         return None
     try:
-        return json.loads(OSM_STATE["publish"].download_asset(cfg["data_repo"], a["id"]))
-    except Exception:
+        # The public download URL: no API request per region.
+        return json.loads(OSM_STATE["publish"].download_release_asset(cfg["data_repo"], OSM_STATE["tag"], a["name"]))
+    except Exception as e:
+        pub = OSM_STATE.get("publish")
+        if pub is not None and isinstance(e, pub.TransientError):
+            raise  # a rate limit / outage: fail the check job (the next run retries)
         return None
 
 

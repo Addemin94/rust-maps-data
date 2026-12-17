@@ -22,7 +22,9 @@ each `bin-*` release holds `rust-maps-<version>-<target>.tar.gz` per target, `SH
       commit and formats. Writes `bin_dir=` to $GITHUB_OUTPUT.
 
 Uses `gh` (GH_TOKEN) for the GitHub API; without a usable `gh`, reads fall back to the public,
-unauthenticated API (published releases only). Standard-library Python (`python3 -I`).
+unauthenticated API (published releases only). A published release's assets are downloaded from
+their public URLs (no API request: every region job fetches the binaries, and the token's hourly
+budget is shared by all of them); a draft's through the API. Standard-library Python (`python3 -I`).
 """
 
 import argparse
@@ -34,8 +36,10 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import urllib.error
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import publish  # noqa: E402  (public release downloads, retried)
 
 TAG_RE = re.compile(r"bin-[0-9A-Za-z.+-]{1,100}")
 SUFFIX_RE = re.compile(r"[0-9A-Za-z.]{0,32}")
@@ -49,29 +53,11 @@ UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
 
 # ---- GitHub API (tests replace these) ----
 
-def _gh(args, binary=False):
-    return subprocess.run(["gh", *args], capture_output=True, text=not binary)
-
-
 def api_get(path):
-    """GET https://api.github.com/<path> as JSON; None on 404."""
-    try:
-        p = _gh(["api", "-H", "Accept: application/vnd.github+json", path])
-        if p.returncode == 0:
-            return json.loads(p.stdout)
-        if "HTTP 404" in p.stderr:
-            return None
-        err = p.stderr.strip()
-    except FileNotFoundError:
-        err = "gh not installed"
-    try:
-        req = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        raise RuntimeError(f"GET {path}: gh failed ({err}); public API HTTP {e.code}")
+    """GET https://api.github.com/<path> as JSON; None on 404. Shares publish.api_get's
+    classification: a rate limit, 5xx or network failure raises TransientError (never a silent
+    public-API fallback that hides drafts or turns a transient failure into "no release")."""
+    return publish.api_get(path)
 
 
 def list_releases(repo):
@@ -84,8 +70,12 @@ def list_releases(repo):
         page += 1
 
 
-def download_asset(repo, asset, dest):
-    """Writes the asset's bytes to dest (through the API, so drafts work with a write token)."""
+def download_asset(repo, asset, dest, rel=None):
+    """Writes the asset's bytes to dest: from its public URL when `rel` (its release) is published,
+    else through the API (drafts work with a write token)."""
+    if rel is not None and not rel.get("draft"):
+        publish.download_release_asset(repo, rel["tag_name"], asset["name"], dest)
+        return
     with open(dest, "wb") as f:
         try:
             p = subprocess.run(["gh", "api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}"],
@@ -190,8 +180,8 @@ def resolve(repo, spec, suffix, workdir):
         raise ValueError(f"bad tag {tag!r}")
     os.makedirs(workdir, exist_ok=True)
     sums_p, bj_p = os.path.join(workdir, "SHA256SUMS"), os.path.join(workdir, "binaries.json")
-    download_asset(repo, asset(rel, "SHA256SUMS"), sums_p)
-    download_asset(repo, asset(rel, "binaries.json"), bj_p)
+    download_asset(repo, asset(rel, "SHA256SUMS"), sums_p, rel)
+    download_asset(repo, asset(rel, "binaries.json"), bj_p, rel)
     sums = parse_sums(read_text(sums_p))
     if sums.get("binaries.json") != sha256_file(bj_p):
         raise ValueError(f"{tag}: binaries.json does not match SHA256SUMS")
@@ -258,12 +248,18 @@ def fetch(repo, resolved, target, dest, run_version=True):
     want = resolved["targets"][target]
     if not re.fullmatch(r"rust-maps-[0-9A-Za-z._+-]+\.tar\.gz", want["asset"]):
         raise ValueError(f"bad asset name {want['asset']!r}")
-    rel = pick_release(list_releases(repo), tag)
     dl = os.path.join(dest, "download")
     os.makedirs(dl, exist_ok=True)
     tar_p, sums_p = os.path.join(dl, want["asset"]), os.path.join(dl, "SHA256SUMS")
-    download_asset(repo, asset(rel, "SHA256SUMS"), sums_p)
-    download_asset(repo, asset(rel, want["asset"]), tar_p)
+    if resolved.get("draft"):
+        # A draft release is only visible to a write token: list it and download through the API.
+        rel = pick_release(list_releases(repo), tag)
+        download_asset(repo, asset(rel, "SHA256SUMS"), sums_p, rel)
+        download_asset(repo, asset(rel, want["asset"]), tar_p, rel)
+    else:
+        # Published: no API call at all (every region job downloads these).
+        publish.download_release_asset(repo, tag, "SHA256SUMS", sums_p)
+        publish.download_release_asset(repo, tag, want["asset"], tar_p)
     got = sha256_file(tar_p)
     listed = parse_sums(read_text(sums_p)).get(want["asset"])
     if got != listed or got != want["sha256"] or os.path.getsize(tar_p) != want["size"]:

@@ -51,6 +51,14 @@ was verified, so a failed or cancelled run never leaves a published, incomplete 
 
 Uses `gh` (GH_TOKEN = the workflow's GITHUB_TOKEN with contents: write). With --dry-run nothing
 is written; reads fall back to the public, unauthenticated API when `gh` is not usable.
+
+API budget: the GITHUB_TOKEN has ~1,000 REST requests per hour for the whole repository, shared by
+every region job of a run. Published release assets are therefore downloaded from their public
+URLs (https://github.com/<repo>/releases/download/<tag>/<name>: no token, not counted;
+`download_release_asset`), only draft assets through the API; a release's assets come from the
+release object itself (one request, `list_assets`). A transient failure (rate limit, 5xx,
+timeout, connection error) raises `TransientError`: callers let it fail the job (the next run
+retries) instead of treating it as "missing"; HTTP 404 raises `MissingAsset`.
 """
 
 import argparse
@@ -60,11 +68,15 @@ import glob
 import hashlib
 import json
 import os
+import http.client
 import re
+import shutil
+import socket
 import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -75,26 +87,143 @@ KINDS = ("hxb", "route", "areas", "search")
 COMBINED = ("manifest.json", "SHA256SUMS")
 STALE_DRAFT_S = 24 * 3600
 RETRY_SLEEP = [10, 30, 60]  # between upload attempts (tests set this to zeros)
+DL_RETRY_SLEEP = [5, 20, 60]  # between attempts of a public download (tests set this to zeros)
+UA = "rust-maps-data-pipeline/1 (+https://github.com/Addemin94/rust-maps-data)"
+
+
+# ---- errors ----
+
+class TransientError(RuntimeError):
+    """A failure a later run will likely not see: an API rate limit (HTTP 403 / 429), a server
+    error (5xx), a timeout or a connection error. Never to be read as "missing": it fails the job
+    and the next run retries (a fallback such as a fresh epoch would cost every client a full
+    download)."""
+
+
+class MissingAsset(RuntimeError):
+    """A release asset (or release) that is not there: HTTP 404 / 410."""
+
+
+_TRANSIENT_GH = re.compile(r"rate limit|HTTP (?:408|429|5\d\d)|timed? ?out|connection (?:reset|refused|closed)|\bEOF\b|"
+                           r"TLS handshake|no such host|temporary failure|server error|try again later", re.I)
+
+
+def transient_gh(stderr):
+    """True when a failed `gh` call's stderr names a transient cause (rate limit, 429, 5xx, network)."""
+    return bool(_TRANSIENT_GH.search(stderr or ""))
+
+
+def is_transient(e):
+    """True for errors worth retrying later: TransientError, HTTP 408 / 429 / 5xx, HTTP 403 for a
+    rate limit, timeouts and connection errors. HTTP 404 and corrupt data are not."""
+    if isinstance(e, TransientError):
+        return True
+    if isinstance(e, MissingAsset):
+        return False
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code in (408, 429) or e.code >= 500:
+            return True
+        if e.code == 403:
+            hdrs = e.headers or {}
+            return hdrs.get("X-RateLimit-Remaining") == "0" or bool(hdrs.get("Retry-After")) or "rate limit" in str(e.reason or "").lower()
+        return False
+    return isinstance(e, (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError, http.client.HTTPException))
 
 
 # ---- GitHub API helpers (shared shape with update_latest.py; scripts stay standalone for python3 -I) ----
 
+# ---- rate limits ----
+
+RATE_WAIT_MAX = 150  # s: a rate limit is waited out only when it resets this soon; else fail fast
+SECONDARY_WAIT = 60  # s: a secondary rate limit (requests left, too many at once) is waited out once
+
+
+def rate_limit_status():
+    """(remaining, reset as epoch seconds) of the token's core REST limit, from `gh api
+    rate_limit` (that endpoint does not count against it), or None when unknown."""
+    try:
+        p = subprocess.run(["gh", "api", "rate_limit"], capture_output=True, text=True, timeout=30)
+        if p.returncode == 0:
+            c = json.loads(p.stdout)["resources"]["core"]
+            return int(c["remaining"]), int(c["reset"])
+    except Exception:
+        pass
+    return None
+
+
+def rate_limit_pause(what, remaining=None, reset=None, retry_after=None):
+    """Called after a request hit a rate limit. Sleeps when the limit lifts within RATE_WAIT_MAX
+    seconds (the caller retries once); otherwise raises TransientError naming the reset time."""
+    now = time.time()
+    if retry_after is None and reset is None:
+        st = rate_limit_status()
+        if st:
+            remaining, reset = st
+    if retry_after is not None:
+        wait = retry_after
+    elif remaining == 0 and reset:
+        wait = reset - now + 5
+    else:  # a secondary limit (requests left) or nothing known
+        wait = SECONDARY_WAIT
+    if wait > RATE_WAIT_MAX:
+        until = time.strftime("%H:%M UTC", time.gmtime(now + wait))
+        raise TransientError(f"{what}: GitHub API rate limited until {until} (more than {RATE_WAIT_MAX} s away: not waiting; "
+                             "the next run retries)")
+    print(f"::warning::{what}: GitHub API rate limited; waiting {max(1, wait):.0f} s for the reset", flush=True)
+    time.sleep(max(1, wait))
+
+
+def _gh_rate_limited(stderr):
+    """(rate limited?, remaining, reset). `gh release upload/download` report a rate-limited
+    release lookup as "release not found": a 403 / not-found is checked against the limit."""
+    if re.search(r"rate limit", stderr or "", re.I):
+        return True, None, None
+    if re.search(r"release not found|HTTP 403", stderr or "", re.I):
+        st = rate_limit_status()
+        if st and st[0] == 0:
+            return True, st[0], st[1]
+    return False, None, None
+
+
+def _gh_run(args, input_=None, text=True):
+    """Runs gh; a rate-limited call is retried once after a short wait for the reset, or raises
+    TransientError ("rate limited until HH:MM UTC") when the reset is far."""
+    what = f"gh {' '.join(args[:4])}"
+    for attempt in (1, 2):
+        p = subprocess.run(["gh", *args], input=input_, capture_output=True, text=text)
+        if p.returncode == 0:
+            return p
+        err = p.stderr if text else p.stderr.decode("utf-8", "replace")
+        limited, remaining, reset = _gh_rate_limited(err)
+        if not limited:
+            return p
+        if attempt == 2:
+            raise TransientError(f"{what}: GitHub API rate limited: {err.strip()[-300:]}")
+        rate_limit_pause(what, remaining, reset)
+    return p
+
+
 def gh(args, input_=None, check=True):
-    p = subprocess.run(["gh", *args], input=input_, capture_output=True, text=True)
+    """Runs gh. A rate limit raises TransientError even with check=False (see _gh_run)."""
+    p = _gh_run(args, input_)
     if check and p.returncode != 0:
-        raise RuntimeError(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.strip()}")
+        err = TransientError if transient_gh(p.stderr) else RuntimeError
+        raise err(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.strip()}")
     return p
 
 
 def gh_bytes(args):
-    p = subprocess.run(["gh", *args], capture_output=True)
+    p = _gh_run(args, text=False)
     if p.returncode != 0:
-        raise RuntimeError(f"gh {' '.join(args[:4])}: exit {p.returncode}: {p.stderr.decode('utf-8', 'replace').strip()}")
+        msg = p.stderr.decode("utf-8", "replace").strip()
+        err = MissingAsset if "HTTP 404" in msg else TransientError if transient_gh(msg) else RuntimeError
+        raise err(f"gh {' '.join(args[:4])}: exit {p.returncode}: {msg}")
     return p.stdout
 
 
 def api_get(path):
-    """GET https://api.github.com/<path> as JSON; None on 404."""
+    """GET https://api.github.com/<path> as JSON; None on 404. Raises TransientError for a rate
+    limit / server / network failure."""
     try:
         p = gh(["api", "-H", "Accept: application/vnd.github+json", path], check=False)
         if p.returncode == 0:
@@ -104,15 +233,22 @@ def api_get(path):
         err = p.stderr.strip()
     except FileNotFoundError:
         err = "gh not installed"
+    if transient_gh(err):
+        raise TransientError(f"GET {path}: gh failed ({err})")
     # Fallback: public, unauthenticated API (read-only; fine for a public data repo).
     try:
-        req = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": "rust-maps-pipeline"})
+        req = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json", "User-Agent": UA})
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
-        raise RuntimeError(f"GET {path}: gh failed ({err}); public API HTTP {e.code}")
+        cls = TransientError if transient_gh(err) or is_transient(e) else RuntimeError
+        raise cls(f"GET {path}: gh failed ({err}); public API HTTP {e.code}")
+    except Exception as e:
+        if transient_gh(err) or is_transient(e):
+            raise TransientError(f"GET {path}: gh failed ({err}); public API: {e}") from e
+        raise
 
 
 def api_write(method, path, body=None, check=True):
@@ -148,11 +284,112 @@ def find_release(repo, tag):
 
 
 def list_assets(repo, rel_id):
-    return paged(f"repos/{repo}/releases/{rel_id}/assets")
+    """A release's assets, from the release object: one request (the asset listing endpoint takes
+    one per 100 assets; the object holds them all: checked against the listing at 555 assets)."""
+    r = api_get(f"repos/{repo}/releases/{rel_id}")
+    return list((r or {}).get("assets") or [])
 
 
 def download_asset(repo, asset_id):
+    """An asset's bytes through the API (counts against the API budget; drafts need it)."""
     return gh_bytes(["api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset_id}"])
+
+
+def upload_asset(repo, rel, path, name=None, have=None):
+    """Uploads `path` as asset `name` of the release `rel` (by its id: no tag lookup, unlike `gh
+    release upload <tag>`) through the uploads endpoint: one request, answered with the new asset
+    (state, size, digest). An asset of that name in `have` (the release's assets, when known) is
+    deleted first; when GitHub still reports one (HTTP 422), the assets are listed and it is
+    replaced. Rate limits: see _gh_run."""
+    name = name or os.path.basename(path)
+    url = f"https://uploads.github.com/repos/{repo}/releases/{rel['id']}/assets?name={urllib.parse.quote(name, safe='')}"
+    for x in have or []:
+        if x["name"] == name:
+            delete_asset(repo, x)
+    for attempt in (1, 2):
+        p = gh(["api", "-X", "POST", "-H", "Content-Type: application/octet-stream", url, "--input", path], check=False)
+        if p.returncode == 0:
+            return json.loads(p.stdout)
+        if attempt == 1 and ("HTTP 422" in p.stderr or "already_exists" in p.stderr):
+            for x in list_assets(repo, rel["id"]):
+                if x["name"] == name:
+                    delete_asset(repo, x)
+            continue
+        break
+    err = TransientError if transient_gh(p.stderr) else RuntimeError
+    raise err(f"upload {name} to release {rel.get('tag_name', rel['id'])}: exit {p.returncode}: {p.stderr.strip()[-300:]}")
+
+
+def release_url(repo, tag, name):
+    """The public download URL of a published release's asset. RELEASES_DOWNLOAD_BASE replaces
+    https://github.com/<repo>/releases/download (a local mirror: scripts/tests/fake_gh.py serve)."""
+    base = (os.environ.get("RELEASES_DOWNLOAD_BASE") or f"https://github.com/{repo}/releases/download").rstrip("/")
+    return f"{base}/{urllib.parse.quote(tag, safe='')}/{urllib.parse.quote(name, safe='')}"
+
+
+def open_url(url, timeout):
+    """urlopen with the pipeline's User-Agent (redirects followed); tests replace it."""
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout)
+
+
+def http_get(url, dest=None, timeout=300):
+    """GET a public URL into `dest` (written via dest.part) or as bytes. Transient failures (5xx,
+    429, a rate-limit 403, timeouts, connection errors, a short body) are retried with backoff
+    (DL_RETRY_SLEEP), then raise TransientError (any 403: a published asset is public); HTTP
+    404 / 410 raise MissingAsset; other HTTP errors RuntimeError."""
+    last = None
+    for attempt in range(len(DL_RETRY_SLEEP) + 1):
+        try:
+            with open_url(url, timeout) as r:
+                want = r.headers.get("Content-Length") if r.headers else None
+                if dest is None:
+                    body = r.read()
+                    got = len(body)
+                else:
+                    with open(dest + ".part", "wb") as f:
+                        shutil.copyfileobj(r, f, 1 << 20)
+                        got = f.tell()
+                if want is not None and got != int(want):
+                    raise TransientError(f"short body: {got} of {want} bytes")
+            if dest is None:
+                return body
+            os.replace(dest + ".part", dest)
+            return dest
+        except urllib.error.HTTPError as e:
+            e.close()
+            if e.code in (404, 410):
+                raise MissingAsset(f"{url}: HTTP {e.code}") from None
+            if not (e.code == 403 or is_transient(e)):  # a published asset is never forbidden: a limit
+                raise RuntimeError(f"{url}: HTTP {e.code}") from None
+            last = f"HTTP {e.code}"
+        except Exception as e:
+            if not is_transient(e):
+                raise
+            last = str(e) or type(e).__name__
+        if attempt < len(DL_RETRY_SLEEP):
+            print(f"  {url}: {last}; retrying in {DL_RETRY_SLEEP[attempt]} s", flush=True)
+            time.sleep(DL_RETRY_SLEEP[attempt])
+    if dest is not None and os.path.exists(dest + ".part"):
+        os.remove(dest + ".part")
+    raise TransientError(f"{url}: {last} (after {len(DL_RETRY_SLEEP) + 1} attempts)")
+
+
+def download_release_asset(repo, rel, name, dest=None):
+    """An asset of `rel` (a release object, or a tag string for a published release) into dest,
+    or its bytes: a published release's from its public URL (no API request), a draft's through
+    the API. Raises MissingAsset when the release has no such asset."""
+    tag = rel if isinstance(rel, str) else rel["tag_name"]
+    if isinstance(rel, dict) and rel.get("draft"):
+        a = next((x for x in rel.get("assets") or [] if x["name"] == name), None)
+        if a is None:
+            raise MissingAsset(f"draft {tag} has no asset {name}")
+        b = download_asset(repo, a["id"])
+        if dest is None:
+            return b
+        with open(dest, "wb") as f:
+            f.write(b)
+        return dest
+    return http_get(release_url(repo, tag, name), dest)
 
 
 def delete_asset(repo, asset):
@@ -361,8 +598,10 @@ def cmd_upload(a):
                 todo = [(n, s_, d) for n, s_, d, _ in bad]
             secs = time.time() - t0
             print(f"  uploaded {len(plan)} files ({human_mb(total)} in {secs:.0f} s, {total / 1e6 / max(secs, 0.1):.0f} MB/s)", flush=True)
-            # Final check of the whole set (a clobbering retry must not have removed anything).
-            have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
+            # Final check of the whole set after retries (a clobbering retry must not have removed
+            # anything); after a first attempt that delivered everything the listing above is it.
+            if attempt > 1:
+                have = {x["name"]: x for x in list_assets(a.repo, rel["id"])}
             bad = [f"{n}: {w}" for n, s_, d in plan if (w := asset_ok(have.get(n), s_, d))]
             if bad:
                 raise RuntimeError("after upload: " + "; ".join(bad))
@@ -771,12 +1010,12 @@ def thin_release(a, r, rids, epochs):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import hourly
     n = 0
-    assets = list_assets(a.repo, r["id"])
+    assets = r.get("assets") or list_assets(a.repo, r["id"])  # the release list's objects hold them
     for rid in rids:
         ma = next((x for x in assets if x["name"] == f"{rid}.manifest.json"), None)
         if ma is None:
             continue
-        m = json.loads(download_asset(a.repo, ma["id"]))
+        m = json.loads(download_release_asset(a.repo, r, ma["name"]))
         if m.get("hxb_epoch") != epochs.get(rid) or not m.get("build"):
             continue
         names = {x["name"] for x in split.full_assets(m)}
