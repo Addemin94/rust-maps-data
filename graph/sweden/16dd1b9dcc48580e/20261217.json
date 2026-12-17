@@ -407,6 +407,107 @@
    "sequenceNumber": 125024,
    "stream": "https://planet.openstreetmap.org/replication/hour",
    "timestamp": "2026-12-17T15:00:00Z"
+  },
+  {
+   "build": "20261217T2000Z",
+   "built": "2026-12-17T20:55:18Z",
+   "epoch": "16dd1b9dcc48580e",
+   "epoch_started": "2026-12-11T23:47:09Z",
+   "files": {
+    "areas": {
+     "name": "sweden.areas",
+     "sha256": "785ad90ae0b67b116a0043c7642cea47bdd854560749fa8020b58e5dfe3d1c11",
+     "size": 111982
+    },
+    "hxb": {
+     "name": "sweden.1m.hxb",
+     "sha256": "3381b7343933848279e651d30f40508d7959500e51fadf2735db175aca15d70a",
+     "size": 305104692
+    },
+    "route": {
+     "name": "sweden.route",
+     "sha256": "6eb2fe8fe0b15e32bb511c63e851ec74686006bbea91438949f0eff97a2afc38",
+     "size": 74696048
+    },
+    "search": {
+     "name": "sweden.search",
+     "sha256": "cb7ecf456419936c20b934b3e61b3fd268f77e2cfb97d3c2d2d8048503545f63",
+     "size": 56495382
+    }
+   },
+   "full": false,
+   "level": 0,
+   "patches": {
+    "areas": [
+     {
+      "base_sha256": "5a1fb8e28a910c6cd72b5ed3ac5305829712a8c36c3328286b06eef676ecfce2",
+      "from": "20261217T1500Z",
+      "name": "sweden.20261217T2000Z.areas.from-5a1fb8e28a91.patch",
+      "sha256": "f15354982d3311687632a97152668394f7d572ecb0a39607965548680710593c",
+      "size": 386
+     },
+     {
+      "base_sha256": "b4da42bddd2979f0200370cfee411c9886717a8342323bee65fa727bf6417e3b",
+      "from": "20261217T0200Z",
+      "name": "sweden.20261217T2000Z.areas.from-b4da42bddd29.patch",
+      "sha256": "76502c2fc01796bf5c933afb05d0983fae25eaf0d73dc53e4e12e8fc41c5f17a",
+      "size": 1596
+     }
+    ],
+    "hxb": [
+     {
+      "base_sha256": "9168c86a520367bdd65fa7d4e2f988ed233bbdc232a470b366fd722ef624e53b",
+      "from": "20261217T1500Z",
+      "name": "sweden.20261217T2000Z.1m.from-9168c86a5203.patch",
+      "sha256": "1d6afaaf9d024c1e15cf307edba91af0172dce6363c32524ddf92b7bbd42857e",
+      "size": 13777878
+     },
+     {
+      "base_sha256": "89ee668d4be78074f714da345a9ddaf5f83078f16f3226aa97ce697a2390d04b",
+      "from": "20261217T0200Z",
+      "name": "sweden.20261217T2000Z.1m.from-89ee668d4be7.patch",
+      "sha256": "902cba6337a4a29221aa8318c01ab7e852b1697e70cb71cc27a3e90d01fe4be4",
+      "size": 20478767
+     }
+    ],
+    "route": [
+     {
+      "base_sha256": "02516ef1d407cbf997ddf453757c11e7cde4cdb54bbb64567d34a8c4b22daf5c",
+      "from": "20261217T1500Z",
+      "name": "sweden.20261217T2000Z.route.from-02516ef1d407.patch",
+      "sha256": "9e13f84a6b77e883af167b873c0645caa0893a69842cd63d1605874fb02ee9ef",
+      "size": 922527
+     },
+     {
+      "base_sha256": "8be624e9ea7540b40663292f05a5fa464c7e407460bc0e55c1e0acaa0380628b",
+      "from": "20261217T0200Z",
+      "name": "sweden.20261217T2000Z.route.from-8be624e9ea75.patch",
+      "sha256": "2ac63a3050c860d10bcd47f63c88bf0b6206ce578f9c74d2f66eea345d99c758",
+      "size": 797994
+     }
+    ],
+    "search": [
+     {
+      "base_sha256": "7188638cfd24e83699f41a712a055d33593c626faef2e249867d5baedec9028f",
+      "from": "20261217T1500Z",
+      "name": "sweden.20261217T2000Z.search.from-7188638cfd24.patch",
+      "sha256": "c586afbcd569a609f8318313d5e279fe435eeb2177982e9bc1e0f668ca7315d4",
+      "size": 4489
+     },
+     {
+      "base_sha256": "ec66dd15ffc790c4e1e160ba00edf0b432e96cfa0fefbab3d125fd557c9329de",
+      "from": "20261217T0200Z",
+      "name": "sweden.20261217T2000Z.search.from-ec66dd15ffc7.patch",
+      "sha256": "c8d42080a99b9ec5b4342b2de605ad7d3faf257de912e2f285e6ac02955ea12f",
+      "size": 7875
+     }
+    ]
+   },
+   "region": "sweden",
+   "release": "patches-2026-12-17",
+   "sequenceNumber": 125029,
+   "stream": "https://planet.openstreetmap.org/replication/hour",
+   "timestamp": "2026-12-17T20:00:00Z"
   }
  ],
  "day": "20261217",
