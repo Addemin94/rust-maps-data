@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "repos": [
+    {
+      "name": "europe",
+      "repo": "Addemin94/rust-maps-data-europe"
+    }
+  ]
+}
