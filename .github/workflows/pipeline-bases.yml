@@ -20,9 +20,13 @@ on:
         type: string
         default: ""
       batch_size:
-        description: "Regions cut per pass over the extract (memory: ~4 GB for 24 countries)"
+        description: "At most this many regions per pass over the extract"
         type: number
         default: 20
+      batch_mb:
+        description: "At most this much region data per pass (MB, the regions' size_mb in pipeline/regions.json, 100 when unset): memory is ~3.4 GB of node bitmaps plus ~8 bytes per node of the batch (~140 M nodes per GB of PBF), on a 16 GB runner"
+        type: number
+        default: 4000
       if_newer:
         description: "Only when the parent extract is newer than a region's base (the schedule gate's resync); else nothing is downloaded"
         type: boolean
@@ -89,12 +93,13 @@ jobs:
         env:
           REGIONS: ${{ inputs.regions }}
           BATCH: ${{ inputs.batch_size }}
+          BATCH_MB: ${{ inputs.batch_mb }}
         run: |
-          python3 -I - "$REGIONS" "$WORK_DIR" "$BATCH" <<'PY'
+          python3 -I - "$REGIONS" "$WORK_DIR" "$BATCH" "$BATCH_MB" <<'PY'
           import json, os, sys
           cfg = json.load(open("pipeline/regions.json"))
           want = [x for x in sys.argv[1].split(",") if x]
-          work, n = sys.argv[2], max(1, int(sys.argv[3]))
+          work, n, budget = sys.argv[2], max(1, int(sys.argv[3])), max(1, int(sys.argv[4]))
           regs = [r for r in cfg["regions"] if r.get("osmfr_parent") and (not want or r["id"] in want)]
           if not regs:
               sys.exit("no region with osmfr_parent selected")
@@ -103,18 +108,27 @@ jobs:
               d = os.path.join(work, "parents", par.replace("/", "__"))
               os.makedirs(d, exist_ok=True)
               mine = [r for r in regs if r["osmfr_parent"] == par]
-              args = []
+              args, sizes = [], []
               for r in mine:
                   out = os.path.join(work, f"{r['id']}.coverage.geojson")
                   # The committed polygon (osm.fr's extract polygon or the admin boundary,
                   # covering-simplified): the cut, the clip and the coverage polygon, all the same.
                   open(out, "w").write(open(r["poly"]).read())
                   args.append(f"--region {r['id']}={out}")
-              # Batches of at most BATCH regions, one pass over the extract each (memory), one line each.
-              open(os.path.join(d, "batches"), "w").write("".join(" ".join(args[i:i + n]) + "\n" for i in range(0, len(args), n)))
+                  sizes.append(int(r.get("size_mb") or 100))
+              # Batches of at most BATCH regions and BATCH_MB of their data (memory), one pass over
+              # the extract each, one line each; a region larger than BATCH_MB gets a batch of its own.
+              batches, cur, mb = [], [], 0
+              for a, sz in zip(args, sizes):
+                  if cur and (len(cur) >= n or mb + sz > budget):
+                      batches.append(cur); cur, mb = [], 0
+                  cur.append(a); mb += sz
+              if cur:
+                  batches.append(cur)
+              open(os.path.join(d, "batches"), "w").write("".join(" ".join(b) + "\n" for b in batches))
               open(os.path.join(d, "ids"), "w").write(" ".join(r["id"] for r in mine))
               open(os.path.join(d, "parent"), "w").write(par)
-              print(f"{par}: {len(mine)} regions: {' '.join(r['id'] for r in mine)} (batches of {n})")
+              print(f"{par}: {len(mine)} regions in {len(batches)} batch(es) (at most {n} regions, {budget} MB): {' '.join(r['id'] for r in mine)}")
           open(os.path.join(work, "todo"), "w").write("".join(p.replace("/", "__") + "\n" for p in parents))
           PY
 

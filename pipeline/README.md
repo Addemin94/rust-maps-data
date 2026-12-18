@@ -17,8 +17,9 @@ shared by every repo), `schedule.yml` (`slot_hours`, `offset_hours`, `binaries_r
 **Bases from the continent extract.** A region is either built from its own osm.fr extract
 (`osmfr`; the first build and every `resync_days` download it) or cut from its continent's
 extract (`osmfr_parent`, with a committed `poly`): `bases.yml` downloads the continent extract
-**once** and cuts every such region from it with `rust-maps extract`, `batch_size` (20) regions
-per pass over the file (memory), storing each cut as the region's OSM state and deleting it
+**once** and cuts every such region from it with `rust-maps extract`, at most `batch_size` (20)
+regions and `batch_mb` (4000) of their data (`size_mb` per region, 100 when unset) per pass over
+the file (memory: ~3.4 GB of node bitmaps plus ~8 bytes per node of the batch), storing each cut as the region's OSM state and deleting it
 before the next batch (disk). One request to osm.fr per continent instead of one per country.
 The data repos of other continents cut every region this way. With `bases_days` (35) the
 schedule gate dispatches `bases.yml` with `if_newer` when the last successful bases run is
