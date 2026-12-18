@@ -4,6 +4,14 @@
     {
       "name": "europe",
       "repo": "Addemin94/rust-maps-data-europe"
+    },
+    {
+      "name": "south-america",
+      "repo": "Addemin94/rust-maps-data-south-america"
+    },
+    {
+      "name": "oceania",
+      "repo": "Addemin94/rust-maps-data-oceania"
     }
   ]
 }

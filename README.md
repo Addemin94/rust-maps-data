@@ -14,6 +14,8 @@ day the planet, from a Raspberry Pi.
 | Data repo | Regions |
 |---|---|
 | [`rust-maps-data-europe`](https://github.com/Addemin94/rust-maps-data-europe) | the European countries |
+| [`rust-maps-data-south-america`](https://github.com/Addemin94/rust-maps-data-south-america) | the South American countries |
+| [`rust-maps-data-oceania`](https://github.com/Addemin94/rust-maps-data-oceania) | Australia, New Zealand and the Pacific islands |
 
 ## A data repo
 
