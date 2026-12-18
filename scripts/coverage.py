@@ -82,6 +82,8 @@ def parse_poly(text):
                 raise ValueError(f"section {sect!r}: bad coordinate line {l!r}")
             try:
                 lon, lat = Decimal(f[0]), Decimal(f[1])
+                # More than 15 decimals (osm.fr's venezuela.poly has 16): rounded, far below a millimetre.
+                lon, lat = (d.quantize(Decimal(1).scaleb(-15)) if d.as_tuple().exponent < -15 else d for d in (lon, lat))
             except InvalidOperation:
                 raise ValueError(f"section {sect!r}: bad coordinate line {l!r}")
             if not (lon.is_finite() and lat.is_finite() and -180 <= lon <= 180 and -90 <= lat <= 90):
