@@ -85,113 +85,121 @@ jobs:
           fi
           mkdir -p "$work"; echo "WORK_DIR=$work" >> "$GITHUB_ENV"; df -h "$work"; free -g
 
-      - name: Regions and their polygons
+      - name: Regions and their polygons, by parent extract
         env:
           REGIONS: ${{ inputs.regions }}
           BATCH: ${{ inputs.batch_size }}
         run: |
           python3 -I - "$REGIONS" "$WORK_DIR" "$BATCH" <<'PY'
           import json, os, sys
-          sys.path.insert(0, ".pipeline/scripts")
           cfg = json.load(open("pipeline/regions.json"))
           want = [x for x in sys.argv[1].split(",") if x]
+          work, n = sys.argv[2], max(1, int(sys.argv[3]))
           regs = [r for r in cfg["regions"] if r.get("osmfr_parent") and (not want or r["id"] in want)]
-          parents = {r["osmfr_parent"] for r in regs}
-          if len(parents) != 1:
-              sys.exit(f"one parent extract per run, got {sorted(parents)}")
-          args = []
-          for r in regs:
-              out = os.path.join(sys.argv[2], f"{r['id']}.coverage.geojson")
-              # The committed polygon (admin boundary, covering-simplified): the cut, the clip
-              # and the coverage polygon, all the same.
-              open(out, "w").write(open(r["poly"]).read())
-              args.append(f"--region {r['id']}={out}")
-          # Batches of at most BATCH regions, one pass over the extract each (memory), one line each.
-          n = max(1, int(sys.argv[3]))
-          open(os.path.join(sys.argv[2], "batches"), "w").write("".join(" ".join(args[i:i + n]) + "\n" for i in range(0, len(args), n)))
-          open(os.path.join(sys.argv[2], "ids"), "w").write(" ".join(r["id"] for r in regs))
-          open(os.path.join(sys.argv[2], "parent"), "w").write(parents.pop())
-          print(len(regs), "regions:", " ".join(r["id"] for r in regs), f"(batches of {n})")
+          if not regs:
+              sys.exit("no region with osmfr_parent selected")
+          parents = sorted({r["osmfr_parent"] for r in regs})
+          for par in parents:
+              d = os.path.join(work, "parents", par.replace("/", "__"))
+              os.makedirs(d, exist_ok=True)
+              mine = [r for r in regs if r["osmfr_parent"] == par]
+              args = []
+              for r in mine:
+                  out = os.path.join(work, f"{r['id']}.coverage.geojson")
+                  # The committed polygon (osm.fr's extract polygon or the admin boundary,
+                  # covering-simplified): the cut, the clip and the coverage polygon, all the same.
+                  open(out, "w").write(open(r["poly"]).read())
+                  args.append(f"--region {r['id']}={out}")
+              # Batches of at most BATCH regions, one pass over the extract each (memory), one line each.
+              open(os.path.join(d, "batches"), "w").write("".join(" ".join(args[i:i + n]) + "\n" for i in range(0, len(args), n)))
+              open(os.path.join(d, "ids"), "w").write(" ".join(r["id"] for r in mine))
+              open(os.path.join(d, "parent"), "w").write(par)
+              print(f"{par}: {len(mine)} regions: {' '.join(r['id'] for r in mine)} (batches of {n})")
+          open(os.path.join(work, "todo"), "w").write("".join(p.replace("/", "__") + "\n" for p in parents))
           PY
 
-      # The schedule gate's resync (if_newer): nothing is downloaded unless osm.fr's parent extract
-      # is newer than the base of some region (its builder-state <id>.osm.pbf.json, public URL).
-      - name: Is the parent extract newer?
-        id: newer
+      # The schedule gate's resync (if_newer): a parent extract is downloaded only when osm.fr's
+      # copy is newer than the base of one of its regions (builder-state <id>.osm.pbf.json, public URL).
+      - name: Which parent extracts are newer?
         if: inputs.if_newer
         run: |
           python3 -I - "$WORK_DIR" "${{ github.repository }}" <<'PY'
           import json, os, re, sys, urllib.request
           work, repo = sys.argv[1], sys.argv[2]
           ua = {"User-Agent": "rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"}
-          parent = open(os.path.join(work, "parent")).read().strip()
-          st = urllib.request.urlopen(urllib.request.Request(f"https://download.openstreetmap.fr/extracts/{parent}.state.txt", headers=ua), timeout=60).read().decode()
-          ts = re.search(r"timestamp=(\S+)", st).group(1).replace("\\", "")
-          old = []
-          for rid in open(os.path.join(work, "ids")).read().split():
-              try:
-                  b = json.loads(urllib.request.urlopen(urllib.request.Request(
-                      f"https://github.com/{repo}/releases/download/builder-state/{rid}.osm.pbf.json", headers=ua), timeout=60).read())
-                  base = b.get("extract_timestamp") or ""
-              except Exception as e:
-                  base = ""
-              if base < ts:
-                  old.append(f"{rid} ({base or 'no base'})")
-          print(f"parent extract {parent}: {ts}; older bases: {', '.join(old) or 'none'}")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"skip={'false' if old else 'true'}\n")
+          todo = []
+          for key in open(os.path.join(work, "todo")).read().split():
+              d = os.path.join(work, "parents", key)
+              parent = open(os.path.join(d, "parent")).read().strip()
+              st = urllib.request.urlopen(urllib.request.Request(f"https://download.openstreetmap.fr/extracts/{parent}.state.txt", headers=ua), timeout=60).read().decode()
+              ts = re.search(r"timestamp=(\S+)", st).group(1).replace("\\", "")
+              old = []
+              for rid in open(os.path.join(d, "ids")).read().split():
+                  try:
+                      b = json.loads(urllib.request.urlopen(urllib.request.Request(
+                          f"https://github.com/{repo}/releases/download/builder-state/{rid}.osm.pbf.json", headers=ua), timeout=60).read())
+                      base = b.get("extract_timestamp") or ""
+                  except Exception:
+                      base = ""
+                  if base < ts:
+                      old.append(f"{rid} ({base or 'no base'})")
+              print(f"{parent}: {ts}; older bases: {', '.join(old) or 'none'}")
+              if old:
+                  todo.append(key)
+          open(os.path.join(work, "todo"), "w").write("".join(k + "\n" for k in todo))
+          print("to re-cut:", " ".join(todo) or "nothing")
           PY
 
-      - name: Download the parent extract (once)
-        if: steps.newer.outputs.skip != 'true'
-        # Once per run, gently: speed capped, no retry of the whole file; an interrupted transfer
-        # resumes with an HTTP Range request (at most 4 resumes, 2 minutes apart). The file must not
-        # change meanwhile (Last-Modified / size compared with a HEAD before and after).
-        run: |
-          parent=$(cat "$WORK_DIR/parent")
-          [[ "$parent" =~ ^[a-z0-9_/-]+$ ]] || exit 1
-          url="https://download.openstreetmap.fr/extracts/${parent}-latest.osm.pbf"
-          ua="rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"
-          probe() { curl -4 -fsSI -A "$ua" "$url" | tr -d '\r' | grep -iE '^(content-length|last-modified):' | sort; }
-          before=$(probe); echo "$before"
-          size=$(sed -n 's/^[Cc]ontent-[Ll]ength: //p' <<<"$before")
-          [[ "$size" =~ ^[0-9]+$ ]] || { echo "::error::no size for $url"; exit 1; }
-          avail=$(df --output=avail -B1 "$WORK_DIR" | tail -1)
-          # the extract, plus room for the cuts and their state uploads (generously 20 GB)
-          need=$(( size + 20 * 1000 * 1000 * 1000 ))
-          echo "need $need bytes, free $avail"
-          [ "$avail" -ge "$need" ] || { echo "::error::not enough disk: $avail free, $need needed"; exit 1; }
-          out="$WORK_DIR/parent.osm.pbf"
-          for try in 1 2 3 4 5; do
-            if curl -4 -fsS -C - --limit-rate 40M --speed-limit 100000 --speed-time 300 -A "$ua" -o "$out" "$url"; then break; fi
-            [ "$try" -lt 5 ] || { echo "::error::download failed after 4 resumes"; exit 1; }
-            echo "interrupted at $(stat -c %s "$out" 2>/dev/null || echo 0) bytes; resuming in 2 minutes"; sleep 120
-          done
-          after=$(probe)
-          [ "$before" = "$after" ] || { echo "::error::the extract changed during the download ($after); run again later"; exit 1; }
-          [ "$(stat -c %s "$out")" = "$size" ] || { echo "::error::size differs"; exit 1; }
-          ls -la "$out"; df -h "$WORK_DIR"
-
-      # Batch by batch: cut (one pass over the extract), store each cut as the region's OSM state,
-      # delete the cuts (the disk holds the extract and one batch).
-      - name: Cut the regions and store them as their OSM state
-        if: steps.newer.outputs.skip != 'true'
+      # Per parent extract: download it (once, gently: speed capped, an interrupted transfer
+      # resumes with an HTTP Range request, at most 4 resumes 2 minutes apart; it must not change
+      # meanwhile: Last-Modified / size compared with a HEAD before and after), then batch by
+      # batch: cut (one pass over the extract), store each cut as the region's OSM state, delete
+      # the cuts; then delete the extract (the disk holds one extract and one batch).
+      - name: Download each parent extract, cut its regions, store them as their OSM state
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm_bin=$(find "$RUNNER_TEMP/bin" -name rust-maps -type f | head -1)
-          n=0
-          while read -r batch; do
-            n=$((n + 1)); echo "== batch $n: $batch"
-            rm -rf "$WORK_DIR/out"
-            # shellcheck disable=SC2086
-            "$rm_bin" extract "$WORK_DIR/parent.osm.pbf" $batch --out-dir "$WORK_DIR/out"
-            for p in "$WORK_DIR"/out/*.osm.pbf; do
-              id=$(basename "$p" .osm.pbf)
-              python3 -I .pipeline/scripts/builder_state.py seed --config pipeline/regions.json --repo "${{ github.repository }}" --region "$id" \
-                --pbf "$p" --coverage "$WORK_DIR/$id.coverage.geojson"
+          ua="rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"
+          while read -r key; do
+            [ -n "$key" ] || continue
+            d="$WORK_DIR/parents/$key"
+            parent=$(cat "$d/parent")
+            [[ "$parent" =~ ^[a-z0-9_/-]+$ ]] || exit 1
+            url="https://download.openstreetmap.fr/extracts/${parent}-latest.osm.pbf"
+            probe() { curl -4 -fsSI -A "$ua" "$url" | tr -d '\r' | grep -iE '^(content-length|last-modified):' | sort; }
+            echo "== $parent"
+            before=$(probe); echo "$before"
+            size=$(sed -n 's/^[Cc]ontent-[Ll]ength: //p' <<<"$before")
+            [[ "$size" =~ ^[0-9]+$ ]] || { echo "::error::no size for $url"; exit 1; }
+            avail=$(df --output=avail -B1 "$WORK_DIR" | tail -1)
+            # the extract, plus room for a batch of cuts and their state uploads (generously 20 GB)
+            need=$(( size + 20 * 1000 * 1000 * 1000 ))
+            echo "need $need bytes, free $avail"
+            [ "$avail" -ge "$need" ] || { echo "::error::not enough disk: $avail free, $need needed"; exit 1; }
+            out="$WORK_DIR/parent.osm.pbf"
+            rm -f "$out"
+            for try in 1 2 3 4 5; do
+              if curl -4 -fsS -C - --limit-rate 40M --speed-limit 100000 --speed-time 300 -A "$ua" -o "$out" "$url"; then break; fi
+              [ "$try" -lt 5 ] || { echo "::error::download failed after 4 resumes"; exit 1; }
+              echo "interrupted at $(stat -c %s "$out" 2>/dev/null || echo 0) bytes; resuming in 2 minutes"; sleep 120
             done
-            df -h "$WORK_DIR"
-          done < "$WORK_DIR/batches"
-          rm -f "$WORK_DIR/parent.osm.pbf"
-          rm -rf "$WORK_DIR/out"
+            after=$(probe)
+            [ "$before" = "$after" ] || { echo "::error::$parent changed during the download ($after); run again later"; exit 1; }
+            [ "$(stat -c %s "$out")" = "$size" ] || { echo "::error::size differs"; exit 1; }
+            ls -la "$out"
+            n=0
+            while read -r batch; do
+              n=$((n + 1)); echo "== $parent batch $n: $batch"
+              rm -rf "$WORK_DIR/out"
+              # shellcheck disable=SC2086
+              "$rm_bin" extract "$out" $batch --out-dir "$WORK_DIR/out"
+              for p in "$WORK_DIR"/out/*.osm.pbf; do
+                id=$(basename "$p" .osm.pbf)
+                python3 -I .pipeline/scripts/builder_state.py seed --config pipeline/regions.json --repo "${{ github.repository }}" --region "$id" \
+                  --pbf "$p" --coverage "$WORK_DIR/$id.coverage.geojson"
+              done
+              df -h "$WORK_DIR"
+            done < "$d/batches"
+            rm -f "$out"; rm -rf "$WORK_DIR/out"
+          done < "$WORK_DIR/todo"
