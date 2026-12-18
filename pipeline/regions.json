@@ -1,9 +1,10 @@
 {
-  "note": "The hub's own settings (it has no regions: they are in the data repos index.json lists): the binaries kept (planet-diffs.yml prunes them) and the planet diffs' window (patches: diffs_keep_hours).",
+  "note": "The hub's own settings (it has no regions: they are in the data repos index.json lists): the binaries kept (planet-diffs.yml prunes them) and the planet diffs' window (planet_diffs_keep_days: 14 days, every diff and state file, ~670 of a release's 1,000 assets: a region cut from a continent extract up to two weeks old catches up from it).",
   "binaries": "latest",
   "data_repo": "Addemin94/rust-maps-data",
   "hub_repo": "Addemin94/rust-maps-data",
   "keep_binary_releases": 5,
+  "planet_diffs_keep_days": 14,
   "patches": {
     "enabled": true,
     "bases": 2,

@@ -1533,6 +1533,15 @@ class Schedule(unittest.TestCase):
         go, _ = schedule.decide(self.T("2026-12-15T02:17:00"), self.latest("2026-12-14T03:00:00Z"), [], 24, 2)
         self.assertTrue(go)
 
+    def test_periodic_bases(self):
+        now = self.T("2026-12-20T12:17:00")
+        ok = dict(self.mkrun(wf="bases", created="2026-11-10T03:00:00Z"), conclusion="success")
+        bad = dict(self.mkrun(wf="bases", created="2026-12-19T03:00:00Z"), conclusion="failure")
+        self.assertEqual(schedule.bases_due(now, [ok, bad], 0)[0], False, "off")
+        self.assertTrue(schedule.bases_due(now, [ok, bad], 35)[0], "40 days since the last good one")
+        self.assertFalse(schedule.bases_due(now, [dict(ok, created_at="2026-12-01T03:00:00Z")], 35)[0])
+        self.assertFalse(schedule.bases_due(now, [bad], 35)[0], "never succeeded: the first is by hand")
+
     def test_new_binaries_announced_once(self):
         latest = {"regions": {"a": {"binaries": {"tag": "bin-0.1.0-aaaaaaa"}}, "b": {"binaries": {"tag": "bin-0.1.0-bbbbbbb"}}}}
         self.assertIsNone(schedule.new_binaries("bin-0.1.0-bbbbbbb", latest, []), "in use")

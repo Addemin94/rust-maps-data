@@ -10,7 +10,7 @@ from 2026-12-12 to 12-14 the cron `17 0,6,12,18 * * *` fired about once a day (0
 group). With a tick every 30 minutes a dropped one only means the next tick dispatches.
 
   schedule.py [--repo R] [--workflow build-maps.yml] [--slot-hours 6] [--offset-hours 0]
-              [--binaries-repo R] [--dry-run]
+              [--binaries-repo R] [--bases-days N] [--dry-run]
 
 Dispatches (`gh workflow run`, inputs at their defaults: a normal run, not forced) when all hold:
   * no build-maps or bases run is queued, waiting or in progress (they share the concurrency
@@ -26,6 +26,11 @@ release than any region of latest.json was built with is announced once: a run w
 `pipeline_only` (only the regions whose pipeline_version changes are rebuilt) and
 `binaries_seen` set to its tag, which names the run (`Build maps for <tag>`), so the gate sees
 it was dispatched. (A single repo gets the `binaries-released` repository_dispatch instead.)
+With --bases-days N (a data repo whose regions are cut from a continent extract), first of all:
+when the newest successful bases.yml run is more than N days old, bases.yml is dispatched with
+`if_newer` (it re-cuts the regions only when osm.fr's continent extract is newer than their
+bases, else downloads nothing). A repo whose bases never ran gets none automatically (the first
+is run by hand).
 Prints the decision and why; with --dry-run it only prints.
 """
 
@@ -81,6 +86,20 @@ def decide(now, latest, runs, hours=SLOT_HOURS, offset=0):
         f"slot {start:%Y-%m-%dT%H}Z: no region build in latest.json"
 
 
+def bases_due(now, runs, days):
+    """(due: bool, why) for the periodic re-cut: the newest successful bases run is older than
+    `days`. None ran successfully: not due (the first is run by hand)."""
+    if days <= 0:
+        return False, "no periodic bases"
+    ok = [parse_time(r["created_at"]) for r in runs if r["workflow"] == "bases" and r.get("conclusion") == "success"]
+    if not ok:
+        return False, "no successful bases run yet (the first is run by hand)"
+    last = max(ok)
+    if now - last < dt.timedelta(days=days):
+        return False, f"bases from {last:%Y-%m-%d} (every {days} days)"
+    return True, f"bases due: the last ran {last:%Y-%m-%d}, more than {days} days ago"
+
+
 def used_binaries(latest):
     """The bin-* tags the regions of latest.json were built with."""
     return {((e.get("binaries") or {}).get("tag")) for e in (latest.get("regions") or {}).values()} - {None}
@@ -113,7 +132,8 @@ def gh_json(args):
 
 def recent_runs(repo, workflow, name):
     r = gh_json(["api", f"repos/{repo}/actions/workflows/{workflow}/runs?per_page=30"])
-    return [{"workflow": name, "status": x["status"], "event": x["event"], "created_at": x["created_at"], "title": x.get("display_title") or "",
+    return [{"workflow": name, "status": x["status"], "conclusion": x.get("conclusion"), "event": x["event"], "created_at": x["created_at"],
+             "title": x.get("display_title") or "",
              "actor": (x.get("triggering_actor") or x.get("actor") or {}).get("login", "")} for x in r.get("workflow_runs") or []]
 
 
@@ -124,6 +144,7 @@ def main():
     ap.add_argument("--slot-hours", type=int, default=SLOT_HOURS, help="a divisor of 24")
     ap.add_argument("--offset-hours", type=int, default=0)
     ap.add_argument("--binaries-repo", default="", help="announce new bin-* releases of this repo (a hub)")
+    ap.add_argument("--bases-days", type=int, default=0, help="re-cut the regions' bases (bases.yml, if_newer) every N days; 0: never")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     if a.slot_hours < 1 or 24 % a.slot_hours or not 0 <= a.offset_hours < 24:
@@ -132,8 +153,12 @@ def main():
     runs = recent_runs(a.repo, a.workflow, "build-maps") + recent_runs(a.repo, "bases.yml", "bases")
     # Through the API (the raw media type: also over 1 MB), not raw.githubusercontent.com's cache.
     latest = gh_json(["api", "-H", "Accept: application/vnd.github.raw", f"repos/{a.repo}/contents/latest.json"])
-    go, why = decide(now, latest, runs, a.slot_hours, a.offset_hours)
-    fields = []
+    workflow, fields = a.workflow, []
+    due, why_bases = bases_due(now, runs, a.bases_days)
+    if due and not any(r["status"] in ACTIVE for r in runs):
+        go, why, workflow, fields = True, why_bases, "bases.yml", ["-f", "if_newer=true"]
+    else:
+        go, why = decide(now, latest, runs, a.slot_hours, a.offset_hours)
     if not go and a.binaries_repo and not any(r["status"] in ACTIVE for r in runs):
         tag = new_binaries(newest_binaries(a.binaries_repo), latest, runs)
         if tag:
@@ -141,9 +166,9 @@ def main():
     print(f"{now:%Y-%m-%dT%H:%M}Z: {'dispatch' if go else 'nothing to do'}: {why}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-            f.write(f"**{'Dispatched build-maps' if go else 'No dispatch'}**: {why}\n")
+            f.write(f"**{'Dispatched ' + workflow if go else 'No dispatch'}**: {why}\n")
     if go and not a.dry_run:
-        p = subprocess.run(["gh", "workflow", "run", a.workflow, "--repo", a.repo, *fields], capture_output=True, text=True)
+        p = subprocess.run(["gh", "workflow", "run", workflow, "--repo", a.repo, *fields], capture_output=True, text=True)
         if p.returncode != 0:
             sys.exit(f"dispatch failed: {p.stderr.strip()}")
         print("dispatched")

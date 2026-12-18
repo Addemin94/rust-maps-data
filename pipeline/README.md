@@ -1,5 +1,33 @@
 # Map data pipeline
 
+## Hub and data repos
+
+This repo (`Addemin94/rust-maps-data`) is the **hub**: the scripts, the reusable workflows
+(`pipeline-build.yml`, `pipeline-schedule.yml`, `pipeline-bases.yml`), the binaries (`bin-*`
+releases), the planet diffs (`planet-diffs` release, synced hourly by `planet-diffs.yml`, the
+last `planet_diffs_keep_days` = 14 days with every state file) and `index.json`, which lists the
+**data repos**, one per continent. A data repo has its `pipeline/regions.json` (`data_repo`,
+`hub_repo`, its regions), `pipeline/polys/`, its releases, `builder-state`, `latest.json` and
+`graph/`, and three thin workflows calling the hub's at a pinned commit (`uses: …@<sha>` and
+`pipeline_ref: <sha>`): `build-maps.yml` (`max_parallel`: the account's 20 concurrent jobs are
+shared by every repo), `schedule.yml` (`slot_hours`, `offset_hours`, `binaries_repo`,
+`bases_days`) and `bases.yml`. Everything below describes one data repo (written for Europe,
+`rust-maps-data-europe`, which was this repo before the hub).
+
+**Bases from the continent extract.** A region is either built from its own osm.fr extract
+(`osmfr`; the first build and every `resync_days` download it) or cut from its continent's
+extract (`osmfr_parent`, with a committed `poly`): `bases.yml` downloads the continent extract
+**once** and cuts every such region from it with `rust-maps extract`, `batch_size` (20) regions
+per pass over the file (memory), storing each cut as the region's OSM state and deleting it
+before the next batch (disk). One request to osm.fr per continent instead of one per country.
+The data repos of other continents cut every region this way. With `bases_days` (35) the
+schedule gate dispatches `bases.yml` with `if_newer` when the last successful bases run is
+older: it compares osm.fr's `<continent>.state.txt` with every region's base
+(`<id>.osm.pbf.json` `extract_timestamp`, public URL) and downloads nothing unless the
+continent extract is newer. Continent extracts are refreshed about weekly, so a fresh base is up
+to two weeks old; the region's next build catches up with the hourly diffs (hence the 14-day
+window).
+
 `.github/workflows/build-maps.yml` runs **once per 6-hour UTC slot** (00, 06, 12, 18; see
 [Schedule](#schedule)), when new binaries are released, and by hand. It turns OSM data into the on-device files and publishes
 them in releases of this repository (`Addemin94/rust-maps-data`). Every region keeps its OSM data

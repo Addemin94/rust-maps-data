@@ -173,7 +173,10 @@ def cmd_sync(a):
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import builder_state
             with open(a.config) as f:
-                a.keep_hours = builder_state.diffs_keep_hours(json.load(f))
+                cfg = json.load(f)
+            # The hub's own window (its data repos' regions start from continent extracts up to
+            # about two weeks old), else the regions' need.
+            a.keep_hours = cfg["planet_diffs_keep_days"] * 24 if cfg.get("planet_diffs_keep_days") else builder_state.diffs_keep_hours(cfg)
     whole = a.first is None and a.last is None
     if whole:
         a.last = planet_sequence(a.url)

@@ -25,6 +25,10 @@ on:
         description: "Announce new bin-* releases of this repo (a hub's data repos; empty: none)"
         type: string
         default: ""
+      bases_days:
+        description: "Re-cut the regions' bases (bases.yml, if_newer) every N days; 0: never"
+        type: number
+        default: 0
       pipeline_ref:
         description: "The hub commit of the scripts (the caller's `uses:` ref); empty = this run's commit"
         type: string
@@ -41,7 +45,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: write # gh workflow run build-maps.yml (and reading the runs)
+      actions: write # gh workflow run build-maps.yml / bases.yml (and reading the runs)
       contents: read # latest.json through the API
     steps:
       - name: The hub's scripts
@@ -62,6 +66,7 @@ jobs:
           SLOT: ${{ inputs.slot_hours }}
           OFFSET: ${{ inputs.offset_hours }}
           BINARIES_REPO: ${{ inputs.binaries_repo }}
+          BASES_DAYS: ${{ inputs.bases_days }}
         run: |
           python3 -I .pipeline/scripts/schedule.py --repo "$DATA_REPO" --slot-hours "$SLOT" --offset-hours "$OFFSET" \
-            --binaries-repo "$BINARIES_REPO" $DRY
+            --binaries-repo "$BINARIES_REPO" --bases-days "$BASES_DAYS" $DRY

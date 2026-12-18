@@ -19,6 +19,14 @@ on:
         description: "Comma-separated region ids (empty = every region with osmfr_parent)"
         type: string
         default: ""
+      batch_size:
+        description: "Regions cut per pass over the extract (memory: ~4 GB for 24 countries)"
+        type: number
+        default: 20
+      if_newer:
+        description: "Only when the parent extract is newer than a region's base (the schedule gate's resync); else nothing is downloaded"
+        type: boolean
+        default: false
       pipeline_ref:
         description: "The hub commit of the scripts (the caller's `uses:` ref); empty = this run's commit"
         type: string
@@ -80,8 +88,9 @@ jobs:
       - name: Regions and their polygons
         env:
           REGIONS: ${{ inputs.regions }}
+          BATCH: ${{ inputs.batch_size }}
         run: |
-          python3 -I - "$REGIONS" "$WORK_DIR" <<'PY'
+          python3 -I - "$REGIONS" "$WORK_DIR" "$BATCH" <<'PY'
           import json, os, sys
           sys.path.insert(0, ".pipeline/scripts")
           cfg = json.load(open("pipeline/regions.json"))
@@ -97,12 +106,44 @@ jobs:
               # and the coverage polygon, all the same.
               open(out, "w").write(open(r["poly"]).read())
               args.append(f"--region {r['id']}={out}")
-          open(os.path.join(sys.argv[2], "args"), "w").write(" ".join(args))
+          # Batches of at most BATCH regions, one pass over the extract each (memory), one line each.
+          n = max(1, int(sys.argv[3]))
+          open(os.path.join(sys.argv[2], "batches"), "w").write("".join(" ".join(args[i:i + n]) + "\n" for i in range(0, len(args), n)))
+          open(os.path.join(sys.argv[2], "ids"), "w").write(" ".join(r["id"] for r in regs))
           open(os.path.join(sys.argv[2], "parent"), "w").write(parents.pop())
-          print(len(regs), "regions:", " ".join(r["id"] for r in regs))
+          print(len(regs), "regions:", " ".join(r["id"] for r in regs), f"(batches of {n})")
+          PY
+
+      # The schedule gate's resync (if_newer): nothing is downloaded unless osm.fr's parent extract
+      # is newer than the base of some region (its builder-state <id>.osm.pbf.json, public URL).
+      - name: Is the parent extract newer?
+        id: newer
+        if: inputs.if_newer
+        run: |
+          python3 -I - "$WORK_DIR" "${{ github.repository }}" <<'PY'
+          import json, os, re, sys, urllib.request
+          work, repo = sys.argv[1], sys.argv[2]
+          ua = {"User-Agent": "rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"}
+          parent = open(os.path.join(work, "parent")).read().strip()
+          st = urllib.request.urlopen(urllib.request.Request(f"https://download.openstreetmap.fr/extracts/{parent}.state.txt", headers=ua), timeout=60).read().decode()
+          ts = re.search(r"timestamp=(\S+)", st).group(1).replace("\\", "")
+          old = []
+          for rid in open(os.path.join(work, "ids")).read().split():
+              try:
+                  b = json.loads(urllib.request.urlopen(urllib.request.Request(
+                      f"https://github.com/{repo}/releases/download/builder-state/{rid}.osm.pbf.json", headers=ua), timeout=60).read())
+                  base = b.get("extract_timestamp") or ""
+              except Exception as e:
+                  base = ""
+              if base < ts:
+                  old.append(f"{rid} ({base or 'no base'})")
+          print(f"parent extract {parent}: {ts}; older bases: {', '.join(old) or 'none'}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'false' if old else 'true'}\n")
           PY
 
       - name: Download the parent extract (once)
+        if: steps.newer.outputs.skip != 'true'
         # Once per run, gently: speed capped, no retry of the whole file; an interrupted transfer
         # resumes with an HTTP Range request (at most 4 resumes, 2 minutes apart). The file must not
         # change meanwhile (Last-Modified / size compared with a HEAD before and after).
@@ -131,19 +172,26 @@ jobs:
           [ "$(stat -c %s "$out")" = "$size" ] || { echo "::error::size differs"; exit 1; }
           ls -la "$out"; df -h "$WORK_DIR"
 
-      - name: Cut the regions
-        run: |
-          rm_bin=$(find "$RUNNER_TEMP/bin" -name rust-maps -type f | head -1)
-          "$rm_bin" extract "$WORK_DIR/parent.osm.pbf" $(cat "$WORK_DIR/args") --out-dir "$WORK_DIR/out"
-          rm -f "$WORK_DIR/parent.osm.pbf"
-          ls -la "$WORK_DIR/out"
-
-      - name: Store them as the regions' OSM state
+      # Batch by batch: cut (one pass over the extract), store each cut as the region's OSM state,
+      # delete the cuts (the disk holds the extract and one batch).
+      - name: Cut the regions and store them as their OSM state
+        if: steps.newer.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for p in "$WORK_DIR"/out/*.osm.pbf; do
-            id=$(basename "$p" .osm.pbf)
-            python3 -I .pipeline/scripts/builder_state.py seed --config pipeline/regions.json --repo "${{ github.repository }}" --region "$id" \
-              --pbf "$p" --coverage "$WORK_DIR/$id.coverage.geojson"
-          done
+          rm_bin=$(find "$RUNNER_TEMP/bin" -name rust-maps -type f | head -1)
+          n=0
+          while read -r batch; do
+            n=$((n + 1)); echo "== batch $n: $batch"
+            rm -rf "$WORK_DIR/out"
+            # shellcheck disable=SC2086
+            "$rm_bin" extract "$WORK_DIR/parent.osm.pbf" $batch --out-dir "$WORK_DIR/out"
+            for p in "$WORK_DIR"/out/*.osm.pbf; do
+              id=$(basename "$p" .osm.pbf)
+              python3 -I .pipeline/scripts/builder_state.py seed --config pipeline/regions.json --repo "${{ github.repository }}" --region "$id" \
+                --pbf "$p" --coverage "$WORK_DIR/$id.coverage.geojson"
+            done
+            df -h "$WORK_DIR"
+          done < "$WORK_DIR/batches"
+          rm -f "$WORK_DIR/parent.osm.pbf"
+          rm -rf "$WORK_DIR/out"
