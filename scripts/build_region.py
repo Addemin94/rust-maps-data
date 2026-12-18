@@ -766,13 +766,17 @@ def main():
             sys.exit(f"smoke test: implausible route, {smoke['distance_km']} km for {crow:.1f} km straight-line ({line.strip()})")
         log(f"smoke route OK: {smoke['distance_km']} km, {smoke['duration_min']} min")
 
-    # 5. Admin areas: the header has the version the binaries report and at least one area.
+    # 5. Admin areas: the header has the version the binaries report (no area at all: a warning).
     areas_magic, areas_version = file_magic(areas)
     with open(areas, "rb") as f:
         n_areas = struct.unpack("<I", f.read(16)[12:16])[0]
     fmts = vj.get("formats") or {}
-    if areas_magic != "HXBAREAS" or areas_version != fmts.get("areas") or n_areas == 0:
+    if areas_magic != "HXBAREAS" or areas_version != fmts.get("areas"):
         sys.exit(f"unexpected areas file: {areas_magic!r} version {areas_version}, {n_areas} areas")
+    if n_areas == 0:
+        # A few small islands (e.g. fiji-east) hold no whole admin boundary: reverse geocoding
+        # there answers without municipality / county, the rest works.
+        print(f"::warning::{args.region}: the areas file has no admin areas")
     log(f"areas OK: {n_areas} admin / postal areas, {os.path.getsize(areas) / 1e6:.2f} MB")
 
     # 6. Search index: magic, version, entries; then the region's smoke query (if configured).
