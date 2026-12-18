@@ -208,7 +208,8 @@ def cmd_resolve(a):
     with open(a.config) as f:
         cfg = json.load(f)
     spec = (a.spec or "").strip() or cfg.get("binaries", "latest")
-    repo = a.repo or cfg["data_repo"]
+    # The hub's (a data repo of a hub has no binaries of its own), else this repo's.
+    repo = a.repo or cfg.get("hub_repo") or cfg["data_repo"]
     r = resolve(repo, spec, cfg.get("pipeline_suffix", ""), a.workdir)
     if a.out:
         with open(a.out, "w") as f:
@@ -303,7 +304,7 @@ def main():
     r = sub.add_parser("resolve")
     r.add_argument("--config", default="pipeline/regions.json")
     r.add_argument("--spec", default="", help="'latest' or a bin-* tag (default: the config's \"binaries\")")
-    r.add_argument("--repo", help="default: the config's data_repo")
+    r.add_argument("--repo", help="default: the config's hub_repo, else its data_repo")
     r.add_argument("--out", help="write the resolved release as JSON")
     r.add_argument("--workdir", default=os.path.join(os.environ.get("RUNNER_TEMP", "."), "binaries-resolve"))
     f = sub.add_parser("fetch")

@@ -1,0 +1,67 @@
+# The map builds' schedule gate (a reusable workflow, called every 30 minutes by a data repo's
+# schedule.yml): scripts/schedule.py dispatches the data repo's build-maps.yml once per slot
+# when that slot has no build yet, the gate has not dispatched in it already, and no build-maps /
+# bases run is queued or running; and once for a new bin-* release of the hub (`binaries_repo`).
+# GitHub's scheduled events are best effort: build-maps' own 6-hourly cron fired about once a
+# day (2026-12-12..14). With ticks every 30 minutes a dropped one only delays the slot's build.
+
+name: Schedule gate
+
+on:
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        default: false
+      slot_hours:
+        description: "Slot length, a divisor of 24 (6: 00, 06, 12, 18 UTC; 24: daily)"
+        type: number
+        default: 6
+      offset_hours:
+        description: "Slots start this many hours after midnight UTC"
+        type: number
+        default: 0
+      binaries_repo:
+        description: "Announce new bin-* releases of this repo (a hub's data repos; empty: none)"
+        type: string
+        default: ""
+      pipeline_ref:
+        description: "The hub commit of the scripts (the caller's `uses:` ref); empty = this run's commit"
+        type: string
+        default: ""
+      hub_repo:
+        type: string
+        default: Addemin94/rust-maps-data
+
+permissions: {}
+
+jobs:
+  gate:
+    name: Dispatch the slot's build if due
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # gh workflow run build-maps.yml (and reading the runs)
+      contents: read # latest.json through the API
+    steps:
+      - name: The hub's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ inputs.hub_repo }}
+          ref: ${{ inputs.pipeline_ref || github.sha }}
+          path: .pipeline
+          sparse-checkout: |
+            scripts
+
+      - name: Decide, dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_REPO: ${{ github.repository }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          SLOT: ${{ inputs.slot_hours }}
+          OFFSET: ${{ inputs.offset_hours }}
+          BINARIES_REPO: ${{ inputs.binaries_repo }}
+        run: |
+          python3 -I .pipeline/scripts/schedule.py --repo "$DATA_REPO" --slot-hours "$SLOT" --offset-hours "$OFFSET" \
+            --binaries-repo "$BINARIES_REPO" $DRY

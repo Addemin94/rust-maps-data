@@ -1,13 +1,8 @@
-# Bases for regions without an extract of their own at openstreetmap.fr (pipeline/regions.json
-# `osmfr_parent`): downloads osm.fr's parent extract (europe, ~41 GB) once, cuts every such region
-# out of it with its polygon (`rust-maps extract`: complete ways; pipeline/polys/<id>.geojson, the
-# country's admin_level=2 boundary from scripts/admin_poly.py, covering-simplified by coverage.py) and stores each as the region's OSM
-# state in the `builder-state` release (scripts/builder_state.py seed). build-maps.yml then rolls
-# them forward with the planet's hourly diffs like every other region. Run by hand, rarely: once
-# to start, again only to resync a region by hand (nothing runs it automatically; a region's
-# resync never downloads the europe extract). Never overlaps a map build (same concurrency group).
-# Runner: ~85 GB free on / after the cleanup, 4 vCPUs, 16 GB RAM (the extract is stored, ~41 GB;
-# `rust-maps extract` reads it three times, ~4 GB of memory for 24 countries).
+# Region bases of this data repo (by hand, rarely): the hub's reusable pipeline-bases.yml cuts the
+# regions without an osm.fr extract of their own (`osmfr_parent`) out of their parent extract and
+# stores them as their OSM state. Never overlaps a map build (same concurrency group). A
+# continent repo has this same file with `uses: Addemin94/rust-maps-data/.github/workflows/pipeline-bases.yml@<sha>`
+# and `pipeline_ref: <sha>`.
 
 name: Region bases
 
@@ -27,110 +22,8 @@ permissions: {}
 
 jobs:
   bases:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 340
     permissions:
-      contents: write # the builder-state release; only the steps that need it get the token
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            pipeline
-            scripts
-
-      - name: Validate the input
-        env:
-          REGIONS: ${{ inputs.regions }}
-        run: |
-          [[ "$REGIONS" =~ ^[a-z0-9_,-]*$ ]] || { echo "::error::regions: lowercase ids separated by commas"; exit 1; }
-
-      - name: Binaries
-        id: bin
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 -I scripts/binaries.py resolve --spec "" --out "$RUNNER_TEMP/binaries.json"
-          python3 -I scripts/binaries.py fetch --repo "${{ github.repository }}" --resolved "$RUNNER_TEMP/binaries.json" --dest "$RUNNER_TEMP/bin"
-
-      - name: Disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
-            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia* /usr/lib/jvm \
-            /opt/microsoft /opt/google /usr/local/share/boost /opt/az || true
-          work="$RUNNER_TEMP/work"
-          if [ "$(df --output=avail -B1 /mnt 2>/dev/null | tail -1 || echo 0)" -gt "$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)" ]; then
-            sudo mkdir -p /mnt/work && sudo chown "$(id -u):$(id -g)" /mnt/work && work=/mnt/work
-          fi
-          mkdir -p "$work"; echo "WORK_DIR=$work" >> "$GITHUB_ENV"; df -h "$work"; free -g
-
-      - name: Regions and their polygons
-        env:
-          REGIONS: ${{ inputs.regions }}
-        run: |
-          python3 -I - "$REGIONS" "$WORK_DIR" <<'PY'
-          import json, os, sys
-          sys.path.insert(0, "scripts")
-          cfg = json.load(open("pipeline/regions.json"))
-          want = [x for x in sys.argv[1].split(",") if x]
-          regs = [r for r in cfg["regions"] if r.get("osmfr_parent") and (not want or r["id"] in want)]
-          parents = {r["osmfr_parent"] for r in regs}
-          if len(parents) != 1:
-              sys.exit(f"one parent extract per run, got {sorted(parents)}")
-          args = []
-          for r in regs:
-              out = os.path.join(sys.argv[2], f"{r['id']}.coverage.geojson")
-              # The committed polygon (admin boundary, covering-simplified): the cut, the clip
-              # and the coverage polygon, all the same.
-              open(out, "w").write(open(r["poly"]).read())
-              args.append(f"--region {r['id']}={out}")
-          open(os.path.join(sys.argv[2], "args"), "w").write(" ".join(args))
-          open(os.path.join(sys.argv[2], "parent"), "w").write(parents.pop())
-          print(len(regs), "regions:", " ".join(r["id"] for r in regs))
-          PY
-
-      - name: Download the parent extract (once)
-        # Once per run, gently: speed capped, no retry of the whole file; an interrupted transfer
-        # resumes with an HTTP Range request (at most 4 resumes, 2 minutes apart). The file must not
-        # change meanwhile (Last-Modified / size compared with a HEAD before and after).
-        run: |
-          parent=$(cat "$WORK_DIR/parent")
-          [[ "$parent" =~ ^[a-z0-9_/-]+$ ]] || exit 1
-          url="https://download.openstreetmap.fr/extracts/${parent}-latest.osm.pbf"
-          ua="rust-maps-pipeline (+https://github.com/Addemin94/rust-maps-data)"
-          probe() { curl -4 -fsSI -A "$ua" "$url" | tr -d '\r' | grep -iE '^(content-length|last-modified):' | sort; }
-          before=$(probe); echo "$before"
-          size=$(sed -n 's/^[Cc]ontent-[Ll]ength: //p' <<<"$before")
-          [[ "$size" =~ ^[0-9]+$ ]] || { echo "::error::no size for $url"; exit 1; }
-          avail=$(df --output=avail -B1 "$WORK_DIR" | tail -1)
-          # the extract, plus room for the cuts and their state uploads (generously 20 GB)
-          need=$(( size + 20 * 1000 * 1000 * 1000 ))
-          echo "need $need bytes, free $avail"
-          [ "$avail" -ge "$need" ] || { echo "::error::not enough disk: $avail free, $need needed"; exit 1; }
-          out="$WORK_DIR/parent.osm.pbf"
-          for try in 1 2 3 4 5; do
-            if curl -4 -fsS -C - --limit-rate 40M --speed-limit 100000 --speed-time 300 -A "$ua" -o "$out" "$url"; then break; fi
-            [ "$try" -lt 5 ] || { echo "::error::download failed after 4 resumes"; exit 1; }
-            echo "interrupted at $(stat -c %s "$out" 2>/dev/null || echo 0) bytes; resuming in 2 minutes"; sleep 120
-          done
-          after=$(probe)
-          [ "$before" = "$after" ] || { echo "::error::the extract changed during the download ($after); run again later"; exit 1; }
-          [ "$(stat -c %s "$out")" = "$size" ] || { echo "::error::size differs"; exit 1; }
-          ls -la "$out"; df -h "$WORK_DIR"
-
-      - name: Cut the regions
-        run: |
-          rm_bin=$(find "$RUNNER_TEMP/bin" -name rust-maps -type f | head -1)
-          "$rm_bin" extract "$WORK_DIR/parent.osm.pbf" $(cat "$WORK_DIR/args") --out-dir "$WORK_DIR/out"
-          rm -f "$WORK_DIR/parent.osm.pbf"
-          ls -la "$WORK_DIR/out"
-
-      - name: Store them as the regions' OSM state
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for p in "$WORK_DIR"/out/*.osm.pbf; do
-            id=$(basename "$p" .osm.pbf)
-            python3 -I scripts/builder_state.py seed --config pipeline/regions.json --repo "${{ github.repository }}" --region "$id" \
-              --pbf "$p" --coverage "$WORK_DIR/$id.coverage.geojson"
-          done
+      contents: write
+    uses: ./.github/workflows/pipeline-bases.yml
+    with:
+      regions: ${{ inputs.regions }}

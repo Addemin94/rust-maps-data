@@ -6,12 +6,15 @@ per region (`rust-maps builder --poly`). They are kept as assets of the release 
 once, whatever the number of regions and runs, and each region job fetches only the files of its
 own range from the release's public download URLs (no API calls).
 
-  planet_diffs.py sync --url https://planet.openstreetmap.org/replication/hour --from N --to M
+  planet_diffs.py sync --url https://planet.openstreetmap.org/replication/hour [--from N --to M]
                        [--repo R] [--keep-hours H] [--dir DIR]
       (the `diffs` job; GH_TOKEN with contents: write) Uploads the diffs N..M (and their state
       files, plus the state of N-1) that the release lacks, downloading them from the planet one
       request per file with a pause, IPv4 first (runners may resolve IPv6 addresses they cannot
       reach), each retried; then deletes the assets more than H hours (sequences) older than M.
+      Without --from / --to (the hub's planet-diffs.yml, for every data repo of the hub): the
+      whole kept window, the last H hours up to the planet's newest diff, with the state file of
+      every hour (a region may start anywhere in it).
 
   planet_diffs.py fetch --from N --to M --dir DIR [--repo R] [--url PLANET_URL]
       (a region job) Writes DIR/AAA/BBB/CCC.osc.gz for N..M and the state files of N-1 and M
@@ -150,8 +153,20 @@ def list_assets(repo, rel_id):
     return res
 
 
+def planet_sequence(url):
+    """The planet's newest sequence (its replication state.txt)."""
+    m = re.search(rb"sequenceNumber=(\d+)", get(f"{url.rstrip('/')}/state.txt"))
+    if not m:
+        raise RuntimeError(f"{url}/state.txt: no sequenceNumber")
+    return int(m.group(1))
+
+
+def window(first, last):
+    """[(seq, kind)] of the whole window first..last: every diff and every state file."""
+    return [(s, k) for s in range(first, last + 1) for k in ("osc.gz", "state.txt")] + ([(first - 1, "state.txt")] if first > 0 else [])
+
+
 def cmd_sync(a):
-    check_range(a.first, a.last)
     if a.keep_hours is None:
         a.keep_hours = 24 * 8
         if a.config:
@@ -159,9 +174,17 @@ def cmd_sync(a):
             import builder_state
             with open(a.config) as f:
                 a.keep_hours = builder_state.diffs_keep_hours(json.load(f))
+    whole = a.first is None and a.last is None
+    if whole:
+        a.last = planet_sequence(a.url)
+        a.first = a.last - a.keep_hours + 1
+    elif a.first is None or a.last is None:
+        sys.exit("--from and --to go together")
+    check_range(a.first, a.last)
     rel = release(a.repo)
     have = list_assets(a.repo, rel["id"])
-    todo = [(s, k) for s, k in wanted(a.first, a.last) if asset_name(s, k) not in have or have[asset_name(s, k)]["size"] == 0]
+    todo = [(s, k) for s, k in (window(a.first, a.last) if whole else wanted(a.first, a.last))
+            if asset_name(s, k) not in have or have[asset_name(s, k)]["size"] == 0]
     d = a.dir or tempfile.mkdtemp(prefix="planet-diffs-")
     os.makedirs(d, exist_ok=True)
     size, files = 0, []
@@ -266,8 +289,8 @@ def main(argv=None):
         sub = ap.add_subparsers(dest="cmd", required=True)
         s = sub.add_parser("sync")
         s.add_argument("--url", required=True)
-        s.add_argument("--from", dest="first", type=int, required=True)
-        s.add_argument("--to", dest="last", type=int, required=True)
+        s.add_argument("--from", dest="first", type=int, default=None, help="default (with --to): the kept window")
+        s.add_argument("--to", dest="last", type=int, default=None, help="default: the planet's newest diff")
         s.add_argument("--repo", default=repo)
         s.add_argument("--keep-hours", type=int, default=None, help="default: from --config (builder_state.diffs_keep_hours), else 192")
         s.add_argument("--config", default=None)

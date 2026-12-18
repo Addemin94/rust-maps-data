@@ -1,0 +1,48 @@
+# The planet's hourly replication diffs for every data repo of the hub: kept in this repo's
+# `planet-diffs` release (the last 8 days, every diff with its state file; scripts/planet_diffs.py
+# sync without a range), from which the region jobs of every data repo fetch their own range
+# (public download URLs; a file it lacks comes from the planet). Each diff is downloaded from the
+# planet once. Then the old binary releases are pruned (they are the hub's). Hourly; a dropped
+# tick only means the region jobs fetch a few more files from the planet.
+
+name: Planet diffs
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: planet-diffs
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Sync the planet-diffs release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # the planet-diffs release, the binary releases; only the steps get the token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline
+            scripts
+
+      - name: The missing diffs in, expired ones out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/planet_diffs.py sync --url https://planet.openstreetmap.org/replication/hour \
+            --repo "${{ github.repository }}" --config pipeline/regions.json --dir "$RUNNER_TEMP/planet-diffs"
+
+      - name: Prune old binary releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Keeps the newest (keep_binary_releases), the one pinned in pipeline/regions.json and the
+        # ones this repo's latest.json names.
+        run: python3 -I scripts/publish.py prune-binaries --repo "${{ github.repository }}" --config pipeline/regions.json

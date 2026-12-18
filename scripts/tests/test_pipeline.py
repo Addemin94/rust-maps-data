@@ -1416,6 +1416,8 @@ class PlanetDiffs(unittest.TestCase):
 
     def test_wanted_and_names(self):
         self.assertEqual(planet_diffs.wanted(10, 12), [(10, "osc.gz"), (11, "osc.gz"), (12, "osc.gz"), (9, "state.txt"), (12, "state.txt")])
+        # The hub's whole window: every diff and every state file (a region may start anywhere).
+        self.assertEqual(sorted(planet_diffs.window(10, 11)), [(9, "state.txt"), (10, "osc.gz"), (10, "state.txt"), (11, "osc.gz"), (11, "state.txt")])
         self.assertEqual(planet_diffs.asset_name(124941, "osc.gz"), "000124941.osc.gz")
         self.assertEqual(planet_diffs.parse_asset("000124941.state.txt"), (124941, "state.txt"))
         self.assertIsNone(planet_diffs.parse_asset("x.osc.gz"))
@@ -1518,6 +1520,25 @@ class Schedule(unittest.TestCase):
         # Dispatched at 11:47, data to 11:00, finished 12:40: slot 12 is still due.
         go, _ = schedule.decide(self.T("2026-12-14T12:47:00"), self.latest("2026-12-14T11:00:00Z"), [self.mkrun(created="2026-12-14T11:47:00Z")])
         self.assertTrue(go)
+
+    def test_daily_slots_with_an_offset(self):
+        # A hub's data repo: daily from 02:00 UTC.
+        self.assertEqual(schedule.slot_start(self.T("2026-12-14T01:47:00"), 24, 2), self.T("2026-12-13T02:00:00"))
+        self.assertEqual(schedule.slot_start(self.T("2026-12-14T02:17:00"), 24, 2), self.T("2026-12-14T02:00:00"))
+        self.assertEqual(schedule.slot_start(self.T("2026-12-14T13:17:00"), 6, 2), self.T("2026-12-14T08:00:00"))
+        go, why = schedule.decide(self.T("2026-12-14T13:17:00"), self.latest("2026-12-14T03:00:00Z"), [], 24, 2)
+        self.assertFalse(go, why)
+        go, _ = schedule.decide(self.T("2026-12-15T02:17:00"), self.latest("2026-12-14T03:00:00Z"), [], 24, 2)
+        self.assertTrue(go)
+
+    def test_new_binaries_announced_once(self):
+        latest = {"regions": {"a": {"binaries": {"tag": "bin-0.1.0-aaaaaaa"}}, "b": {"binaries": {"tag": "bin-0.1.0-bbbbbbb"}}}}
+        self.assertIsNone(schedule.new_binaries("bin-0.1.0-bbbbbbb", latest, []), "in use")
+        self.assertEqual(schedule.new_binaries("bin-0.1.0-ccccccc", latest, []), "bin-0.1.0-ccccccc")
+        run = dict(self.mkrun(), title="Build maps for bin-0.1.0-ccccccc")
+        self.assertIsNone(schedule.new_binaries("bin-0.1.0-ccccccc", latest, [run]), "announced already")
+        self.assertIsNone(schedule.new_binaries("bin-0.1.0-ccccccc", {"regions": {}}, []), "nothing built yet")
+        self.assertIsNone(schedule.new_binaries(None, latest, []))
 
 
 class ApiBudget(unittest.TestCase):
