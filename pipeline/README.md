@@ -580,14 +580,6 @@ conversion bug fix. Don't change it for server-only, web UI or pipeline-reportin
 a new region (new regions are built anyway). To rebuild a single region, run manually with
 `force` and `regions`. A tolerance change of one region is detected automatically.
 
-## Permissions and secrets
-
-This repository has **no secrets**. The pipeline publishes with its own `GITHUB_TOKEN`
-(`contents: write` only in the jobs that write; see "Failures and cancellations" above). The
-`bin-…` releases are created by the source repository's release workflow with its
-`DATA_REPO_TOKEN` (a fine-grained token limited to this repository, Contents read/write); see
-the top-level [README](../README.md#how-releases-are-made).
-
 ## Running manually
 
 A local dry run of hourly builds (no GitHub; downloads the region's openstreetmap.fr extract once
