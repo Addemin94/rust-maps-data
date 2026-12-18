@@ -845,7 +845,7 @@ def cmd_finalize(a):
     body = notes(a.tag, ms, a.code_repo)
     with open(os.path.join(a.out, "release-notes.md"), "w") as f:
         f.write(body)
-    title = f"Map data {date} ({', '.join(m['region'] for m in ms)})"
+    title = release_title(date, [m["region"] for m in ms])
 
     print(f"tag: {a.tag}\ntitle: {title}\nassets:")
     for line in sums:
@@ -895,6 +895,17 @@ def patch_release(path, body, done):
             if attempt == len(PATCH_RETRY_SLEEP):
                 raise
             print(f"::warning::PATCH {path}: {e}; retrying in {PATCH_RETRY_SLEEP[attempt]} s", flush=True)
+
+
+# GitHub refuses a release name beyond 1024 characters with a bare "Validation Failed" (HTTP 422):
+# a first build of 101 regions (North America, 2026-12-18) named every region in 1282.
+TITLE_MAX = 200
+
+
+def release_title(date, regions):
+    """`Map data <date> (<regions>)`, or the region count when the names would make it long."""
+    title = f"Map data {date} ({', '.join(regions)})"
+    return title if len(title) <= TITLE_MAX else f"Map data {date} ({len(regions)} regions)"
 
 
 def publish_draft(repo, rel, tag, title, body):
