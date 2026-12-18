@@ -702,7 +702,12 @@ def cmd_seed(a):
     """A region's base cut from a larger extract (bases.yml): its OSM state (PBF, clip polygon)."""
     rid = a.region
     with open(a.config) as f:
-        tag = patch_cfg(json.load(f))["state_release"]
+        cfg = json.load(f)
+    tag = patch_cfg(cfg)["state_release"]
+    if not a.source:
+        # The region's configured source (the parent extract's), e.g. openstreetmap.fr-parent.
+        r = next((r for r in cfg.get("regions") or [] if r.get("id") == rid), {})
+        a.source = (r.get("sources") or ["openstreetmap.fr-parent"])[0]
     rel = state_release(a.repo, tag)
     if rel is None:
         made = publish.api_write("POST", f"repos/{a.repo}/releases", {
@@ -761,7 +766,7 @@ def main():
     sd.add_argument("--region", required=True)
     sd.add_argument("--pbf", required=True)
     sd.add_argument("--coverage", required=True)
-    sd.add_argument("--source", default="openstreetmap.fr-europe")
+    sd.add_argument("--source", default=None, help="default: the region's first configured source")
     a = ap.parse_args()
     try:
         {"fetch": cmd_fetch, "save": cmd_save, "seed": cmd_seed}[a.cmd](a)

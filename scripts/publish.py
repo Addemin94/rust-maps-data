@@ -687,7 +687,8 @@ def check_region(rid, assets, fetch):
 
 EXTRACTORS = {"geofabrik": "[Geofabrik](https://download.geofabrik.de/)",
               "openstreetmap.fr": "[OpenStreetMap France](https://download.openstreetmap.fr/extracts/)",
-              "openstreetmap.fr-europe": "[OpenStreetMap France](https://download.openstreetmap.fr/extracts/) (its europe extract, clipped to the country)"}
+              "openstreetmap.fr-europe": "[OpenStreetMap France](https://download.openstreetmap.fr/extracts/) (its europe extract, clipped to the country)",
+              "openstreetmap.fr-parent": "[OpenStreetMap France](https://download.openstreetmap.fr/extracts/) (its continent extract, clipped to the country)"}
 
 
 def source_name(m):

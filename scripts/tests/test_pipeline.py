@@ -983,9 +983,11 @@ class Coverage(unittest.TestCase):
         self.assertEqual([x["poly"] for x in s], ["https://gf.example/europe/monaco.poly", None, None])
         with self.assertRaises(ValueError):
             sources.config_sources({"sources": [{"name": "a", "pbf": "https://x/{path}", "state": "https://x/{path}", "poly": "http://x/{path}"}]})
-        with open(os.path.join(SCRIPTS, "..", "pipeline", "regions.json")) as f:
-            cfg = json.load(f)
-        r = next(r for r in cfg["regions"] if r["id"] == "sweden")
+        # A data repo's config (the hub's own has no regions).
+        cfg = {"sources": [{"name": "openstreetmap.fr", "region_key": "osmfr", "pbf": "https://download.openstreetmap.fr/extracts/{path}-latest.osm.pbf",
+                            "md5": None, "state": "https://download.openstreetmap.fr/extracts/{path}.state.txt",
+                            "poly": "https://download.openstreetmap.fr/polygons/{path}.poly"}]}
+        r = {"id": "sweden", "osmfr": "europe/sweden", "sources": ["openstreetmap.fr"]}
         self.assertEqual([x["poly"] for x in sources.region_sources(cfg, r)], ["https://download.openstreetmap.fr/polygons/europe/sweden.poly"])
 
 
