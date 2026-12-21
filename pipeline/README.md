@@ -545,8 +545,9 @@ the region's manifest and `latest.json` entry then have no `coverage`.
    `<path>.state.txt` and `polygons/<path>.poly`): an entry with `osmfr: <path>` and
    `"sources": ["openstreetmap.fr"]`. Else: its admin_level=2 polygon (`scripts/admin_poly.py
    --relation <id> …`, then `coverage.py` into `pipeline/polys/<id>.geojson`), an entry with
-   `osmfr_parent` (the osm.fr extract that contains it), `poly` and
-   `"sources": ["openstreetmap.fr-europe"]`, and a run of `bases.yml` for it.
+   `osmfr_parent` (the osm.fr extract that contains it, e.g. `asia`, `north-america`), `poly` and
+   `"sources": ["openstreetmap.fr-parent"]` (`openstreetmap.fr-europe` in the europe repo), and a
+   run of `bases.yml` for it.
 2. `id` (lowercase, used in file names), `enabled`, `tolerance` (metres); optionally a
    `test_route` between two points on roads inside the region (`[lat, lon]`, profile
    `car`/`bike`/`foot`) and a `test_search` (a query `q` and what must be among its top 3:
