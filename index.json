@@ -12,6 +12,10 @@
     {
       "name": "oceania",
       "repo": "Addemin94/rust-maps-data-oceania"
+    },
+    {
+      "name": "north-america",
+      "repo": "Addemin94/rust-maps-data-north-america"
     }
   ]
 }
