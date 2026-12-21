@@ -20,6 +20,10 @@
     {
       "name": "africa",
       "repo": "Addemin94/rust-maps-data-africa"
+    },
+    {
+      "name": "asia",
+      "repo": "Addemin94/rust-maps-data-asia"
     }
   ]
 }
