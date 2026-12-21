@@ -16,6 +16,10 @@
     {
       "name": "north-america",
       "repo": "Addemin94/rust-maps-data-north-america"
+    },
+    {
+      "name": "africa",
+      "repo": "Addemin94/rust-maps-data-africa"
     }
   ]
 }
