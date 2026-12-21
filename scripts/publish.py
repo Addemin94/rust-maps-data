@@ -946,11 +946,28 @@ def cmd_discard(a):
 
 # ---- prune ----
 
+def binaries_in_use(repo):
+    """The bin-* tags that the latest.json of `repo` and of every data repo in its index.json name.
+    None when neither file is there; exits when a repo of the index has no readable latest.json."""
+    index = api_get(f"repos/{repo}/contents/index.json")
+    repos = [] if index is None else [e["repo"] for e in json.loads(base64.b64decode(index["content"])).get("repos", [])]
+    own = latest_json(repo)
+    if own is None and index is None:
+        return None
+    used = set()
+    for lj, name in [(own, repo)] + [(latest_json(r), r) for r in repos]:
+        if lj is None:
+            if name != repo:
+                sys.exit(f"latest.json not found in {name} (listed in index.json); refusing to prune")
+            continue
+        used |= {(r.get("binaries") or {}).get("tag") for r in (lj.get("regions") or {}).values()} - {None}
+    return used
+
+
 def cmd_prune_binaries(a):
-    lj = latest_json(a.repo)
-    if lj is None:
-        sys.exit("latest.json not found in the data repo; refusing to prune")
-    used = {((r.get("binaries") or {}).get("tag")) for r in (lj.get("regions") or {}).values()} - {None}
+    used = binaries_in_use(a.repo)
+    if used is None:
+        sys.exit("neither latest.json nor index.json found in the repo; refusing to prune")
     pinned = set(used)
     if a.in_use:
         pinned.add(a.in_use)

@@ -3,6 +3,7 @@
     python3 -m unittest discover -s scripts/tests -v
 """
 
+import base64
 import contextlib
 import hashlib
 import importlib.util
@@ -679,6 +680,7 @@ class PruneBinaries(unittest.TestCase):
             json.dump({"binaries": "bin-1"}, open(cfg, "w"))
             a = mock.Mock(repo="o/r", keep=3, in_use="bin-4", config=cfg, dry_run=False)
             with mock.patch.object(publish, "latest_json", lambda repo: lj), \
+                    mock.patch.object(publish, "api_get", lambda path: None), \
                     mock.patch.object(publish, "list_releases", lambda repo: rels), \
                     mock.patch.object(publish, "delete_release", lambda repo, r, why: deleted.append(r["tag_name"])), \
                     contextlib.redirect_stdout(io.StringIO()):
@@ -688,8 +690,21 @@ class PruneBinaries(unittest.TestCase):
 
     def test_refuses_without_latest_json(self):
         a = mock.Mock(repo="o/r", keep=3, in_use=None, config="/nonexistent", dry_run=True)
-        with mock.patch.object(publish, "latest_json", lambda repo: None), self.assertRaises(SystemExit):
+        with mock.patch.object(publish, "latest_json", lambda repo: None), \
+                mock.patch.object(publish, "api_get", lambda path: None), self.assertRaises(SystemExit):
             publish.cmd_prune_binaries(a)
+
+    def test_hub_keeps_what_the_indexed_repos_use(self):
+        index = {"content": base64.b64encode(json.dumps(
+            {"repos": [{"name": "a", "repo": "o/a"}, {"name": "b", "repo": "o/b"}]}).encode()).decode()}
+        ljs = {"o/a": {"regions": {"x": {"binaries": {"tag": "bin-1"}}}},
+               "o/b": {"regions": {"y": {"binaries": {"tag": "bin-2"}}, "z": {}}}}
+        with mock.patch.object(publish, "api_get", lambda path: index if path.endswith("index.json") else None), \
+                mock.patch.object(publish, "latest_json", lambda repo: ljs.get(repo)):
+            self.assertEqual(publish.binaries_in_use("o/hub"), {"bin-1", "bin-2"})
+            ljs.pop("o/b")
+            with self.assertRaises(SystemExit):
+                publish.binaries_in_use("o/hub")
 
 
 class FinalizeDryRun(unittest.TestCase):
