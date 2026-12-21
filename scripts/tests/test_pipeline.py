@@ -559,6 +559,22 @@ def region_manifest(rid="sweden", with_binaries=True):
 
 
 class UpdateLatest(unittest.TestCase):
+    def test_logical_sha256_passes_through_only_when_present(self):
+        m = region_manifest()
+        m["files"][0]["logical_sha256"] = "ab" * 32
+        with tmpdir() as d:
+            json.dump(m, open(os.path.join(d, "sweden.manifest.json"), "w"))
+            json.dump(region_manifest("luxembourg"), open(os.path.join(d, "luxembourg.manifest.json"), "w"))
+            e = update_latest.entries(d, "o/r", "data-x")
+        self.assertEqual(e["sweden"]["files"]["hxb"]["logical_sha256"], "ab" * 32)
+        self.assertNotIn("logical_sha256", e["sweden"]["files"]["route"])
+        self.assertNotIn("logical_sha256", e["luxembourg"]["files"]["hxb"])
+        node = hourly.node_from_manifest(dict(m, build="20261209T0500Z", region="sweden"), "t", True)
+        self.assertEqual(node["files"]["hxb"]["logical_sha256"], "ab" * 32)
+        self.assertEqual(hourly.head_of(node, None)["files"]["hxb"]["logical_sha256"], "ab" * 32)
+        old = hourly.node_from_manifest(dict(region_manifest(), build="20261209T0500Z"), "t", True)
+        self.assertNotIn("logical_sha256", old["files"]["hxb"])
+
     def test_entries_keep_schema_and_add_binaries(self):
         with tmpdir() as d:
             json.dump(region_manifest(), open(os.path.join(d, "sweden.manifest.json"), "w"))

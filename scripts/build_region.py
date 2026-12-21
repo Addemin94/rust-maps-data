@@ -835,6 +835,8 @@ def main():
             b = built["files"].get(kind) or {}
             if b.get("sha256") != fe["sha256"]:
                 sys.exit(f"{name}: the builder's summary has another sha256")
+            if b.get("logical_sha256"):  # hxb: digest devices verify append-in-place updates against (newer binaries)
+                fe["logical_sha256"] = b["logical_sha256"]
             fe["patches"] = []
             for pe in b.get("patches") or []:
                 pp = os.path.join(args.out, pe["name"])
